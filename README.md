@@ -58,6 +58,7 @@ dark one. Each package keeps a copy of the files of [`design/`](design) that it 
 | [`family_video.py`](design/family_video.py) | the demo video of a package: the session of its README, as a notebook that writes itself |
 | [`readme_pictures.py`](design/readme_pictures.py), [`readme_pictures.wl`](design/readme_pictures.wl) | the pictures of a README, drawn by its own code |
 | [`n4sd4q.sty`](design/n4sd4q.sty), [`n4sd4q-palette.tex`](design/n4sd4q-palette.tex) | the LaTeX style of the manuals and of the showcases |
+| [`check_math.py`](design/check_math.py) | whether GitHub reads every formula of a README or of a page of a wiki |
 | [`make_fonts.py`](design/make_fonts.py), [`copy_to_packages.sh`](design/copy_to_packages.sh) | the typefaces of the pages; the copies in the packages |
 
 ## License
