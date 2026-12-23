@@ -1,7 +1,9 @@
 """Runs the complete input of every example of a page, as it is written there, and checks that it gives what the page shows.
 
     python3 check_examples.py summa [TITLE ...]        (all the examples, or those whose title contains one of the words)
-    REPOSITORIES=/path/of/the/clones python3 check_examples.py fermiwick       with the packages of those folders, not the installed ones
+
+The packages are those of the repositories next to that of this file, if they are there, otherwise the installed ones. The opening of FermiWick takes some
+minutes; name the other examples to leave it out.
 
 Each example runs in a context of its own, in one kernel; its field `check` is an expression that must be True, where `result` is what the last line gives.
 An example that prints a message fails."""
@@ -20,11 +22,14 @@ RUN = r"""
 Begin["CheckExamples`"];             (* the names of this script must not meet those of the examples *)
 data = Import[Environment["EXAMPLES"], "RawJSON"];
 If[data["paclet"] =!= "", PacletDirectoryLoad[data["paclet"]]];
-failed = 0;
+failed = 0; modules = {};
+(* the first statement loads the package: the modules that it declares are on the path only the first time, and are kept for the examples that follow *)
+evaluated[line_, {1}] := With[{value = ToExpression[line, InputForm]}, modules = Union[modules, DeleteCases[$ContextPath, $Context | "System`"]]; $ContextPath = Join[{$Context}, modules, {"System`"}]; value];
+evaluated[line_, _] := ToExpression[line, InputForm];
 Do[Module[{context = "example" <> ToString[n] <> "`", value, ok, e = data["examples"][[n]], time},
    (* the names of an example are its own; those of the packages are found once Needs has run, line by line *)
    Block[{$Context = context, $ContextPath = {context, "System`"}},
-    {time, value} = AbsoluteTiming[Check[Last[ToExpression[#, InputForm] & /@ e["lines"]], $Failed]];
+    {time, value} = AbsoluteTiming[Check[Last[MapIndexed[evaluated, e["lines"]]], $Failed]];
     ok = value =!= $Failed && (e["check"] === "" || TrueQ[ToExpression["Function[result, " <> e["check"] <> "]", InputForm][value]])];
    If[! ok, failed++];
    Print[If[ok, "ok   ", "FAIL "], e["title"], If[e["check"] === "", " (runs; no check)", ""], If[ok, "", "   got " <> StringTake[ToString[Short[value, 6], InputForm], UpTo[900]]]]],
@@ -43,14 +48,15 @@ def statements(code):
 
 def main():
     name, words = sys.argv[1], sys.argv[2:]
-    file = HERE / name / os.environ.get("CONTENT", "content.toml")
+    file = HERE / name / "content.toml"
     page = tomllib.loads(file.read_text(encoding="utf-8"))
     examples = [dict(page["opening"], title="Opening")] + page["examples"]
     examples = [e for e in examples if not words or any(w.lower() in e["title"].lower() for w in words)]
     missing = [e["title"] for e in examples if "whole" not in e]
     if missing:
         print("without a complete input:", ", ".join(missing))
-    data = {"paclet": str(Path(os.environ["REPOSITORIES"]) / PACLET[name]) if "REPOSITORIES" in os.environ else "",
+    paclet = HERE.parents[3] / PACLET[name]
+    data = {"paclet": str(paclet) if paclet.is_dir() else "",
             "examples": [{"title": e["title"], "lines": statements(e["whole"]), "check": e.get("check", "")} for e in examples if "whole" in e]}
     with tempfile.TemporaryDirectory() as work:
         Path(work, "examples.json").write_text(json.dumps(data), encoding="utf-8")

@@ -52,8 +52,8 @@ with colours of its own; `.png`, `.jpg` and `.webp` work too. `typeset.py` makes
 
 ## Checking the examples
 
-`content/check_examples.py NAME` runs in Mathematica the complete input of every example, exactly as the page shows it, and its `check`. With `REPOSITORIES=/path` it takes the
-packages from their repositories instead of the installed ones.
+`content/check_examples.py NAME` runs in Mathematica the complete input of every example, exactly as the page shows it, and its `check`, with
+the packages of the repositories next to this one, or the installed ones.
 
 ## Whole sites
 
