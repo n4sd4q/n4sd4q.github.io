@@ -2,13 +2,16 @@
 result of each block followed by <img src="Documentation/readme_NAME.svg">; here every picture becomes an SVG whose ink and curves
 follow the light and the dark theme of GitHub. The website writes the same files into the page, with its own colours. The
 pictures are always those of the code shown: run it again when the code changes.
-    python3 Development/readme_pictures.py [NAME ...]      (all of them, or those given)"""
+    python3 Development/readme_pictures.py [NAME ...]         (all of them, or those given)
+    python3 Development/readme_pictures.py --theme FILE.svg ... (drawings of pdftocairo made elsewhere: only their colours)"""
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+
+from family_site import compact
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -20,13 +23,17 @@ def colours(package):
     return next(c for c in palette[package] if c["label"] == palette["chosen"][package])
 
 
-def themed(pdf, accent, tint):
-    """The SVG of a PDF drawn in black and in the accent: black becomes the colour of the text and the accent a class, so that
-    both change with the theme. A drawing with colours of its own keeps them, on a white card when the theme is dark."""
+def as_svg(pdf):
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["pdftocairo", "-svg", pdf, os.path.join(tmp, "picture.svg")], check=True)
         with open(os.path.join(tmp, "picture.svg"), encoding="utf-8") as fh:
-            svg = fh.read()
+            return fh.read()
+
+
+def themed(svg, name, accent, tint):
+    """An SVG of pdftocairo drawn in black, white and the accent: black becomes the colour of the text, white that of the page and
+    the accent a class, so that they change with the theme. A drawing with colours of its own keeps them all, on a white card
+    when the theme is dark."""
     rgb = [int(accent[i:i + 2], 16) / 2.55 for i in (1, 3, 5)]
 
     def paint(m):
@@ -42,14 +49,16 @@ def themed(pdf, accent, tint):
     svg = re.sub(r'<path[^>]*stroke="rgb\(50%, 50%, 50%\)"[^>]*>', grid_line, svg)
     others = {c for c in re.findall(r'(?:fill|stroke)="(rgb\([^)]*\))"', svg) if c != "rgb(100%, 100%, 100%)"}
     if others:      # its own colours: black stays black
-        print("  %s has colours of its own: %s" % (os.path.basename(pdf), ", ".join(sorted(others)[:3])))
+        print("  %s has colours of its own: %s" % (name, ", ".join(sorted(others)[:3])))
         svg = svg.replace('"currentColor"', '"#1f2328"')
         style = ("<style>.accent-stroke { stroke: %s; } .accent-fill { fill: %s; } @media (prefers-color-scheme: dark) "
                  "{ svg { background: #fff; } }</style>" % (accent, accent))
     else:
-        style = ("<style>svg { color: #1f2328; } .accent-stroke { stroke: %s; } .accent-fill { fill: %s; } @media (prefers-color-scheme: dark) "
-                 "{ svg { color: #e6edf3; } .accent-stroke { stroke: %s; } .accent-fill { fill: %s; } }</style>" % (accent, accent, tint, tint))
-    return re.sub(r"(<svg[^>]*>)", lambda m: m.group(1) + "\n" + style, svg, count=1)
+        svg = re.sub(r'(fill|stroke)="rgb\(100%, 100%, 100%\)"', r'class="paper-\1"', svg)
+        look = "svg { color: %s; } .accent-stroke { stroke: %s; } .accent-fill { fill: %s; } .paper-stroke { stroke: %s; } .paper-fill { fill: %s; }"
+        style = "<style>%s @media (prefers-color-scheme: dark) { %s }</style>" % (      # the text and the page of GitHub
+            look % ("#1f2328", accent, accent, "#ffffff", "#ffffff"), look % ("#e6edf3", tint, tint, "#0d1117", "#0d1117"))
+    return re.sub(r"(<svg[^>]*>)", lambda m: m.group(1) + "\n" + style, compact(svg), count=1)
 
 
 def grid_line(m):
@@ -73,8 +82,15 @@ def fonts(tmp):
 
 
 if __name__ == "__main__":
-    package = next(d for d in sorted(os.listdir(ROOT)) if os.path.exists(os.path.join(ROOT, d, "PacletInfo.wl")))
+    package = next((d for d in sorted(os.listdir(ROOT)) if os.path.exists(os.path.join(ROOT, d, "PacletInfo.wl"))), "FunctionalDiagrams")
     look = colours(package)
+    if sys.argv[1:2] == ["--theme"]:
+        for path in sys.argv[2:]:
+            with open(path, encoding="utf-8") as fh:
+                svg = themed(fh.read(), os.path.basename(path), look["accent"], look["tint"])
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(svg)
+        sys.exit()
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, ROOT=ROOT, PACKAGE=package, OUT=tmp, ACCENT=look["accent"], FONTCONFIG_FILE=fonts(tmp))
         if sys.argv[1:]:
@@ -85,5 +101,5 @@ if __name__ == "__main__":
             if name.endswith(".pdf"):
                 target = os.path.join(ROOT, "Documentation", "readme_%s.svg" % name[:-4])
                 with open(target, "w", encoding="utf-8") as fh:
-                    fh.write(themed(os.path.join(tmp, name), look["accent"], look["tint"]))
+                    fh.write(themed(as_svg(os.path.join(tmp, name)), name, look["accent"], look["tint"]))
                 print("written Documentation/readme_%s.svg, %d kB" % (name[:-4], os.path.getsize(target) // 1024))

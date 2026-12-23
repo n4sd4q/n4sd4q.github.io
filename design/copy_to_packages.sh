@@ -6,5 +6,7 @@ cd "$(dirname "$0")" || exit 1
 [ $# -gt 0 ] || set -- ../../FunctionalDiagrams ../../FermiWick ../../Summa
 for package in "$@"; do
   [ -d "$package/Development" ] || { echo "no package in $package"; continue; }
-  cp family_site.py family.css fonts.css palette.json readme_pictures.py readme_pictures.wl "$package/Development/" && echo "copied to $package/Development"
+  cp family_site.py family.css fonts.css palette.json readme_pictures.py "$package/Development/" && echo "copied to $package/Development"
+  # FunctionalDiagrams draws the pictures of its README from the figures of its showcase, the others from the code of the README
+  case "$package" in *FunctionalDiagrams*) ;; *) cp readme_pictures.wl "$package/Development/" ;; esac
 done

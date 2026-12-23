@@ -101,6 +101,8 @@ h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-wei
 .contraction { stroke: var(--accent); stroke-width: 0.6; }
 .accent-stroke { stroke: var(--accent); }
 .accent-fill { fill: var(--accent); }
+.paper-stroke { stroke: var(--paper); }
+.paper-fill { fill: var(--paper); }
 .card { background: var(--card); }                 /* a drawing with colours of its own, made for a white page */
 .card-fill { fill: var(--card); }
 .result pre { white-space: pre; }
@@ -128,6 +130,8 @@ h2 { margin: 0 0 20px; font-size: 34px; line-height: 40px; font-weight: 400; let
 .flow > .cell, .flow > .copyable, .flow > figure { margin: 20px 0 32px; }
 .flow > p + .cell { margin-top: 4px; }
 .flow > ul { margin: 0 0 16px; padding-left: 20px; }
+.plate { margin: 4px 0 44px; }                     /* a picture under the paragraph that says what it shows */
+.plate:last-child { margin-bottom: 0; }
 figure { margin: 0; }
 .drawing { overflow-x: auto; }
 
@@ -158,14 +162,14 @@ figure { margin: 0; }
   .top ul { gap: 4px 20px; }
   .opening { padding-top: 40px; }
   .mark { width: 56px; height: 56px; }
-  h1 { font-size: 44px; line-height: 48px; }
+  h1 { font-size: min(44px, 10.2vw); line-height: 48px; }
   .tagline { font-size: 22px; line-height: 28px; }
   .opening .cells, .get { margin-top: 32px; }
   .film { margin-top: 48px; }
   .cell { padding-right: 0; }
   .in::after, .out::after, .evaluated::after { display: none; }
   .wide { display: none; }
-  .narrow { display: block; max-width: 280px; }
+  .narrow { display: block; }
   section { padding-top: 64px; }
   h2 { font-size: 28px; line-height: 32px; margin-bottom: 16px; }
   .cell pre, .copyable pre { font-size: 13px; line-height: 20px; }

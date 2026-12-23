@@ -73,7 +73,8 @@ def mark(white_logo):
     """The logo as one flat drawing in the colour of the page, from its white version: what is white there takes the colour,
     the element in the light tint a lighter shade of it (.tint in family.css)."""
     svg = re.sub(r"<title>.*?</title>\s*", "", white_logo, flags=re.S)
-    svg = re.sub(r'(<svg[^>]*?) width="[^"]*" height="[^"]*"', r'\1', svg, count=1).replace("#ffffff", "currentColor")
+    svg = re.sub(r'(<svg[^>]*?) width="[^"]*" height="[^"]*"', r'\1', svg, count=1)
+    svg = svg.replace("#ffffff", "currentColor").replace('"white"', '"currentColor"')
     svg = re.sub(r'<(path|line|circle)\b([^>]*"#[0-9A-Fa-f]{6}"[^>]*)/>',
                  lambda m: '<%s class="tint"%s/>' % (m.group(1), re.sub(r"#[0-9A-Fa-f]{6}", "currentColor", m.group(2))), svg)
     return re.sub(r">\s+<", "><", svg.strip()).replace("<svg", '<svg class="mark" aria-hidden="true" focusable="false"', 1)
@@ -138,8 +139,22 @@ class Formulas:
 
 def ink(svg):
     """An SVG written by pdftocairo without its XML header, its black turned into the colour of the text."""
-    svg = svg[svg.index("<svg"):]
+    svg = compact(svg[svg.index("<svg"):])
     return re.sub(r'(fill|stroke)="rgb\(0%, ?0%, ?0%\)"', r'\1="currentColor"', svg)
+
+
+def compact(svg):
+    """The same drawing in fewer characters: coordinates to a hundredth of a point, and without the attributes that say again what
+    is the rule. pdftocairo writes one of them on every line, the limit of the mitres: here the whole drawing states it."""
+    def path(m):
+        d = re.sub(r"-?\d+\.\d+", lambda n: ("%.2f" % float(n.group(0))).rstrip("0").rstrip("."), m.group(1))
+        return ' d="%s"' % re.sub(r" ?([A-Za-z]) ?", r"\1", re.sub(r"\s+", " ", d)).replace(" -", "-").strip()
+
+    svg = re.sub(r'\sd="([^"]*)"', path, svg)
+    svg = re.sub(r'\s(?:(?:fill|stroke)-opacity="1"|stroke-linecap="butt"|stroke-linejoin="miter"|fill-rule="nonzero")', "", svg)
+    if ' stroke-miterlimit="10"' in svg:
+        svg = svg.replace(' stroke-miterlimit="10"', "").replace("<svg", '<svg stroke-miterlimit="10"', 1)
+    return svg
 
 
 def own_ids(svg, prefix):
@@ -276,10 +291,10 @@ def inline(md, link, formulas=None):
     text = re.sub(r"</?[A-Za-z][^>]*>", lambda m: hold(m.group(0)), text)
     text = re.sub(r"&(?![A-Za-z]+;|#\d+;)", "&amp;", typographic(text)).replace("<", "&lt;").replace(">", "&gt;")
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: hold('<a href="%s">' % esc(link(m.group(2)))) + m.group(1) + hold("</a>"), text)
-    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
-    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
     text = re.sub("[%s]+" % "".join(RAISED), lambda m: "<sup>%s</sup>" % "".join(RAISED[c] for c in m.group(0)), text)
     text = re.sub("[%s]+" % "".join(LOWERED), lambda m: "<sub>%s</sub>" % "".join(LOWERED[c] for c in m.group(0)), text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
     while "\1" in text:
         text = re.sub("\1(\\d+)\1", lambda m: held[int(m.group(1))], text)
     return text
@@ -538,11 +553,23 @@ def picture(root, chunk):
     if not os.path.exists(narrow):
         return whole
     with open(narrow, encoding="utf-8") as fh:
-        return '<div class="wide">%s</div><div class="narrow" aria-hidden="true">%s</div>' % (whole, drawing(fh.read(), src + "-narrow", alt))
+        svg = fh.read()
+    size = float(need(r'viewBox="[\d.]+ [\d.]+ ([\d.]+) ', svg, "the size of " + os.path.basename(narrow)).group(1))      # in points
+    return '<div class="wide">%s</div><div class="narrow" aria-hidden="true">%s</div>' % (whole, drawing(svg, src + "-narrow", alt, 1.4 * size))
 
 
-def session(items, notebook, link, formulas, root):
-    """Paragraphs, and code blocks each with what the README shows after it (a formula, a text, a picture), as cells of a notebook."""
+def first_line(root, chunk):
+    """Where the first line of text of a picture typeset by TeX is, as a fraction of its height: the label of an output stands there."""
+    with open(os.path.join(root, *image_of(chunk)[0].split("/")), encoding="utf-8") as fh:
+        svg = fh.read()
+    height = float(need(r'viewBox="[\d.]+ [\d.]+ [\d.]+ ([\d.]+)"', svg, "the height of a picture").group(1))
+    baseline = float(need(r'<use [^>]*\by="([\d.]+)"', svg, "the text of a picture").group(1))
+    return "%.1f%%" % (100 * (baseline - 2.5) / height)
+
+
+def session(items, notebook, link, formulas, root, typeset=False):
+    """Paragraphs, and code blocks each with what the README shows after it (a formula, a text, a picture), as cells of a notebook.
+    With `typeset`, the pictures are lines typeset by TeX, and the label of an output stands on the first one."""
     out, k = [], 0
     while k < len(items):
         kind = items[k][0]
@@ -551,29 +578,34 @@ def session(items, notebook, link, formulas, root):
             result = (formulas.add(after[1], True) if after[0] == "math" else
                       "<pre>%s</pre>" % esc(after[2]) if after[:2] == ("code", "text") else
                       picture(root, after[1]) if after[0] == "html" and "<img" in after[1] else None)
-            out.append(notebook.cell(items[k][2], result))
+            axis = first_line(root, after[1]) if typeset and after[0] == "html" and result else None
+            out.append(notebook.cell(items[k][2], result, axis=axis))
             k += 1 if result is None else 2
             continue
         if kind == "p":
             out.append("<p>%s</p>" % inline(items[k][1], link, formulas))
+        elif kind == "html" and "<img" in items[k][1]:
+            out.append('<div class="plate">%s</div>' % picture(root, items[k][1]))
         k += 1
     return "\n".join(out)
 
 
-def package_page(root, name, kernels, axis=None):
+def package_page(root, name, info, kernels, axis=None, typeset=False, one_session=False):
     """The website of a package, from the sources of every fact on it: README.md (the opening with its example, what it does, the
-    first example, installation, the documents, checks, related software), NAME/PacletInfo.wl (version, requirement, license),
-    CITATION.cff (date, how to cite) and the PDFs (pages). `kernels` are the files of the usage messages, whose names are the
-    functions of the package in the code; `axis` is the height of the label of the opening's result, when it is a formula."""
+    first example, the gallery if there is one, installation, the documents, checks, related software), the PacletInfo.wl at `info`
+    (version, requirement, license), CITATION.cff (date, how to cite) and the PDFs (pages). `kernels` are the files of the usage
+    messages, whose names are the functions of the package in the code; `axis` is the height of the label of the opening's result,
+    when it is a formula; `typeset`: the pictures are lines typeset by TeX, with the label of an output on the first one; with
+    `one_session` the first example goes on with the session of the opening."""
     def read(*path):
         with open(os.path.join(root, *path), encoding="utf-8") as fh:
             return fh.read()
 
     repo, site = "%s/%s" % (OWNER, name), HUB + name + "/"
     showcase, manual = "Showcase/%s_Showcase.pdf" % name, "Documentation/%s_Manual.pdf" % name
-    readme, paclet, cff = Readme(os.path.join(root, "README.md")), read(name, "PacletInfo.wl"), read("CITATION.cff")
+    readme, paclet, cff = Readme(os.path.join(root, "README.md")), read(info), read("CITATION.cff")
     link, formulas = Links(repo, site, {"installation": "install"}), Formulas()
-    names = usage_names(*(read(name, "Kernel", f) for f in kernels))
+    names = usage_names(*map(read, kernels))
     copyable = Copyable(names)
     css, colours = stylesheet(name)
 
@@ -581,8 +613,8 @@ def package_page(root, name, kernels, axis=None):
     version = need(r'"Version" -> "([^"]+)"', paclet, "the version").group(1)
     requirement = need(r'"WolframVersion" -> "([\d.]+)\+"', paclet, "the Wolfram version").group(1)
     license_ = need(r'"License" -> "([^"]+)"', paclet, "the license").group(1)
-    date = need(r"date-released: (\S+)", cff, "the release date").group(1)
-    tests = need(r"RunTests\.wls`, (\d+) tests\)", readme.section("Checks"), "the number of tests").group(1)
+    date = need(r"date-released: \"?([\d-]+)", cff, "the release date").group(1)
+    tests = need(r"RunTests\.wls?`, (\d+) tests\)", readme.section("Checks"), "the number of tests").group(1)
     pages = {pdf: pdf_pages(os.path.join(root, pdf)) for pdf in (showcase, manual)}
 
     # the opening of the README: the sentence that says what the package is, an example with its result, the demo
@@ -590,7 +622,9 @@ def package_page(root, name, kernels, axis=None):
     tagline, about = need(r"^(.+?): (.+?)\.?$", next(b[1] for b in head if b[0] == "p"), "the first sentence").groups()
     k = next(k for k, b in enumerate(head) if b[0] == "code")
     opening = Notebook(names)
-    cells = opening.cell('Needs["%s`"]' % name) + opening.cell(head[k][2], picture(root, head[k + 1][1]), axis=axis)
+    plots = len(re.findall(r"^DiagramPlot\[", head[k][2], re.M)) or 1       # each gives an output
+    cells = opening.cell('Needs["%s`"]' % name) + opening.cell(head[k][2], picture(root, head[k + 1][1]), plots,
+                                                                     first_line(root, head[k + 1][1]) if typeset else axis)
     note, lead = [b[1] for b in head if b[0] == "p"][1:3]
     demo = need(r'alt="Preview of the\s+demo video: ([^"]+)"', readme.head, "the preview of the demo").group(1)
     install_line = need(r"```mathematica\n(PacletInstall\[.*?\])\n```", readme.section("Installation"), "the install line").group(1)
@@ -602,7 +636,9 @@ def package_page(root, name, kernels, axis=None):
     does = rows([(inline(term, link), inline(capital(text), link, formulas)) for term, text in items])
     after = "".join("<p>%s</p>" % inline(b[1], link, formulas) for b in what if b[0] == "p")
 
-    example = session(blocks(readme.section("A first example")), Notebook(names), link, formulas, root)
+    example = session(blocks(readme.section("A first example")), opening if one_session else Notebook(names), link, formulas, root, typeset)
+    gallery = ("" if "\n## Gallery\n" not in readme.text else '<section id="gallery"><h2>Gallery</h2>\n<div class="flow">%s</div></section>\n'
+               % session(blocks(readme.section("Gallery")), None, link, formulas, root))
     install = "\n".join(copyable(b[2], "this line") if b[0] == "code" else "<p>%s</p>" % inline(b[1], link, formulas)
                         for b in blocks(readme.section("Installation")) if b[0] in ("code", "p"))
 
@@ -612,16 +648,18 @@ def package_page(root, name, kernels, axis=None):
         target = link(url)
         if url != site:
             kind = ("PDF, %d pages" % pages[target] if target in pages else "Notebook" if url.endswith(".wl") else
-                    "On GitHub" if "/wiki" in url or url.endswith(".md") else "")
+                    "Interactive page" if url.endswith(".html") else "On GitHub" if "/wiki" in url or url.endswith(".md") else "")
             documents.append(('<a href="%s">%s</a>' % (esc(target), esc(title_)), inline(capital(text), link, formulas), kind))
 
     prose = lambda section: "\n".join("<p>%s</p>" % inline(b[1], link, formulas) for b in blocks(readme.section(section)) if b[0] == "p")
+    # BibTeX writes a title in lower case but for what is in braces
+    about_cited = re.sub(r"\b[A-Z]\w*", lambda m: "{%s}" % m.group(0), need(r'title: "%s: (.*?)"' % name, cff, "the title").group(1))
     bibtex = ("@software{africani_%s,\n  author  = {Africani, Nazzareno},\n  title   = {{%s}: %s},\n  version = {%s},\n"
-              "  year    = {%s},\n  url     = {%s}\n}" % (name.lower(), name, need(r'title: "%s: (.*?)"' % name, cff, "the title").group(1),
-                                                       version, date[:4], repo))
+              "  year    = {%s},\n  url     = {%s}\n}" % (name.lower(), name, about_cited, version, date[:4], repo))
 
-    body = f"""{top([("What it does", "#what"), ("Example", "#example"), ("Install", "#install"), ("Documentation", "#docs"), ("Cite", "#cite")],
-                    [("All packages", HUB), ("GitHub", repo)])}
+    places = [("What it does", "#what"), ("Example", "#example"), ("Gallery", "#gallery"), ("Install", "#install"), ("Documentation", "#docs"),
+              ("Cite", "#cite")]
+    body = f"""{top([p for p in places if gallery or p[1] != "#gallery"], [("All packages", HUB), ("GitHub", repo)])}
 <main id="main">
 <div class="opening">
 {title(name, read("Logo", name + "_logo_white.svg"))}
@@ -640,7 +678,7 @@ def package_page(root, name, kernels, axis=None):
 <div class="text after">{after}</div></section>
 <section id="example"><h2>A first example</h2>
 <div class="flow">{example}</div></section>
-<section id="install"><h2>Installation</h2>
+{gallery}<section id="install"><h2>Installation</h2>
 <div class="flow">{install}</div></section>
 <section id="docs"><h2>Documentation</h2>
 {rows(documents, "documents")}</section>
@@ -656,7 +694,7 @@ def package_page(root, name, kernels, axis=None):
 <p>{inline(re.sub(r" Author: .*$", "", one_line(readme.section("License"))), link, formulas)}</p></footer>"""
 
     plain = re.sub(r"[`$]", "", about)
-    comment = ("The website of %s, written by Development/make_site.py from README.md, %s/PacletInfo.wl, CITATION.cff and the\n"
-               "     PDFs, with the common look of the packages: edit those, then run python3 Development/make_site.py." % (name, name))
+    comment = ("The website of %s, written by Development/make_site.py from README.md, %s, CITATION.cff and the\n"
+               "     PDFs, with the common look of the packages: edit those, then run python3 Development/make_site.py." % (name, info))
     return page("%s: %s" % (name, tagline), "%s: %s. %s." % (name, tagline, plain[:1].upper() + plain[1:]), site,
                 icon_link(root, "Logo", name + "_logo_small.svg"), css, colours, formulas.fill(body), comment)
