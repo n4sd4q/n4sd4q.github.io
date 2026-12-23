@@ -1,7 +1,7 @@
 # The page of FunctionalDiagrams: texts, formulas in LaTeX, lines of code, names of the figures. Used by every layout.
 name = "FunctionalDiagrams"
 title = "Feynman diagrams from functional derivatives"
-lead = "A Mathematica package for diagrammatic perturbation theory. Write the interaction as on the blackboard: the diagrams follow, with their signs and symmetry factors, ready to be classified, compared, evaluated and drawn."
+lead = "A Mathematica package for the diagrams of condensed-matter theory. From the interaction it derives the Luttinger–Ward functional, the self-energy and the irreducible vertex by functional derivatives, with their signs and symmetry factors. The diagrams can be sorted by channel, inserted in the Bethe–Salpeter, parquet and Hedin equations, summed over the Matsubara frequencies, and drawn for a paper."
 about = "FunctionalDiagrams is written by Nazzareno Africani (SISSA, Trieste), who is also the author of FermiWick and Summa."
 url = "https://n4sd4q.github.io/FunctionalDiagrams/"
 repository = "https://github.com/n4sd4q/FunctionalDiagrams"
@@ -25,7 +25,7 @@ Sigma = FunctionalDerivative[Phi, G[y, x]]
 Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]]"""
 result = "functional"
 label = "Diagrams"
-caption = "The Luttinger–Ward functional to second order, the self-energy and the irreducible vertex. An arrow is *G*, a wavy line −*V*; the number in front of a diagram is its factor"
+caption = "The Luttinger–Ward functional to second order, the self-energy, and the vertex irreducible in the particle–hole channel, the kernel of the Bethe–Salpeter equation. Arrows are full propagators *G*, wavy lines stand for −*V*; the number in front of a diagram has its sign and its symmetry factor"
 whole = """
 Needs["FunctionalDiagrams`"]
 (* fermions with a two-body interaction V between their densities *)
@@ -41,28 +41,60 @@ Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]] /. {x -> x1, y -> x2};
 check = "Length /@ {DiagramTerms[Phi], Sigma, Gamma0} == {4, 4, 8} && FreeQ[Head /@ result, DiagramPlot]"
 
 [[examples]]
-title = "Perturbation theory"
-formula = 'S_{\rm int}=\tfrac12\int V(x,y)\,\bar\psi(x)\bar\psi(y)\psi(y)\psi(x)'
-code = """
+title = "The theory and its perturbation series"
+formula = 'Z_0=\exp\Bigl(-\!\int\bar\eta\,G_0\,\eta\Bigr)\,,\qquad S_{\rm int}=\tfrac12\int V(x,y)\,\bar\psi(x)\bar\psi(y)\psi(y)\psi(x)'
+code = '''
+DeclareGrassmannSource[eta, etabar];
+DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
+DeclareSymmetric[V]; DeclareInteractionLine[V];
+DeclareDirectedPropagator[G0, G];
+Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
 interaction = 1/2 IntegralOver[V[x, y]
     psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
-DiagramPlot[-PerturbativeCorrelationFunction[Z0,
-    {psi[x], psibar[y]}, interaction, 1], {x, y}]"""
+-PerturbativeCorrelationFunction[Z0,
+    {psi[x], psibar[y]}, interaction, 2]'''
 result = "green_function"
-label = "Diagrams"
-text = "The interaction is all that is needed: here the Green function to first order, with signs and symmetry factors. The vacuum bubbles are gone."
-number = "1, 2, 10, 74"
-unit = "diagrams at orders 0 to 3"
-whole = """
+label = "The Green function to second order"
+text = "These lines declare the theory of the opening and of the examples below: fermions with a two-body interaction *V* between their densities, as in the electron gas or in the Hubbard model. A label stands for position, time, spin and any other index. The Green function to second order has the 1 + 2 + 10 diagrams of the textbooks, with their signs; the vacuum diagrams cancel against the normalisation."
+whole = '''
 Needs["FunctionalDiagrams`"]
 (* fermions with a two-body interaction V between their densities *)
 DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
 DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
 Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
 interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
-green = -PerturbativeCorrelationFunction[Z0, {psi[x], psibar[y]}, interaction, 1];
-DiagramPlot[green, {x, y}]"""
-check = """Head[result] =!= DiagramPlot && Table[Length[DiagramTerms[PerturbativeCorrelationFunction[Z0, {psi[x], psibar[y]}, interaction, {n}]]], {n, 0, 3}] == {1, 2, 10, 74}"""
+green = -PerturbativeCorrelationFunction[Z0, {psi[x], psibar[y]}, interaction, 2];
+DiagramPlot[green, {x, y}]'''
+check = "Head[result] =!= DiagramPlot && Length[DiagramTerms[green]] == 13"
+
+[[examples]]
+title = "Second-order self-energy"
+formula = '\Sigma^{(2)}_k(i\omega)=-U^2T^2\sum_{pq}\sum_{\nu\nu^{\prime}}G_p(i\nu)\,G_q(i\nu^{\prime})\,G_{k-p+q}(i\omega-i\nu+i\nu^{\prime})'
+code = '''
+EvaluateMatsubara[OrderPart[Sigma, V, 2],
+  {y -> {k, I omega}, x -> {-k, -I omega}},
+  {G -> {"Fermion", xi}, V -> {"Instantaneous", U &}},
+  "SpinDegeneracy" -> 2, "LoopMomenta" -> {p, q}]'''
+result = '$U^2\sum_{pq}\frac{(1-n_p)\,n_q\,(1-n_{k-p+q})+n_p\,(1-n_q)\,n_{k-p+q}}{i\omega-\xi_p+\xi_q-\xi_{k-p+q}}$'
+text = "The Σ of the opening for a local repulsion *U* and spin ½, as in the Hubbard model: the direct diagram and the exchange one add up to *U*^2^. The sums over the Matsubara frequencies are done by residues, the sums over the momenta are left. `AnalyticContinuation` and `RetardedImaginaryPart` then give the decay rate of a particle into two particles and a hole."
+whole = '''
+Needs["FunctionalDiagrams`"]
+(* fermions with a two-body interaction V between their densities *)
+DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
+DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
+Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
+interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
+(* the Luttinger-Ward functional, the self-energy and the irreducible vertex *)
+Phi = LuttingerWardFunctional[Z0, interaction, 2, G0 -> G];
+Sigma = FunctionalDerivative[Phi, G[y, x]];
+Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]] /. {x -> x1, y -> x2};
+DeclareMatsubaraFrequency[omega, "Fermion"];
+Sigma2 = EvaluateMatsubara[OrderPart[Sigma, V, 2], {y -> {k, I omega}, x -> {-k, -I omega}},
+   {G -> {"Fermion", xi}, V -> {"Instantaneous", U &}}, "SpinDegeneracy" -> 2, "LoopMomenta" -> {p, q}];
+decay = RetardedImaginaryPart[AnalyticContinuation[Sigma2, omega -> w], w];
+Sigma2'''
+check = '''With[{n = FermiFunction[xi[#]] &}, Simplify[(result /. MomentumSum[f_, _] :> f) -
+   U^2 ((1 - n[p]) n[q] (1 - n[k - p + q]) + n[p] (1 - n[q]) n[k - p + q])/(I omega - xi[p] + xi[q] - xi[k - p + q])] === 0 && ! FreeQ[decay, EnergyDelta]]'''
 
 [[examples]]
 title = "Random-phase approximation"
@@ -73,7 +105,7 @@ EvaluateMatsubara[bubble,
   {G0 -> {"Fermion", xi}}, "SpinDegeneracy" -> 2]"""
 result = "plasmon"
 label = "The Lindhard function, and the loss function"
-text = "The sum over the Matsubara frequencies of the bubble gives the Lindhard function χ~0~; the chain of bubbles is a geometric series, which screens the Coulomb repulsion *v*~q~. The map is the loss function of the electron gas in three dimensions at zero temperature, for *r*~s~ = 3: the particle–hole continuum and, above it, the plasmon."
+text = "The package gives the bubble with its sum over the frequencies done, the Lindhard function χ~0~. The chain of bubbles is a geometric series, which screens the Coulomb repulsion *v*~q~. The sum over the momentum and the map are ordinary Mathematica, in the complete input: the loss function of the electron gas in three dimensions at zero temperature, for *r*~s~ = 3, with the particle–hole continuum and, above it, the plasmon."
 whole = """
 Needs["FunctionalDiagrams`"]
 (* fermions with a two-body interaction V between their densities *)
@@ -102,68 +134,173 @@ check = """Head[result] === Graphics && Abs[lindhard[0.8, 1.1 + 0.3 I] - (0.1831
   Simplify[(chi1 /. MomentumSum[f_, _] :> f /. LoopMomentum[2] -> LoopMomentum[1] + q) + v[q] (chi0 /. MomentumSum[f_, _] :> f)^2] === 0"""
 
 [[examples]]
-title = "Renormalisation"
-formula = '\beta(\lambda)=\mu\,\frac{d\lambda}{d\mu}'
-code = 'BetaFunctionFromZ[Z, lambda, eps, 3]'
-result = '$\beta(\lambda)=\frac{3\,\lambda^2}{16\pi^2}-\frac{17}{3}\,\frac{\lambda^3}{(16\pi^2)^2}$'
-text = "φ^4^ theory to two loops in dimensional regularisation: the renormalisation constant *Z* of the coupling is fixed by the poles of the diagrams of the two- and of the four-point function."
-whole = """
+title = "The Bethe–Salpeter equation, tested"
+formula = 'F=\Gamma^0+\Gamma^0L_0F\,,\qquad L_0=G\,G'
+code = '''
+F = PerturbativeFullVertex[Z0, interaction, 2,
+    {psi, psibar}, {x1, x2, x3, x4}, G0 -> G];
+ladder = BetheSalpeterLadder[Gamma0, F, {x1, x2, x3, x4},
+    "ParticleHole", G, "MaximumOrder" -> {V, 2}];
+SimplifyDiagrams[F - Gamma0 - ladder]'''
+result = "bethe_salpeter"
+label = "The difference, and what is left with a wrong sign"
+text = "An equation can be tested in one’s own convention, order by order in the interaction. With the Γ^0^ of the opening as the kernel, the two sides are equal. If a sign or a factor is wrong, the diagrams that are left show where: here the sign of the ladder. `ExactEquation` writes the Dyson, Bethe–Salpeter, Schwinger–Dyson, parquet and Hedin equations, and `CheckEquation` tests them."
+whole = '''
 Needs["FunctionalDiagrams`"]
-DeclareSource[J]; DeclareField[phi, J]; DeclareSymmetric[D0];
-Z0 = Exp[1/2 IntegralOver[J[x] D0[x, y] J[y], {x, y}]];
-interaction = lambda/24 IntegralOver[phi[x]^4, {x}];
-(* the one-particle irreducible diagrams with the external points l at order n, massless, with one momentum p through them *)
-loops[l_, n_] := InfraredRearrangedIntegral[AmputateExternalLegs[ParticleIrreducibleDiagrams[
-     ConnectedCorrelationFunction[Z0, phi /@ l, interaction, {n}], 1, l, {D0}], l, {D0}], l, p, {D0 -> {"Scalar", 0}}, eps];
-(* the constants of the field and of the coupling, from the condition that no pole is left *)
-Zphi = 1 + Coefficient[PolePart[loops[{a, b}, 2], eps], p^2];
-Z = 1 + z1 lambda/eps + lambda^2 (z2/eps^2 + z3/eps);
-vertex = Zphi^2 (Sum[-loops[{a, b, c, d}, n], {n, 3}] /. lambda -> lambda Z);
-poles = Expand[eps^4 PolePart[Normal[Series[vertex, {lambda, 0, 3}]], eps]] /. Log[_] -> L;
-Z = Z /. First[SolveAlways[poles == 0, {lambda, eps, L}]];
-BetaFunctionFromZ[Z, lambda, eps, 3]"""
-check = "Simplify[result - (3 lambda^2/(16 Pi^2) - 17/3 lambda^3/(16 Pi^2)^2)] === 0"
+(* fermions with a two-body interaction V between their densities *)
+DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
+DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
+Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
+interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
+(* the Luttinger-Ward functional, the self-energy and the irreducible vertex *)
+Phi = LuttingerWardFunctional[Z0, interaction, 2, G0 -> G];
+Sigma = FunctionalDerivative[Phi, G[y, x]];
+Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]] /. {x -> x1, y -> x2};
+(* the full vertex, and the kernel followed by a pair of lines and by the full vertex *)
+F = PerturbativeFullVertex[Z0, interaction, 2, {psi, psibar}, {x1, x2, x3, x4}, G0 -> G];
+ladder = BetheSalpeterLadder[Gamma0, F, {x1, x2, x3, x4}, "ParticleHole", G, "MaximumOrder" -> {V, 2}];
+difference = SimplifyDiagrams[F - Gamma0 - ladder]
+wrong = SimplifyDiagrams[F - Gamma0 + ladder];
+DiagramPlot[wrong, {x1, x2, x3, x4}]'''
+check = "difference === 0 && Length[DiagramTerms[wrong]] == 4"
 
 [[examples]]
-title = "QED at one loop"
-formula = '\Gamma^\mu=\gamma^\mu F_1(q^2)+\frac{i\sigma^{\mu\nu}q_\nu}{2m}\,F_2(q^2)'
-code = 'ExpandParameterIntegrals[F[[2]] /. q2 -> 0, eps, 0]'
-result = '$F_2(0)=\frac{e^2}{8\pi^2}=\frac{\alpha}{2\pi}$'
-text = "The form factor of the vertex at zero momentum transfer, in every covariant gauge: the anomalous magnetic moment of the electron."
-whole = """
+title = "Channels of the vertex"
+formula = 'F=\Gamma_{\rm irr}+R_{\rm ph}+R_{\overline{\rm ph}}+R_{\rm pp}'
+code = 'ParquetDecomposition[F, {x1, x2, x3, x4}, {G}]'
+result = "channels"
+label = "The vertex to second order, by channel"
+text = "The full vertex sorted by the pair of lines that one cuts to separate it: particle–hole, transverse particle–hole, particle–particle. No diagram is reducible in two channels. There are 4 + 4 + 2 of them at second order and 32 + 32 + 18 at third; beyond the bare vertex the first fully irreducible ones appear at fourth order."
+whole = '''
 Needs["FunctionalDiagrams`"]
-(* the fields of QED, their propagators and the vertex *)
+(* fermions with a two-body interaction V between their densities *)
 DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
-DeclareSource[J]; DeclareField[A, J]; DeclareSymmetric[photon]; DeclareDirectedPropagator[electron]; DeclareLocalVertex[gamma];
-ZQED = Exp[1/2 IntegralOver[J[x] photon[x, y] J[y], {x, y}] + IntegralOver[electron[x, y] etabar[x] ** eta[y], {x, y}]];
-coupling = e IntegralOver[gamma[x, y, z] psibar[x] ** psi[y] A[z], {x, y, z}]; lines = {photon, electron};
-(* the diagram of the vertex at one loop, and its integral in 4 - 2 eps dimensions, for a photon in the gauge xi *)
-vertex = ParticleIrreducibleDiagrams[AmputateExternalLegs[ConnectedCorrelationFunction[ZQED,
-     {psi[x], psibar[y], A[z]}, coupling, {3}], {x, y, z}, lines], 1, {x, y, z}, lines];
-loop = IntegrateOneLoop[QEDIntegrand[vertex, {y -> p1, z -> p2 - p1, x -> -p2},
-    {electron -> {"Fermion", m}, photon -> {"Photon", xi}, gamma -> {"Vertex", -I}}, "Indices" -> {z -> mu}], eps];
-(* between on-shell spinors: the form factors, with q2 the square of the momentum transferred *)
-F = VertexFormFactors[DiracSimplify[SpinorChain[{p2, m}, -I/e loop, {p1, m}]] /. ScalarProduct[p1, p2] -> m^2 - q2/2, mu, {p1, p2, m}];
-ExpandParameterIntegrals[F[[2]] /. q2 -> 0, eps, 0]"""
-check = "Simplify[result - e^2/(8 Pi^2)] === 0"
+DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
+Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
+interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
+F = PerturbativeFullVertex[Z0, interaction, 2, {psi, psibar}, {x1, x2, x3, x4}, G0 -> G];
+channels = ParquetDecomposition[F, {x1, x2, x3, x4}, {G}];
+DiagramPlot[#, {x1, x2, x3, x4}] & /@ Most[channels]'''
+check = "(Length[DiagramTerms[#]] & /@ Values[Most[channels]]) == {2, 4, 4, 2}"
+
+[[examples]]
+title = "*GW* and its vertex corrections"
+formula = '\Phi[G,W]\qquad\quad\Sigma=\frac{\delta\Phi}{\delta G}\qquad\quad P=-2\,\frac{\delta\Phi}{\delta W}'
+code = '''
+hs = HubbardStratonovich[{Z0, interaction},
+    psibar[#] ** psi[#] &, {h, Jh}, W0];
+Phi = LuttingerWardFunctional[hs["FreeGeneratingFunctional"],
+    hs["Interaction"], 4, {G0 -> G, W0 -> W}]
+Sigma = FunctionalDerivative[Phi, G[y, x]]
+P = -2 FunctionalDerivative[Phi, W[a, b]]'''
+result = "screened"
+label = "Diagrams"
+text = "With the screened interaction *W* as a second variable, the wavy line, the same derivatives give the self-energy and the polarisation. The first diagram of Φ is the self-consistent *GW* approximation; the second gives the first vertex corrections of Σ and of *P*, with consistent factors. The Hartree term is not part of Φ[*G*, *W*]."
+whole = '''
+Needs["FunctionalDiagrams`"]
+(* fermions with a two-body interaction V between their densities *)
+DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
+DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
+Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
+interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
+(* the interaction carried by a field h, whose propagator is W0 *)
+DeclareSymmetric[W0, W];
+hs = HubbardStratonovich[{Z0, interaction}, psibar[#] ** psi[#] &, {h, Jh}, W0];
+Phi = LuttingerWardFunctional[hs["FreeGeneratingFunctional"], hs["Interaction"], 4, {G0 -> G, W0 -> W}];
+Sigma = FunctionalDerivative[Phi, G[y, x]];
+P = -2 FunctionalDerivative[Phi, W[a, b]];
+{DiagramPlot[Phi, "Interactions" -> {W}], DiagramPlot[Sigma, {x, y}, "Interactions" -> {W}],
+ DiagramPlot[P, {a, b}, "Interactions" -> {W}]}'''
+check = "(Length[DiagramTerms[#]] & /@ {Phi, Sigma, P}) == {2, 2, 2}"
+
+[[examples]]
+title = "Electrons and phonons"
+formula = 'S_{\rm int}=g\int\varphi\,\bar\psi\psi\,,\qquad\Sigma=\frac{\delta\Phi[G,D]}{\delta G}'
+code = '''
+coupling = g IntegralOver[phi[z] psibar[z] ** psi[z], {z}];
+Phi = LuttingerWardFunctional[Zph, coupling, 4,
+    {G0 -> G, D0 -> Dph}]
+Sigma = FunctionalDerivative[Phi, G[y, x]]
+EvaluateMatsubara[OrderPart[Sigma, g, 2], momenta, lines]'''
+result = "phonons"
+label = "Diagrams, and the first one evaluated"
+text = "Another theory needs its own line and its own vertex: here the phonon, dashed. The first diagram of Σ is Migdal’s, the second its first vertex correction. With the sum over the frequencies done, the first is the emission and the absorption of a phonon."
+whole = '''
+Needs["FunctionalDiagrams`"]
+(* fermions with a two-body interaction V between their densities *)
+DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
+DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
+Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
+interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
+(* a phonon field phi with the propagator D0, and its coupling to the density *)
+DeclareSource[Jphi]; DeclareField[phi, Jphi]; DeclareSymmetric[D0, Dph];
+DeclareLineStyle[D0, "Dashed"]; DeclareLineStyle[Dph, "Dashed"];
+Zph = Z0 Exp[1/2 IntegralOver[Jphi[x] D0[x, y] Jphi[y], {x, y}]];
+coupling = g IntegralOver[phi[z] psibar[z] ** psi[z], {z}];
+Phi = LuttingerWardFunctional[Zph, coupling, 4, {G0 -> G, D0 -> Dph}];
+Sigma = FunctionalDerivative[Phi, G[y, x]];
+(* the energies: xi for the electrons, Om for the phonons *)
+DeclareMatsubaraFrequency[w, "Fermion"];
+momenta = {y -> {k, I w}, x -> {-k, -I w}};
+lines = {G -> {"Fermion", xi}, Dph -> {"Boson", Function[{q, z}, 2 Om[q]/(Om[q]^2 - z^2)]}};
+migdal = EvaluateMatsubara[OrderPart[Sigma, g, 2], momenta, lines, "LoopMomenta" -> {p}];
+{DiagramPlot[Phi, "Couplings" -> {g}], DiagramPlot[Sigma, {x, y}, "Couplings" -> {g}], migdal}'''
+check = '''With[{b = BoseFunction[Om[k - p]], f = FermiFunction[xi[p]]}, Simplify[(migdal /. MomentumSum[e_, _] :> e) -
+   g^2 ((1 + b - f)/(I w - Om[k - p] - xi[p]) + (b + f)/(I w + Om[k - p] - xi[p]))] === 0]'''
+
+[[examples]]
+title = "Superconductivity: the gap and the pairing vertex"
+formula = '\Phi[G,F,\bar F]\qquad\quad\Delta=-2\,\frac{\delta\Phi}{\delta\bar F}\qquad\quad\Gamma_{\rm pp}=2\,\frac{\delta\Delta}{\delta F}\Big|_{F=0}'
+code = '''
+Phi = SuperfieldComponents[LuttingerWardFunctional[ZN,
+    interactionN, 2, G0N -> GN], {}, components]
+Delta = -2 FunctionalDerivative[Phi, Fbar[x1, x3]]
+GammaPP = 2 FunctionalDerivative[Delta, F[x2, x4]] /.
+    {F[__] -> 0, Fbar[__] -> 0}'''
+result = "pairing"
+label = "Diagrams"
+text = "The same scheme with the Nambu propagator as the variable: Φ depends on the normal propagator and on the two anomalous ones, the lines with two arrowheads. Its derivatives are the gap function, *VF* at first order and its corrections, and the vertex irreducible in the particle–particle channel, the pairing interaction, which is not a derivative with respect to the normal *G* alone."
+whole = '''
+Needs["FunctionalDiagrams`"]
+(* fermions with a two-body interaction V between their densities *)
+DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psibar, eta, -1];
+DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
+Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
+interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
+(* the Nambu field Psi = (psi, psibar), its propagator and an antisymmetric interaction of four of them *)
+DeclareGrassmannSource[eN]; DeclareField[Psi, eN];
+DeclareAntisymmetric[G0N, GN, VN]; DeclareLocalVertex[VN];
+ZN = Exp[1/2 IntegralOver[G0N[a, b] eN[a] ** eN[b], {a, b}]];
+interactionN = 1/24 IntegralOver[VN[a, b, c, d] Psi[a] ** Psi[b] ** Psi[c] ** Psi[d], {a, b, c, d}];
+(* its components: the normal propagator G, the anomalous ones F and Fbar, the interaction V *)
+DeclareAntisymmetric[F, Fbar]; DeclareLineStyle[F, "DivergingArrows"]; DeclareLineStyle[Fbar, "ConvergingArrows"];
+components = {Psi -> {psi, psibar}, GN -> {G, F, Fbar}, VN -> interaction};
+Phi = SuperfieldComponents[LuttingerWardFunctional[ZN, interactionN, 2, G0N -> GN], {}, components];
+Delta = -2 FunctionalDerivative[Phi, Fbar[x1, x3]];
+GammaPP = 2 FunctionalDerivative[Delta, F[x2, x4]] /. {F[__] -> 0, Fbar[__] -> 0};
+{DiagramPlot[Phi], DiagramPlot[Delta, {x1, x3}], DiagramPlot[GammaPP, {x1, x2, x3, x4}]}'''
+check = "OrderPart[Delta, V, 1] === F[x1, x3] V[x1, x3] && (Length[DiagramTerms[#]] & /@ {Phi, Delta, GammaPP}) == {10, 7, 10}"
 
 [[sections]]
 kind = "terms"
 title = "What it does"
-lead = "Diagrams are derived as one does on paper, from a generating functional and an interaction. They are expressions with symbols for labels: they can be compared, sorted, differentiated again, evaluated in a few common cases, and drawn."
+lead = "The diagrams are obtained from a generating functional by functional derivatives, so that signs and symmetry factors come from the algebra and not from counting rules. A diagram is a symbolic expression: two sums can be subtracted to see whether they are equal, and each can be differentiated again."
 rows = [
-  ["Perturbation theory", "Wick’s theorem, *Z* and log *Z* order by order, and the classes of diagrams: connected, one- and two-particle irreducible, skeleton, reducible in a channel."],
-  ["Effective actions", "The 1PI and 2PI actions, Φ[*G*] and its derivatives, with superfields for pairing."],
-  ["Exact equations", "Dyson, Bethe–Salpeter, parquet, Schwinger–Dyson and Hedin’s equations, checked order by order against perturbation theory."],
-  ["Evaluation", "Matsubara sums, loop integrals in dimensional regularisation, one-loop QED."],
-  ["Pictures", "Diagrams drawn as in many-body papers, in a notebook or as TikZ, and formulas as LaTeX."],
+  ["Φ, Σ, Γ^0^", "`LuttingerWardFunctional`, then `FunctionalDerivative` with respect to *G*, or `SelfEnergy` and `IrreducibleVertex`; also for bosons, for Φ[*G*, *W*], Φ[*G*, *D*] and the averaged *G* of a disordered system."],
+  ["Correlation functions", "`PerturbativeCorrelationFunction` and `ConnectedCorrelationFunction`, order by order; their connected, one- and two-particle irreducible, skeleton and channel-reducible parts."],
+  ["Full vertex and channels", "`PerturbativeFullVertex`, `ParquetDecomposition`, `BetheSalpeterLadder`."],
+  ["Response and vertices", "The density response with its vertex corrections, and the vertex of a one-body operator, as derivatives with respect to a source."],
+  ["Exact equations", "Dyson, Bethe–Salpeter, Schwinger–Dyson, parquet and Hedin, written and drawn by `ExactEquation`, tested order by order by `CheckEquation`."],
+  ["Matsubara sums", "`EvaluateMatsubara` does the sums over the frequencies of low-order diagrams in closed form; analytic continuation, imaginary part, zero temperature. The sums over the momenta are left."],
+  ["Pictures and formulas", "`DiagramPlot` in a notebook, `DiagramToTikZ` for a paper, with weights and signs from the same expression; `ExpressionToLaTeX`."],
+  ["Field theory", "φ^4^ theory to two loops in dimensional regularisation, up to the critical exponents, and QED at one loop are worked out in the showcase."],
 ]
 
 [[sections]]
 kind = "table"
 title = "Notation"
 rows = [
-  ["IntegralOver[f, {x, y}]", "the integral over the points *x* and *y*; a point stands for position, time and any other label"],
+  ["IntegralOver[f, {x, y}]", "the integral over *x* and *y*; a label stands for position, imaginary time, spin and any other index"],
   ["psibar[x] ** psi[y]", "fields that anticommute, in the order written"],
   ["G0[x, y], G[x, y]", "the propagator from *y* to *x*, bare and full: an arrow from *y* to *x*"],
   ["V[x, y]", "the interaction; its wavy line stands for −*V*"],
@@ -174,16 +311,15 @@ rows = [
 kind = "prose"
 title = "Checks"
 paragraphs = [
-  "The results are checked against each other order by order, and the showcase reports every residual: for the electron gas and φ^4^ theory to third order, the Dyson equation and the linked-cluster theorem, the Ward identity, the Bethe–Salpeter, parquet, Schwinger–Dyson and Hedin equations. What is evaluated is checked against numbers and against textbook results.",
-  "The code of the showcase, of the guides and of the README is run again by the scripts of the repository, which compare the results with the printed ones.",
+  "The self-energy and the vertices are obtained in two independent ways, as derivatives of Φ and from the perturbation series, and compared order by order. The Dyson, Bethe–Salpeter, parquet, Schwinger–Dyson and Hedin equations and the Ward identity of charge conservation are verified to third order in the interaction, the equation for *P* to second. The Matsubara sums are compared with a numerical summation over the frequencies, and with textbook formulas where they exist.",
 ]
 
 [[sections]]
 kind = "prose"
 title = "Scope and related software"
 paragraphs = [
-  "The package computes exact symbolic sums of diagrams; it is not a program for the numerical evaluation of Feynman integrals. It does the frequency sums at finite temperature, the loop integrals that reduce to nested one-loop ones in dimensional regularisation, and one-loop QED. The number of diagrams grows factorially with the order: for fermions with a two-body interaction the Green function has 706 at fourth order.",
-  "FeynArts and QGRAF generate the diagrams of a process from the fields and couplings of a model, and [FeynCalc](https://feyncalc.github.io/) does their Dirac and colour algebra: for real loop calculations it goes well together with this package. [DoFun](https://github.com/markusqh/DoFun) and QMeS-Derivation derive Dyson–Schwinger and functional renormalisation group equations, also by functional derivatives.",
+  "The package works at low order and in symbolic form: it derives the diagrams and the equations, with their signs and factors, that others then evaluate. Spin is a label, or a factor 2 for each closed loop. The sums over the momenta are left to the reader, and the number of diagrams grows factorially: the Green function has 1, 2, 10 and 74 at orders 0 to 3, and 706 at fourth order.",
+  "Diagrammatic Monte Carlo and parquet codes sum diagrams numerically to high order; GW and DMFT packages solve the self-consistent equations for materials and lattice models; algorithmic Matsubara integration ([AMI](https://arxiv.org/abs/1808.05188)) does frequency sums at orders much higher than these. [DoFun](https://github.com/markusqh/DoFun) and [QMeS-Derivation](https://arxiv.org/abs/2102.01410) derive Dyson–Schwinger and functional renormalisation group equations, also by functional derivatives. For the loop calculations of particle physics there are FeynArts, QGRAF and [FeynCalc](https://feyncalc.github.io/).",
 ]
 
 [[sections]]
@@ -214,7 +350,7 @@ url = "https://n4sd4q.github.io/FunctionalDiagrams/guides/functions.html"
 
 [[documents]]
 name = "Showcase"
-what = "The physics step by step, for the electron gas and φ^4^ theory"
+what = "Worked examples: many-body theory from Wick’s theorem to the parquet and Hedin equations, with superconductivity, phonons and disorder; φ^4^ theory and QED in the last part"
 kind = "PDF, 105 pages"
 url = "https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf"
 
@@ -237,7 +373,7 @@ kernels = ["FunctionalDiagrams.wl"]
 manual = "Documentation/FunctionalDiagrams_Manual.tex"
 
 [install]
-facts = "Version 2.6.1, 10 November 2026; 875 tests pass."
+facts = "Version 2.6.1, 10 November 2026."
 note = "Mathematica 12.1 or later. Free software (GPL-3)."
 steps = [
   { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FunctionalDiagrams/releases/download/v2.6.1/FunctionalDiagrams-2.6.1.paclet"]' },
@@ -261,4 +397,9 @@ logo = "summa/logo.svg"
 [alt]
 functional = "Three rows of diagrams: the four of the Luttinger-Ward functional to second order, the four of its derivative, the self-energy, and the eight of the derivative of the self-energy, the irreducible vertex"
 plasmon = "Loss function in the plane of momentum and energy: a bright line, the plasmon, above the particle-hole continuum, which it meets near the Fermi momentum"
-green_function = "The bare propagator and the two diagrams of first order"
+green_function = "The bare propagator, the two diagrams of first order and the ten of second order"
+bethe_salpeter = "The difference of the two sides of the equation is zero; with the sign of the ladder reversed four diagrams are left, each twice"
+channels = "Four rows of diagrams: the two of the bare vertex, four reducible in the particle-hole channel, four in the transverse one, two in the particle-particle channel"
+screened = "Three rows of two diagrams each: the functional of G and W, the self-energy and the polarisation"
+phonons = "The functional of G and D and the self-energy, two diagrams each with dashed phonon lines, and the formula of the first one"
+pairing = "Three rows of diagrams with normal and anomalous lines: ten of the functional, seven of the gap function, ten of the pairing vertex"
