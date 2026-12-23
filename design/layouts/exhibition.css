@@ -1,0 +1,241 @@
+/* exhibition.css -- the exhibition layout: rooms as wide as the window, each on a ground of its own, with everything large.
+   The colours of the package (--main, --tint, --deep, --night, --ink) come from the content. The sizes that depend on an example (--formula, --line, --result ...)
+   are written on its room by exhibition.py, in hundredths of the window; here they are multiplied by --unit. */
+:root {
+  --unit: min(1vw, 20px);                                       /* a hundredth of the window; beyond 2000 pixels nothing grows any more */
+  --margin: max(20px, 2.8 * var(--unit));                       /* to the left and to the right of everything */
+  --air: calc(4.6 * var(--unit));                               /* above a title, above and below a result */
+  --less-air: calc(3.4 * var(--unit));                          /* between things that belong together */
+  --text-size: max(18px, 1.53 * var(--unit));
+}
+
+/* ---------- the grounds: each one knows the colour of its letters, that of a slab and that of the letters on the slab ---------- */
+.on-white { --ground: #fff; }
+.on-tint { --ground: var(--tint); }
+.on-deep { --ground: var(--deep); }
+.on-main { --ground: var(--main); }
+.on-night { --ground: var(--night); }
+.on-white, .on-tint { --letters: var(--ink); --slab: var(--night); --typed: #fff; }
+.on-deep, .on-main, .on-night { --letters: #fff; --slab: #fff; --typed: var(--ink); }
+.on-white, .on-tint, .on-deep, .on-main, .on-night { background: var(--ground); color: var(--letters); }
+
+/* ---------- the letters: a grotesque for names, titles and buttons, the letters of the formulas for the text, a typewriter face for what is typed ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--night); color: #fff; font: 400 var(--text-size)/1.42 Text, Palatino, "Book Antiqua", serif; -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul, dl, dd, pre { margin: 0; padding: 0; }
+h1, h2, strong, summary, button, .button, .top, dt, .documents b, .family b { font-family: Grotesque, "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif; font-weight: 700; }
+h2 { font-size: calc(var(--title, 5) * var(--unit)); line-height: 0.98; letter-spacing: -0.022em; text-wrap: balance; overflow-wrap: break-word; }
+code, pre { font-family: Mono, Code, Menlo, Consolas, monospace; font-weight: 500; font-variant-ligatures: none; }
+p code, dd code { font-size: 0.84em; overflow-wrap: anywhere; }
+sup, sub { font-size: 0.68em; line-height: 0; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+svg, img { display: block; max-width: 100%; height: auto; overflow: visible; }
+:focus-visible { outline: 4px solid currentColor; outline-offset: 4px; }
+
+/* the buttons: the one of the opening is white; those that copy have the colours of their slab, exchanged */
+.button { display: inline-block; padding: 18px 30px 16px; background: #fff; color: var(--night); font-size: 20px; line-height: 24px; text-decoration: none; }
+.copyable button { padding: 13px 24px 11px; border: 0; background: var(--typed); color: var(--slab); font-size: 18px; line-height: 24px; cursor: pointer; }
+.button:hover, .copyable button:hover { background: var(--tint); color: var(--night); }
+.button:focus-visible { outline-color: #fff; }
+.copyable button:focus-visible { outline-color: var(--typed); }
+
+/* ---------- the bar: a name that does not find room goes to a second row, which is not seen ---------- */
+.top { display: flex; justify-content: space-between; gap: 32px; height: 64px; padding-left: var(--margin); background: var(--night); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.top ul { display: flex; column-gap: 32px; height: 64px; list-style: none; }
+.top > ul { flex: 1 1 0; flex-wrap: wrap; overflow: hidden; }
+.top a { display: flex; align-items: center; gap: 12px; height: 64px; text-decoration: none; white-space: nowrap; }
+.top a:hover, .top [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.top svg { width: 36px; height: 36px; }
+.top .install-link { padding: 0 var(--margin); background: var(--tint); color: var(--night); font-weight: 700; }
+.top .install-link:hover { background: #fff; text-decoration: none; }
+.top a:focus-visible { outline-offset: -6px; }
+
+/* ---------- the opening: the name on the colour of the package; on its left, on the dark, the first example ---------- */
+.opening { background: var(--main); }
+.name { display: flex; flex-direction: column; min-width: 0; padding: var(--margin); }
+.name strong { margin: 0.08em 0 0 -0.05em; font-size: calc(var(--name) * var(--unit)); line-height: 0.8; letter-spacing: -0.035em; }
+.name span { display: block; white-space: nowrap; }
+.name span + span { margin-top: 0.14em; }
+h1 { margin-top: auto; padding-top: 48px; font-size: max(32px, var(--title) * var(--unit)); line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; }
+.name p { max-width: 29em; margin-top: 24px; }
+.name .button { align-self: start; margin-top: 32px; }
+.show { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.show .formula { padding: calc(1.6 * var(--unit)) var(--margin) calc(1.4 * var(--unit)); }
+.show .result { padding: calc(2 * var(--unit)) var(--margin) calc(1.4 * var(--unit)); }
+.show .result > * { margin: 0 auto; }
+.caption { padding: 0 var(--margin) calc(1.6 * var(--unit)); font-size: 0.86em; line-height: 1.35; }
+
+/* ---------- the parts of a room ---------- */
+.room > * { min-width: 0; }
+.formula > * { width: calc(var(--formula) * var(--unit)); transform: translateX(calc(-1% * var(--formula-border))); }
+.result > * { width: calc(var(--result) * var(--unit)); transform: translateX(calc(-1% * var(--result-border, 0))); }
+.line { min-width: 0; padding: 0 var(--margin); background: var(--slab); color: var(--typed); }
+.typed { padding: 1.15em 0 1.05em; font-size: max(13px, var(--line) * var(--unit)); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment p { max-width: 34em; }
+.number b { display: block; margin-bottom: 14px; font-weight: 400; font-size: calc(var(--number) * var(--unit)); line-height: 0.9; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: lining-nums; }
+.number + p { margin-top: 1.2em; }
+
+/* the complete input, folded under the line: closed, two words on the slab; open, the code with its button */
+.typed:has(+ .whole) { padding-bottom: 0.6em; }
+.whole { padding-bottom: 20px; font-size: 16px; line-height: 24px; }
+.whole summary { width: fit-content; font-size: 17px; font-weight: 600; cursor: pointer; }
+.whole summary:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.whole .copyable { margin-top: 16px; padding-top: 18px; border-top: 2px solid; }
+.whole pre { max-height: 440px; margin-bottom: 20px; padding-bottom: 8px; overflow: auto; font-size: max(14px, 1.1 * var(--unit)); line-height: 1.5; }
+
+/* ---------- the sections of the content, rooms as well ---------- */
+.note .wrap > * { min-width: 0; }
+.note .lead { margin-top: 1.2em; }
+/* terms and table: rows between rules, all the names in a column as wide as the longest */
+.note dl { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); align-content: start; column-gap: calc(3 * var(--unit)); }
+.note dl > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; padding: 0.62em 0 0.56em; border-top: 2px solid; }
+.note dl > div:last-child { border-bottom: 2px solid; }
+.note dt { font-size: 1.27em; line-height: 1.15; letter-spacing: -0.005em; }
+.table dt { font-size: max(13px, var(--code) * var(--unit)); letter-spacing: 0; }
+/* columns: the pieces of code stand in a row on one slab, as if they were typed one after the other; the pictures on their wall, the words on the ground */
+.cols > div { display: flex; flex-direction: column; background: var(--wall, var(--ground)); }
+.cols code { padding: 0.22em var(--margin) 0.26em; background: var(--slab); color: var(--typed); font-size: calc(var(--code) * var(--unit)); line-height: 1.3; }
+.on-night .cols code { background: var(--tint); color: var(--night); }          /* on the night the pictures hang on white, and a white slab would vanish */
+.cols svg, .cols img { align-self: start; width: auto; height: calc(15 * var(--unit)); margin: calc(3 * var(--unit)) var(--margin); }
+.cols p { flex: 1; padding: calc(2.6 * var(--unit)) var(--margin) var(--air); background: var(--ground); }
+/* prose: paragraphs, and code on slabs; the sections of prose that follow each other share a room */
+.body p { max-width: 34em; }
+.body p + p { margin-top: 0.8em; }
+.body .copyable { margin: 1.4em 0; padding: 22px 28px 24px; background: var(--slab); color: var(--typed); }
+.body .copyable:first-child { margin-top: 0; }
+.body .copyable:last-child { margin-bottom: 0; }
+.body pre { margin-bottom: 18px; padding-bottom: 4px; overflow-x: auto; font-size: max(13px, var(--code) * var(--unit)); line-height: 1.5; }
+
+/* ---------- the installation: a dark slab for every line, from wall to wall, with its button standing on the right end ---------- */
+.install { --title: 5; }
+.install h2 { padding: var(--air) var(--margin) calc(2 * var(--unit)); }
+.step { padding: 0 calc(var(--margin) + 120px) 18px var(--margin); }
+.steps .copyable { --slab: var(--night); --typed: #fff; position: relative; margin-bottom: var(--less-air); padding: 0 var(--margin); background: var(--slab); color: var(--typed); }
+.steps .copyable code { display: block; padding: 1.3em 0 1.2em; font-size: max(13px, var(--code) * var(--unit)); line-height: 1.45; overflow-wrap: anywhere; }
+.steps button { position: absolute; right: var(--margin); bottom: 100%; }
+.remark { max-width: 62em; padding: 0 var(--margin); }
+.remark:last-child { padding-bottom: var(--air); }
+
+/* ---------- the documents, large as doors ---------- */
+.documents .wrap { padding: var(--air) var(--margin); }
+.documents ul { border-bottom: 2px solid; list-style: none; }
+.documents a { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-items: baseline; padding: 0.6em 0; border-top: 2px solid; text-decoration: none; }
+.documents b { font-size: max(30px, 3.2 * var(--unit)); line-height: 1.1; letter-spacing: -0.012em; }
+.documents .what { grid-area: 2 / 1 / 3 / -1; }
+.documents a:hover, .documents a:focus-visible { padding-left: 16px; padding-right: 16px; border-color: var(--main); background: var(--main); color: #fff; }
+.documents a:focus-visible { outline-offset: -8px; }
+
+/* ---------- the foot: who wrote the package, and a door for each of its relatives ---------- */
+.family .wrap { display: flex; flex-wrap: wrap; }
+.family p { flex: 1 0 100%; padding: 1.2em var(--margin); }
+.family a { flex: 1 1 40%; display: flex; align-items: center; gap: 28px; min-width: 0; padding: var(--less-air) var(--margin); text-decoration: none; }
+.family .who { min-width: 0; overflow-wrap: anywhere; }
+.family svg { flex: none; width: max(56px, 6 * var(--unit)); height: auto; }
+.family b { display: block; font-size: max(26px, 2.9 * var(--unit)); line-height: 1.1; letter-spacing: -0.012em; }
+.family a:hover b { text-decoration: underline; text-decoration-thickness: 4px; }
+.family a:focus-visible { outline-offset: -8px; }
+
+/* ---------- windows with room for a composition. The HTML of a room is always the same, title, formula, line, result, comment: a composition is a grid ---------- */
+@media (min-width: 821px) {
+  /* the opening fills the first screen; if its left side is taller, the name stays on the screen until that side has passed */
+  .opening { --screen: max(640px, min(100svh - 64px, 66 * var(--unit))); display: grid; grid-template-columns: 62fr 38fr; min-height: var(--screen); }
+  .show { grid-area: 1 / 1; }
+  .show .result > * { max-height: max(240px, 100svh - 64px - 30.8 * var(--unit)); }      /* in a low window the figure becomes smaller, and the first screen holds it all */
+  .name { grid-area: 1 / 2; align-self: start; position: sticky; top: 0; min-height: var(--screen); }
+  .room { display: grid; }
+
+  /* wide: title and formula face each other, the slab crosses the window, the comment is beside the result */
+  .wide { grid-template-columns: minmax(0, 1fr) auto; }
+  .wide h2, .wide .formula { grid-area: 1 / 1 / 2 / -1; align-self: center; padding: var(--air) var(--margin) var(--less-air); }
+  .wide h2 { padding-right: calc((var(--formula) + 4) * var(--unit) + var(--margin)); }
+  .wide .formula { justify-self: end; }
+  .wide .formula > * { transform: translateX(calc(1% * var(--formula-border))); }
+  .wide .line { grid-area: 2 / 1 / 3 / -1; }
+  .wide .result { padding: var(--air) 0 calc(5 * var(--unit)) var(--margin); }
+  .wide .comment { align-self: end; box-sizing: content-box; width: max(220px, var(--comment) * var(--unit)); padding: var(--air) var(--margin) calc(5 * var(--unit)) 0; }
+  .wide .result[class*=on-] { padding-right: var(--margin); }     /* a picture with a wall of its own keeps away from its edge, and so does the comment */
+  .wide .result[class*=on-] + .comment { padding-left: var(--less-air); }
+  /* below: a long result has the window for itself, the comment under it with its number at the other end */
+  .below .result { grid-column: 1 / -1; padding: var(--air) var(--margin) 0; }
+  .below .comment { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: end; gap: 64px; box-sizing: border-box; width: auto; padding: var(--air) var(--margin) calc(5 * var(--unit)); }
+  .below .number { order: 1; }
+  .below .number + p { margin: 0; }
+
+  /* triptych: formula, line and result side by side, each on its panel */
+  .triptych { grid-template-columns: var(--columns); padding-bottom: var(--less-air); }      /* below the panels some ground: a white slab would run into a white room */
+  .triptych h2, .triptych .comment { grid-area: 1 / 1 / 2 / -1; align-self: end; padding: var(--air) var(--margin) calc(4 * var(--unit)); }
+  .triptych h2 { padding-right: calc(39 * var(--unit)); }
+  .triptych .comment { justify-self: end; width: calc(35 * var(--unit) + 2 * var(--margin)); }
+  .triptych .formula, .triptych .line, .triptych .result { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: var(--less-air) var(--margin); }
+  .triptych .formula, .triptych .result { justify-items: center; }
+  .triptych .formula > *, .triptych .result > * { transform: none; }
+
+  /* offset: the title in a narrow column, the work in a wide one */
+  .offset { grid-template-columns: 30fr 70fr; grid-template-rows: auto auto 1fr; }
+  .offset h2 { grid-area: 1 / 1 / 3 / 2; padding: var(--air) 0 0 var(--margin); }
+  .offset .formula { grid-area: 1 / 2; padding: calc(5 * var(--unit)) var(--margin) var(--less-air) calc(5 * var(--unit)); }
+  .offset .line { grid-area: 2 / 2; padding-left: calc(5 * var(--unit)); }
+  .offset .result { grid-area: 3 / 2; padding: calc(5.6 * var(--unit)) var(--margin) calc(5.6 * var(--unit)) calc(5 * var(--unit)); }
+  .offset .comment { grid-area: 3 / 1; align-self: end; padding: var(--less-air) 0 var(--margin) var(--margin); }
+
+  /* split: the line runs in from the left edge towards the result, which fills the other half */
+  .split { grid-template-columns: var(--columns); grid-template-rows: auto auto auto 1fr; }
+  .split > * { grid-column: 1; }
+  .split h2 { padding: var(--air) var(--margin) 0; }
+  .split .formula { padding: calc(3.6 * var(--unit)) var(--margin) calc(3 * var(--unit)); }
+  .split .comment { align-self: end; padding: var(--air) var(--margin); }
+  .split .result { grid-area: 1 / 2 / -1 / 3; display: grid; align-content: center; justify-items: center; padding: var(--margin); }
+  .split .result > * { transform: none; }
+
+  /* the sections: the title in the narrow column, as in offset; over the columns, as in the triptych */
+  .note .wrap { display: grid; grid-template-columns: 30fr 70fr; }
+  .note header { padding: var(--air) 0 var(--air) var(--margin); }
+  .note dl, .note .body { padding: var(--air) var(--margin) var(--air) calc(5 * var(--unit)); }
+  .goes-on .note header, .goes-on .note .body { padding-top: 0; }
+  .columns .wrap { display: block; }
+  .columns header { display: grid; grid-template-columns: minmax(0, 1fr) calc(35 * var(--unit)); gap: calc(4 * var(--unit)); align-items: end; padding: var(--air) var(--margin) calc(4 * var(--unit)); }
+  .cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .documents .wrap { display: grid; grid-template-columns: 42fr 58fr; }
+}
+
+/* ---------- narrow windows: the parts are one under the other, in the order in which they are written ---------- */
+@media (max-width: 820px) {
+  :root { --air: 44px; --less-air: 32px; --text-size: 18px; }
+  h2 { font-size: 40px; }
+  .top { height: 56px; }
+  .top ul, .top a { height: 56px; }
+  .top .far { display: none; }
+  .top svg { width: 30px; height: 30px; }
+  .name { padding: 28px var(--margin) 32px; }
+  .name strong { font-size: calc(2.72vw * var(--name)); }
+  h1 { padding-top: 24px; }
+  .show .formula, .show .result { padding: 28px var(--margin); }
+  .caption { padding-bottom: 28px; }
+  .formula > * { width: min(100%, var(--formula-on-a-phone)); }
+  .result > * { width: min(100%, var(--result-on-a-phone)); }
+  .typed { font-size: clamp(13px, 1vw * var(--line-on-a-phone), 16px); }
+  .room h2 { padding: var(--air) var(--margin) 0; }
+  .room .formula { padding: 28px var(--margin); }
+  .room .result { padding: 36px var(--margin); }
+  .comment { padding: 0 var(--margin) var(--air); }
+  .result[class*=on-] + .comment { padding-top: var(--less-air); }
+  .number b { font-size: min(88px, 1vw * var(--number-on-a-phone)); }
+  .note header { padding: var(--air) var(--margin) var(--less-air); }
+  .note dl, .note .body { padding: 0 var(--margin) var(--air); }
+  .goes-on .note header { padding-top: 0; }
+  .note dl { display: block; }
+  .note dl > div { display: block; }
+  .note dt { margin-bottom: 0.25em; }
+  .table dt { font-size: 16px; }
+  .cols code { font-size: 56px; }
+  .cols svg, .cols img { height: 140px; margin: 28px var(--margin); }
+  .cols p { padding: 24px var(--margin) 36px; }
+  .install h2 { padding-bottom: 20px; }
+  .documents h2 { margin-bottom: 28px; }
+  .family a { flex-basis: 100%; gap: 18px; }
+  .family svg { width: 44px; }
+  .family b { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

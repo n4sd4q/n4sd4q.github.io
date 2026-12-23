@@ -1,0 +1,7 @@
+% Diagrams that stand inside a formula, in the style of those drawn by the package: \bubble and \twobubbles, joined by an interaction line
+\newcommand{\bubbleat}[1]{\draw (#1,0) ellipse (0.42 and 0.25);
+  \fill (#1+0.075,0.25) -- ++(-0.15,0.062) -- ++(0.048,-0.062) -- ++(-0.048,-0.062) -- cycle; \fill (#1-0.075,-0.25) -- ++(0.15,0.062) -- ++(-0.048,-0.062) -- ++(0.048,-0.062) -- cycle;
+  \fill (#1-0.42,0) circle (0.038); \fill (#1+0.42,0) circle (0.038);}
+\newcommand{\bubble}{\begin{tikzpicture}[line width=0.5pt, baseline=-0.6ex]\bubbleat{0}\end{tikzpicture}}
+\newcommand{\twobubbles}{\begin{tikzpicture}[line width=0.5pt, baseline=-0.6ex]\bubbleat{0}\bubbleat{1.44}
+  \draw[decorate, decoration={snake, amplitude=0.05cm, segment length=0.15cm}] (0.42,0) -- (1.02,0);\end{tikzpicture}}

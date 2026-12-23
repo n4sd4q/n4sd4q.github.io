@@ -16,7 +16,7 @@ one-loop QED, with every diagram drawn.
 [Website](https://n4sd4q.github.io/FunctionalDiagrams/) ·
 [Showcase](https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf) ·
 [Manual](https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf) ·
-[Functions](https://n4sd4q.github.io/FunctionalDiagrams/functions.html) ·
+[Functions](https://n4sd4q.github.io/FunctionalDiagrams/guides/functions.html) ·
 [Repository](https://github.com/n4sd4q/FunctionalDiagrams)
 
 ## FermiWick
@@ -28,7 +28,7 @@ same expression, to solve a small cluster.
 [Website](https://n4sd4q.github.io/FermiWick/) ·
 [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) ·
 [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) ·
-[Functions](https://n4sd4q.github.io/FermiWick/functions.html) ·
+[Functions](https://n4sd4q.github.io/FermiWick/guides/functions.html) ·
 [Repository](https://github.com/n4sd4q/FermiWick)
 
 ## Summa
@@ -39,27 +39,27 @@ doing each are chosen for you, an index may be shared by any number of tensors, 
 [Website](https://n4sd4q.github.io/Summa/) ·
 [Showcase](https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf) ·
 [Manual](https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf) ·
-[Functions](https://n4sd4q.github.io/Summa/functions.html) ·
+[Functions](https://n4sd4q.github.io/Summa/guides/functions.html) ·
 [Repository](https://github.com/n4sd4q/Summa)
 
 ## This repository
 
-It holds the website, <https://n4sd4q.github.io/>, and the look that the packages share. `index.html` is written by
-`design/make_hub.py` from this page and from the repositories of the packages, which it reads next to this one.
+It holds the website, <https://n4sd4q.github.io/>, and the look that the packages share.
 
-Every page and every document reads as a notebook on paper: one typeface for the text, the Palatino of the formulas, and one for
-the code; one left edge, with the labels of the cells in the margin; one colour for each package, on a white page and, lighter, on a
-dark one. Each package keeps a copy of the files of [`design/`](design) that it uses, so that a change here never breaks a package:
+The sites are made in [`design/layouts/`](design/layouts): the words and the examples of each front page, five layouts in which they can be set, the pages of the
+documentation. `python3 design/layouts/publish.py --publish` writes `index.html` here, and `index.html` and `guides/` in the repositories of the packages, which it looks
+for next to this one. The same layouts serve for other projects: see their [README](design/layouts/README.md).
+
+The other files of [`design/`](design) are for the documents and the pictures; each package keeps a copy of those that it uses, so that a change here never breaks a package:
 
 | File | |
 |---|---|
-| [`palette.json`](design/palette.json) | the colours of each package |
-| [`family_site.py`](design/family_site.py), [`family.css`](design/family.css), [`fonts.css`](design/fonts.css) | the website of a package, written from its README |
-| [`family_video.py`](design/family_video.py) | the demo video of a package: the session of its README, as a notebook that writes itself |
-| [`readme_pictures.py`](design/readme_pictures.py), [`readme_pictures.wl`](design/readme_pictures.wl) | the pictures of a README, drawn by its own code |
 | [`n4sd4q.sty`](design/n4sd4q.sty), [`n4sd4q-palette.tex`](design/n4sd4q-palette.tex) | the LaTeX style of the manuals and of the showcases |
+| [`palette.json`](design/palette.json) | the colours of each package, for the documents and the pictures |
+| [`readme_pictures.py`](design/readme_pictures.py), [`readme_pictures.wl`](design/readme_pictures.wl) | the pictures of a README, drawn by its own code |
+| [`family_video.py`](design/family_video.py) | the demo video of a package: the session of its README, as a notebook that writes itself, set by [`family_site.py`](design/family_site.py), [`family.css`](design/family.css) and [`fonts.css`](design/fonts.css) |
 | [`check_math.py`](design/check_math.py) | whether GitHub reads every formula of a README or of a page of a wiki |
-| [`make_fonts.py`](design/make_fonts.py), [`copy_to_packages.sh`](design/copy_to_packages.sh) | the typefaces of the pages; the copies in the packages |
+| [`make_fonts.py`](design/make_fonts.py), [`copy_to_packages.sh`](design/copy_to_packages.sh) | the typefaces of the video; the copies in the packages |
 
 ## License
 

@@ -1,0 +1,217 @@
+/* night.css -- the night layout, and at the end its version in daylight.
+   The colours of the package (--main, --tint, --bright, --deep, --ink, --paper, --line) come from the content; those of the dark part are here. */
+:root {
+  --ground: #000; --raised: #171314; --well: #1d1819; --edge: #3a3335;          /* the black part: the page, a panel, a typed line, a thin rule */
+  --text: #fff; --soft: #d8d2d2; --faint: #a39a9a;                              /* its letters, from the titles to the labels */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 20px/30px Humanist, "Gill Sans", sans-serif; font-variant-numeric: lining-nums; }
+img, svg { display: block; max-width: 100%; height: auto; }
+h1, h2, p, dl, dd, figure { margin: 0; }
+h1, h2 { font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 60px; line-height: 60px; }
+a { color: inherit; text-underline-offset: 0.2em; }
+code, pre { font-family: Code, Menlo, Consolas, monospace; font-weight: 500; font-variant-ligatures: none; }
+p code, dd code { font-size: 0.86em; }
+sup, sub { font-size: 0.7em; line-height: 0; }
+.dagger { font-family: Text, Palatino, serif; font-size: 0.85em; }
+:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+.wrap { width: min(1280px, 100% - 64px); margin: 0 auto; }
+
+/* ---------- the bar ---------- */
+.stripe { position: sticky; top: 0; z-index: 5; background: var(--main); color: #fff; }
+.stripe nav { display: flex; align-items: center; gap: 36px; height: 64px; font-size: 19px; }
+.stripe a { text-decoration: none; white-space: nowrap; }
+.stripe a:not(.name):not(.button):hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.name { display: flex; align-items: center; gap: 12px; margin-right: auto; font-size: 26px; font-weight: 700; }
+.name svg { flex: none; width: 42px; height: 42px; }
+.button { display: inline-block; padding: 13px 24px 14px; border: 2px solid var(--tint); background: var(--tint); color: var(--ink); font: 700 19px/24px Humanist, "Gill Sans", sans-serif; text-decoration: none; cursor: pointer; }
+.button:hover { background: #fff; border-color: #fff; }
+.button.ghost { background: transparent; border-color: rgba(255, 255, 255, 0.55); color: #fff; }
+.button.ghost:hover { background: #fff; color: var(--ink); }
+.stripe .button { padding: 9px 20px 10px; }
+
+/* ---------- the opening: the claim on the left; formula, line and result on the right ---------- */
+.opening { background: var(--ground); color: var(--text); }
+.pitch { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; align-items: center; min-height: 560px; }
+h1 { grid-area: 1 / 1 / 2 / 7; align-self: end; font-size: 70px; line-height: 72px; }
+.claim { grid-area: 2 / 1 / 3 / 7; align-self: start; padding-top: 26px; }
+.claim p { max-width: 560px; margin-bottom: 24px; font-size: 23px; line-height: 33px; color: var(--soft); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.pitch figure { grid-area: 1 / 7 / 3 / 13; padding: 34px 0 26px; }
+.pitch figure > svg, .pitch figure > img { margin: 0 0 12px auto; }
+.typed { width: 92%; margin: 0 0 16px auto; padding: 11px 16px; border: 1px solid var(--edge); background: var(--well); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+figcaption { margin-top: 14px; color: var(--soft); font: 400 16px/24px Text, Palatino, serif; text-align: right; }
+
+/* ---------- the bench: the tabs on the left; formula and line above, result and comment below ---------- */
+.examples { padding-bottom: 104px; background: var(--ground); color: var(--text); }
+.bench { display: grid; grid-template-columns: 304px minmax(0, 1fr); border: 1px solid var(--edge); }
+.tabs { display: flex; flex-direction: column; background: var(--raised); }
+.tabs button { flex: 1; min-height: 72px; padding: 8px 28px; border: 0; border-bottom: 1px solid var(--edge); background: none; color: inherit; text-align: left; font: 600 22px/27px Humanist, "Gill Sans", sans-serif; cursor: pointer; }
+.tabs button:last-child { border-bottom: 0; }
+.tabs button:hover { background: #2a2325; }
+.tabs button[aria-selected=true] { background: var(--main); color: #fff; font-weight: 700; }
+.tabs button:focus-visible { outline-offset: -5px; }
+.above { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); border-bottom: 1px solid var(--edge); }
+.above > div { display: flex; flex-direction: column; min-height: 158px; padding: 16px 28px 20px; }
+.above > div + div { border-left: 1px solid var(--edge); background: var(--well); }
+.above svg { margin: auto 0; }
+.above pre { margin: auto 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.label { color: var(--faint); font-size: 16px; line-height: 20px; }
+.below { display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
+.below figure { position: relative; display: flex; align-items: center; justify-content: center; min-height: 352px; padding: 40px 24px 18px; }
+.below .label { position: absolute; left: 28px; top: 16px; }
+.words { display: flex; flex-direction: column; padding: 26px 28px; border-left: 1px solid var(--edge); }
+.words h2 { margin-bottom: 10px; font-size: 28px; line-height: 31px; }
+.words p { color: var(--soft); font-size: 18px; line-height: 25px; text-wrap: pretty; }
+.words .number { margin-top: auto; padding-top: 20px; color: var(--bright); font-size: 44px; line-height: 46px; font-weight: 700; letter-spacing: -0.02em; }
+.number small { display: block; margin-top: 6px; color: var(--soft); font-size: 16px; line-height: 21px; font-weight: 500; letter-spacing: 0; }
+
+/* the complete input: closed, a line of small text; open, the code with its button */
+.whole { color: var(--faint); font-size: 16px; line-height: 24px; }
+.whole summary { width: fit-content; cursor: pointer; }
+.whole summary:hover { color: var(--text); text-decoration: underline; }
+.whole .copyable { display: block; margin: 12px 0 0; background: none; }
+.whole pre { max-height: 360px; margin: 0 0 12px; padding: 12px 14px; overflow: auto; border: 1px solid var(--edge); color: var(--text); font-size: 13.5px !important; line-height: 20px; white-space: pre; }
+.whole code { display: inline; padding: 0; font-size: inherit; line-height: inherit; }
+.whole button { min-height: 36px; font-size: 16px; }
+.pitch .whole { width: 92%; margin: 10px 0 0 auto; }
+.pitch .whole summary { margin-left: auto; }
+
+/* ---------- the sections of the content ---------- */
+.note { padding: 112px 0; }
+.note header { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px 24px; align-items: end; margin-bottom: 56px; }
+.note h2 { grid-column: 1 / 8; }
+.note .lead { grid-column: 9 / 13; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; border-top: 4px solid var(--ink); }
+.cols > div { padding: 28px 32px 0 0; border-right: 2px solid var(--line); }
+.cols > div + div { padding-left: 32px; }
+.cols > div:last-child { border: 0; }
+.cols code { display: block; font-size: 112px; line-height: 112px; letter-spacing: -0.04em; }
+.cols svg { height: 220px; margin: 36px 0 28px; }
+.cols p { max-width: 320px; }
+.note dl > div { display: grid; grid-template-columns: 330px 1fr; gap: 24px; align-items: baseline; padding: 17px 0; border-top: 2px solid var(--line); }
+.note dt { font-size: 24px; font-weight: 700; }
+.note.table { padding: 104px 0 112px; background: var(--ground); color: var(--text); }
+.note.table .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; }
+.note.table header { display: block; grid-column: 1 / 5; margin: 0; }
+.note.table h2 { color: var(--tint); }
+.note.table .lead { margin-top: 20px; }
+.note.table dl { grid-column: 5 / 13; }
+.note.table dl > div { border-color: rgba(255, 255, 255, 0.22); }
+.note.table dt { font-size: min(27px, calc(330px / (0.605 * var(--letters)))); font-weight: 500; }
+.note.table dd { font-size: 22px; }
+.note .body { max-width: 760px; }
+.note .body p + p { margin-top: 16px; }
+.body .copyable { margin: 24px 0; }
+.body pre { flex: 1; min-width: 0; margin: 0; padding: 18px 22px; overflow-x: auto; font-size: 16px; line-height: 24px; }
+.body pre code { padding: 0; font-size: inherit; line-height: inherit; }
+
+/* ---------- the documents, large as doors ---------- */
+.documents { padding: 120px 0; }
+.documents h2 { margin-bottom: 48px; }
+.documents ul { margin: 0; padding: 0; list-style: none; }
+.documents li { border-top: 3px solid var(--ink); }
+.documents li:last-child { border-bottom: 3px solid var(--ink); }
+.documents a { display: grid; grid-template-columns: 4fr 6fr 2fr; gap: 24px; align-items: baseline; padding: 22px 16px 24px 0; text-decoration: none; transition: padding 0.15s; }
+.documents b { font-size: 44px; line-height: 48px; letter-spacing: -0.01em; }
+.documents .kind { text-align: right; }
+.documents a:hover, .documents a:focus-visible { padding-left: 20px; background: var(--main); color: #fff; }
+
+/* ---------- the installation ---------- */
+.install { padding: 104px 0 112px; background: var(--tint); }
+.install .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 32px 24px; align-items: start; }
+.install h2 { grid-column: 1 / 5; }
+.steps { grid-column: 5 / 13; }
+.copyable { display: flex; margin: 8px 0 28px; background: #fff; }
+.copyable code { flex: 1; padding: 20px 24px; font-size: 18px; line-height: 28px; overflow-wrap: anywhere; }
+.copyable button { min-width: 112px; padding: 0 24px; border: 0; background: var(--main); color: #fff; font: 700 19px/24px Humanist, "Gill Sans", sans-serif; cursor: pointer; }
+.copyable button:hover { background: var(--ink); }
+.install :focus-visible { outline-color: var(--main); }
+
+/* ---------- the foot ---------- */
+.family { padding: 56px 0; background: #000; color: #fff; }
+.family .wrap { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: center; }
+.family p { grid-column: 1 / 7; }
+.family a { grid-column: span 3; display: flex; align-items: center; gap: 16px; padding: 20px 22px; font-size: 21px; text-decoration: none; }
+.family a:hover { text-decoration: underline; }
+.family svg { flex: none; width: 44px; height: 44px; }
+.family .who span { display: none; }
+
+/* ---------- daylight: a field of colour, the result on a white sheet, a white bench (the class of the layout "bench") ---------- */
+.day { --ground: var(--main); --raised: var(--tint); --well: #faf4ef; --edge: #e4d9d2; --soft: #4c4648; --faint: #7d7676; }
+.day .stripe { border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+.day .claim p { color: #fff; }
+.day .opening { padding-bottom: 40px; }
+.day .pitch figure { align-self: center; padding: 26px 28px 20px; background: #fff; color: var(--ink); }
+.day .pitch figure > svg, .day .pitch figure > img { margin: 0 auto 10px; }
+.day .typed { width: 100%; }
+.day .examples { background: linear-gradient(var(--main) 190px, var(--paper) 190px); color: var(--ink); }
+.day .bench { border: 0; background: #fff; }
+.day .tabs button { border-bottom: 2px solid var(--main); }
+.day .tabs button:hover { background: color-mix(in srgb, var(--tint) 60%, #fff); }
+.day .tabs button[aria-selected=true] { background: #fff; color: var(--main); }
+.day .words .number { color: var(--main); }
+.day .whole summary:hover, .day .whole pre { color: var(--ink); }
+.day .pitch .whole { width: 100%; }
+.day .note.table { background: var(--ink); }
+
+/* ---------- narrower windows ---------- */
+@media (max-width: 1100px) {
+  .stripe nav { gap: 24px; }
+  .stripe a:nth-of-type(3) { display: none; }                  /* the section of the page: the bar keeps the rest on one line */
+  h1 { font-size: 56px; line-height: 58px; }
+  .bench { grid-template-columns: minmax(0, 1fr); }
+  .tabs { flex-direction: row; flex-wrap: wrap; }
+  .tabs button { flex: 1 1 30%; min-height: 56px; padding: 12px 18px; border: 0; box-shadow: 0 0 0 1px var(--edge); font-size: 19px; line-height: 24px; }
+  .below { grid-template-columns: minmax(0, 1fr) 300px; }
+  .cols code { font-size: 80px; line-height: 88px; }
+  .family p { grid-column: 1 / 13; }
+  .family a { grid-column: span 6; }
+}
+@media (max-width: 760px) {
+  body { font-size: 18px; line-height: 27px; }
+  .wrap { width: calc(100% - 40px); }
+  .stripe nav { gap: 18px; }
+  .stripe a:not(.name):not(.button) { display: none; }
+  .pitch { display: block; min-height: 0; padding: 28px 0 36px; }
+  .pitch figure { padding: 0 0 28px; }
+  .day .pitch figure { margin-bottom: 28px; padding: 18px 16px 14px; }
+  .typed { width: 100%; font-size: 14px !important; }
+  figcaption { text-align: left; }
+  h1 { font-size: 46px; line-height: 48px; }
+  .claim p { font-size: 20px; line-height: 29px; }
+  .examples { padding-bottom: 64px; }
+  .bench { width: 100%; border-left: 0; border-right: 0; }
+  .tabs button { flex: 1 1 45%; }
+  .above, .below { display: block; }
+  .above > div { min-height: 0; gap: 14px; padding: 16px 20px 20px; }
+  .above > div + div { border-left: 0; border-top: 1px solid var(--edge); }
+  .above pre { font-size: 15px !important; }
+  .below figure { min-height: 0; padding: 48px 20px 24px; }
+  .below .label { left: 20px; }
+  .words { border-left: 0; padding: 0 20px 28px; }
+  h2 { font-size: 40px; line-height: 42px; }
+  .note, .note.table, .documents, .install { padding: 72px 0; }
+  .note header, .note.table .wrap, .install .wrap, .family .wrap { display: block; }
+  .note header { margin-bottom: 32px; }
+  .note .lead { margin-top: 16px; }
+  .cols { display: block; }
+  .cols > div, .cols > div + div { padding: 20px 0; border-right: 0; border-bottom: 2px solid var(--line); }
+  .cols svg { height: 150px; margin: 16px 0; }
+  .note dl > div { display: block; }
+  .note.table dl { margin-top: 28px; }
+  .note.table dt { font-size: 21px; }
+  .documents h2 { margin-bottom: 28px; }
+  .documents a { display: block; }
+  .documents b { display: block; font-size: 32px; line-height: 38px; }
+  .documents span { display: block; }
+  .documents .kind { text-align: left; opacity: 0.75; }
+  .install h2 { margin-bottom: 24px; }
+  .copyable { display: block; }
+  .copyable code { display: block; padding: 16px; font-size: 15px; line-height: 24px; }
+  .copyable button { width: 100%; padding: 14px; }
+  .family a { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .documents a { transition: none; } }

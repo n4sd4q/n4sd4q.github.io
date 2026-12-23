@@ -1,0 +1,107 @@
+/* notebook.css -- a notebook on paper: one typeface for the text and one for the code, one left edge, the labels of the cells in the margin.
+   No boxes, bands or shadows: space and thin rules separate things. All lengths are multiples of 4 px. */
+:root {
+  --white: #fff; --black: #1b1c1f; --grey: #505259; --light: #6b6d75; --rule: #dfe0e4; --bracket: #b4b6be;
+  --margin: 104px;                                /* where the labels of the cells hang, on the left of the text */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body { margin: 0; background: var(--white); color: var(--black); font: 18px/28px Text, "Palatino Linotype", Palatino, "Book Antiqua", serif; }
+svg, img { display: block; max-width: 100%; height: auto; }
+p { margin: 0 0 16px; }
+a { color: var(--main); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 3px; }
+code { font: 0.84em Code, Menlo, Consolas, monospace; }
+sup, sub { font-size: 0.7em; line-height: 0; }
+.page { max-width: 1112px; margin: 0 auto; padding: 0 40px 0 calc(40px + var(--margin)); }
+
+/* ---------- the top of the page, and the opening ---------- */
+.top { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 20px; padding-bottom: 12px; background: var(--white); font-size: 16px; line-height: 24px; }
+.top a { color: var(--grey); text-decoration: none; }
+.top a:hover { color: var(--main); text-decoration: underline; }
+.top .far { margin-left: auto; }
+.opening { padding-top: 72px; }
+h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-weight: 400; letter-spacing: -0.015em; }
+h1 svg { position: absolute; right: calc(100% + 20px); top: 0; width: 72px; height: 72px; }
+.title { margin: 8px 0 0; font-size: 28px; line-height: 36px; text-wrap: balance; }
+.about { max-width: 760px; margin: 12px 0 44px; color: var(--grey); text-wrap: pretty; }
+.opening .cell { margin: 24px 0; }
+.caption { max-width: 672px; margin: 16px 0 0; color: var(--grey); font-size: 16px; line-height: 24px; }
+
+/* ---------- the cells: the label in the margin, the code or its result, on the right the brackets ---------- */
+.cell { position: relative; padding-right: 28px; }
+.in, .out { position: relative; }
+.in::after, .out::after, .cell:has(.out)::after { content: ""; position: absolute; top: 0; bottom: 0; right: -20px; width: 6px; border: 1px solid var(--bracket); border-left: 0; }
+.cell:has(.out)::after { right: 0; }
+.out { margin-top: 12px; padding: 4px 0; }
+.tag { position: absolute; right: calc(100% + 16px); top: 0; color: var(--light); font: 12px/24px Code, Menlo, monospace; white-space: nowrap; }
+.cell pre { margin: 0; overflow-x: auto; font: 15px/24px Code, Menlo, monospace; }
+.cell pre code { font: inherit; }
+
+/* the complete input, closed under the example */
+.whole { margin-top: 12px; color: var(--light); font-size: 16px; line-height: 24px; }
+.whole summary { width: fit-content; cursor: pointer; }
+.whole summary:hover { color: var(--main); }
+.whole .copyable { max-width: 760px; margin: 12px 0 0; color: var(--black); }
+
+/* ---------- sections ---------- */
+section { padding-top: 88px; }
+h2 { margin: 0 0 20px; font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.005em; }
+h3 { margin: 48px 0 8px; font-size: 24px; line-height: 32px; font-weight: 400; font-style: italic; }
+.examples > p, .lead, .body p { max-width: 672px; }
+.formula { margin: 8px 0 20px; }
+.note dl, .documents ul { margin: 28px 0 0; padding: 0; list-style: none; }
+.note dl > div, .documents a { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.note dl > div:last-child, .documents li:last-child { border-bottom: 1px solid var(--rule); }
+.note dd { max-width: 640px; margin: 0; color: var(--grey); }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
+.cols code { font-size: 24px; }
+.cols svg { height: 96px; margin: 12px 0; }
+.cols p { color: var(--grey); font-size: 16px; line-height: 24px; }
+.documents a { grid-template-columns: 224px minmax(0, 1fr) 140px; color: var(--grey); text-decoration: none; }
+.documents b { color: var(--main); font-weight: 400; }
+.documents a:hover b { text-decoration: underline; }
+.documents .kind { color: var(--light); font-size: 16px; }
+.step { margin: 0 0 8px; }
+.copyable { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; padding: 12px 12px 12px 16px; background: #f6f6f8; }
+.copyable pre { flex: 1; min-width: 0; margin: 0; overflow-x: auto; }
+.copyable code { flex: 1; padding: 4px 0; font-size: 15px; line-height: 24px; overflow-wrap: anywhere; }
+.copyable button { min-width: 80px; height: 32px; border: 1px solid var(--bracket); border-radius: 4px; background: var(--white); color: inherit; font: 15px/20px Text, Palatino, serif; cursor: pointer; }
+.copyable button:hover { border-color: var(--main); color: var(--main); }
+.remark { max-width: 672px; color: var(--grey); }
+
+/* ---------- the foot ---------- */
+.family { margin-top: 96px; color: var(--grey); font-size: 16px; line-height: 24px; }
+.family .wrap { display: flex; flex-wrap: wrap; gap: 8px 32px; max-width: 1112px; margin: 0 auto; padding: 24px 40px 64px calc(40px + var(--margin)); }
+.family p { flex: 1 1 100%; margin: 0; padding-top: 24px; border-top: 1px solid var(--rule); }
+.family a { display: flex; align-items: center; gap: 12px; background: none !important; text-decoration: none; }
+.family svg { width: 32px; height: 32px; }
+.family b { font-weight: 400; }
+.family a:hover b { text-decoration: underline; }
+.family .who span { display: none; }
+
+@media (max-width: 1000px) {
+  .page, .family .wrap { padding-left: 24px; padding-right: 24px; }
+  h1 svg { position: static; margin: 0 0 12px -4px; }
+  .tag { position: static; display: block; line-height: 20px; }
+}
+@media (max-width: 720px) {
+  body { font-size: 17px; line-height: 26px; }
+  .page, .family .wrap { padding-left: 16px; padding-right: 16px; }
+  .top { position: static; }
+  .opening { padding-top: 40px; }
+  h1 { font-size: 44px; line-height: 48px; }
+  h1 svg { width: 56px; height: 56px; }
+  .title { font-size: 22px; line-height: 28px; }
+  .cell { padding-right: 0; }
+  .in::after, .out::after, .cell:has(.out)::after { display: none; }
+  .cell pre { font-size: 13px; line-height: 20px; }
+  section { padding-top: 64px; }
+  h2 { font-size: 28px; line-height: 32px; }
+  .note dl > div, .documents a { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .copyable { display: block; }
+  .copyable code { display: block; font-size: 13px; line-height: 20px; }
+  .copyable button { margin-top: 8px; }
+}

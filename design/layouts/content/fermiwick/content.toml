@@ -1,0 +1,262 @@
+# The page of FermiWick: texts, formulas in LaTeX, lines of code, names of the figures. Used by every layout.
+name = "FermiWick"
+title = "Fermion operators, as symbols and as matrices"
+lead = "A Mathematica package for second quantisation. Write a Hamiltonian as on the blackboard: its commutators, mean field and strong-coupling expansion follow in closed form, its spectrum by exact diagonalisation."
+about = "FermiWick is written by Nazzareno Africani (SISSA, Trieste), who is also the author of Summa and FunctionalDiagrams."
+url = "https://n4sd4q.github.io/FermiWick/"
+repository = "https://github.com/n4sd4q/FermiWick"
+
+[colours]
+main = "#8A2880"                 # the colour of the package
+tint = "#F7B5DA"                 # its light companion, for buttons and light grounds
+bright = "#FF9ED2"               # numbers on black
+slab = "#F29BCD"                 # the ground of a typed line, on a dark section
+deep = "#380E35"                 # a dark ground
+night = "#150818"                # almost black
+ink = "#231322"
+paper = "#FFF8FC"
+line = "#EAD5E4"
+
+[opening]
+# the Hamiltonian, and beside it the cluster: ten sites on a tilted square, numbered so that the neighbours of i are i + 1 on its right and i + 3 above it
+formula = 'H=-t\sum_{i\,\delta\,\sigma}\bigl(c^\dagger_{i\sigma}c_{i+\delta\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad \cluster'
+code = """
+H = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i + d, 10], s]],
+      {i, 0, 9}, {d, {1, 3}}, {s, $Spins}] +
+    U/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}]"""
+result = "bands"
+label = "Its spectral function"
+caption = "The square lattice at half filling, *U* = 8*t*: spectral function and density of states of the ten sites drawn above, a square tilted with respect to the lattice, with twisted boundary conditions"
+whole = """
+Needs["FermiWick`"]
+(* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10. With the phases
+   kx and ky on the two steps (twisted boundary conditions) the mode of zero momentum has momentum k. t = 1, U = 8 *)
+twisted[{kx_, ky_}] := -Sum[PlusHC[E^(I kx) cDag[i, s] ** c[Mod[i + 1, 10], s] +
+      E^(I ky) cDag[i, s] ** c[Mod[i + 3, 10], s]], {i, 0, 9}, {s, $Spins}] +
+   8/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
+half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
+ω = Range[-9, 9, 0.05];
+spectrum[k_, mode_] := SpectralFunction[LehmannGreen[N[twisted[k]], half, {mode}], ω, 0.15];
+
+(* A(k, ω) along Γ - X - M - Γ *)
+momentum = Sum[c[i, SpinUp], {i, 0, 9}]/Sqrt[10];
+path = Join[Table[{x, 0}, {x, 0, Pi, Pi/16}], Table[{Pi, y}, {y, Pi/16, Pi, Pi/16}],
+   Table[{x, x}, {x, 23 Pi/24, 0, -Pi/24}]];
+A = spectrum[#, momentum] & /@ path;
+
+(* the density of states: the function of one site, averaged over the twists *)
+twists = Flatten[Table[{kx, ky}, {kx, Pi/8, Pi, Pi/4}, {ky, Pi/8, Pi, Pi/4}], 1];
+ρ = Mean[spectrum[#, c[0, SpinUp]] & /@ twists];
+
+GraphicsRow[{ArrayPlot[Reverse[Transpose[A]], ColorFunction -> "SunsetColors", AspectRatio -> 3/4],
+  ListLinePlot[Transpose[{ρ, ω}], AspectRatio -> 3, Axes -> False, Frame -> True]}]"""
+
+[[examples]]
+title = "Effective spin Hamiltonian"
+formula = 'H_{\rm eff}=P\,e^{S}H\,e^{-S}P,\qquad t\ll U'
+code = 'SchriefferWolff[H, U, 4]'
+result = """$\\begin{aligned}H_{\\rm eff}&=\\Bigl(\\frac{4t^2}{U}-\\frac{20t^4}{U^3}\\Bigr)\\bigl(\\spin12+\\spin23+\\spin34+\\spin14\\bigr)+\\frac{4t^4}{U^3}\\bigl(\\spin13+\\spin24\\bigr)\\\\[4pt]
+&\\quad+\\frac{80t^4}{U^3}\\bigl[(\\spin12)(\\spin34)+(\\spin14)(\\spin23)-(\\spin13)(\\spin24)\\bigr]-\\frac{4t^2}{U}+\\frac{13t^4}{U^3}\\end{aligned}$"""
+text = "The Hubbard model on four sites around a square, with one electron per site: the spins that are left at large *U*, to any order in *t*/*U*. At fourth order the four of them are coupled together. With a projector on other states the same function gives the Kondo coupling of an impurity and the *t*–*J* model."
+number = "80 *t*^4^/*U*^3^"
+unit = "ring exchange"
+whole = """
+Needs["FermiWick`"]
+H = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] +
+   U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}];
+SchriefferWolff[H, U, 4]"""
+check = """Expand[result - ((4 t^2/U - 20 t^4/U^3) (SdotS[1, 2] + SdotS[2, 3] + SdotS[3, 4] + SdotS[1, 4]) + 4 t^4/U^3 (SdotS[1, 3] + SdotS[2, 4]) +
+   80 t^4/U^3 (SdotS[1, 2] ** SdotS[3, 4] + SdotS[1, 4] ** SdotS[2, 3] - SdotS[1, 3] ** SdotS[2, 4]) - 4 t^2/U + 13 t^4/U^3)] === 0"""
+
+[[examples]]
+title = "Mean-field decoupling"
+formula = 'U\,n_{i\uparrow}\,n_{i\downarrow}\;\to\;H_{\rm MF}'
+code = 'MeanField[U nOp[i, SpinUp] ** nOp[i, SpinDown], state]'
+result = """$\\begin{aligned}H_{\\rm MF}=\\;&U\\chi^{\\downarrow\\downarrow}\\,n_\\uparrow+U\\chi^{\\uparrow\\uparrow}\\,n_\\downarrow\\\\ &-U\\chi^{\\uparrow\\downarrow}\\,c^\\dagger_\\downarrow c_\\uparrow+\\mathrm{h.c.}\\\\ &+U\\Delta^{\\uparrow\\downarrow}\\,c^\\dagger_\\downarrow c^\\dagger_\\uparrow+\\mathrm{h.c.}\\\\ &+U\\bigl(|\\chi^{\\uparrow\\downarrow}|^2-\\chi^{\\uparrow\\uparrow}\\chi^{\\downarrow\\downarrow}-|\\Delta^{\\uparrow\\downarrow}|^2\\bigr)\\end{aligned}$"""
+text = "The Hartree, Fock and pairing terms with their signs, and the constant. The amplitudes χ^σσ'^ = ⟨*c*^†^~σ~*c*~σ'~⟩ and Δ^↑↓^ = ⟨*c*~↑~*c*~↓~⟩ are symbols, in the Gaussian state that is given. Six and more operators are treated in the same way."
+whole = """
+Needs["FermiWick`"]
+state = GaussianState[];       (* no symmetry: every contraction is allowed *)
+MeanField[U nOp[i, SpinUp] ** nOp[i, SpinDown], state]"""
+check = """With[{x = χ[i, i, #1, #2] &, d = Δ[i, i, SpinUp, SpinDown]}, NormalOrder[result - (U x[SpinDown, SpinDown] nOp[i, SpinUp] + U x[SpinUp, SpinUp] nOp[i, SpinDown] -
+   PlusHC[U x[SpinUp, SpinDown] cDag[i, SpinDown] ** c[i, SpinUp]] + PlusHC[U d cDag[i, SpinDown] ** cDag[i, SpinUp]] +
+   U (x[SpinUp, SpinDown] Conjugate[x[SpinUp, SpinDown]] - x[SpinUp, SpinUp] x[SpinDown, SpinDown] - d Conjugate[d]))]] === 0"""
+
+[[examples]]
+title = "Commutators"
+formula = '\dot n_2=i\,[H,n_2]'
+code = 'I OperatorCommutator[H, nTotOp[2]]'
+result = """$\\begin{aligned}i\\,[H,n_2]=i\\,t\\sum_\\sigma\\bigl(&c^\\dagger_{2\\sigma}c_{1\\sigma}-c^\\dagger_{1\\sigma}c_{2\\sigma}\\\\ &+c^\\dagger_{2\\sigma}c_{3\\sigma}-c^\\dagger_{3\\sigma}c_{2\\sigma}\\bigr)\\end{aligned}$"""
+text = "The current operators on the two bonds of a site of a Hubbard chain, from the conservation of charge. The interaction drops out."
+whole = """
+Needs["FermiWick`"]
+H = -t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, 3}, {s, $Spins}] + U Sum[DOp[i], {i, 4}];
+I OperatorCommutator[H, nTotOp[2]]"""
+check = """NormalOrder[Expand[result - I t Sum[cDag[2, s] ** c[1, s] - cDag[1, s] ** c[2, s] + cDag[2, s] ** c[3, s] - cDag[3, s] ** c[2, s], {s, $Spins}]]] === 0"""
+
+[[examples]]
+title = "Expectation values"
+formula = '\langle\,\mathbf S_i\cdot\mathbf S_j\,\rangle'
+code = 'WickVEV[SdotS[i, j], SpinSingletState["Pairing" -> Δ]]'
+result = '$\langle\spin ij\rangle=-\tfrac32\bigl(|\chi_{ij}|^2+|\Delta_{ij}|^2\bigr)$'
+text = "Wick’s theorem in a Gaussian state fixed by its symmetries: here a spin singlet at half filling with pairing, with the amplitudes χ~ij~ = ⟨*c*^†^~iσ~*c*~jσ~⟩ of each spin and Δ~ij~ = ⟨*c*~i↑~*c*~j↓~⟩. The sites remain symbols."
+whole = """
+Needs["FermiWick`"]
+WickVEV[SdotS[i, j], SpinSingletState["Pairing" -> Δ]]"""
+check = "Expand[result + 3/2 (χ[i, j] Conjugate[χ[i, j]] + Δ[i, j] Conjugate[Δ[i, j]])] === 0"
+
+[[examples]]
+title = "Green’s functions"
+formula = 'G(z)=\Bigl\langle\!\!\Bigl\langle b\,;b^\dagger\Bigr\rangle\!\!\Bigr\rangle_{\!z},\qquad b=\frac{c_{1\uparrow}+c_{2\uparrow}}{\sqrt2}'
+code = """
+GreenMatrix[LehmannGreen[H, FockSpace[{1, 2}],
+  {(c[1, SpinUp] + c[2, SpinUp])/Sqrt[2]}], z]"""
+result = '$G(z)=\cfrac{1}{z+t-\cfrac{U^2/4}{z-3t}}$'
+text = "The Hubbard dimer at half filling, in its bonding orbital *b*: the exact Green’s function, here as a continued fraction, has a self-energy with a single pole. With numbers, the Lanczos recursion takes the same function to clusters of ten sites."
+whole = """
+Needs["FermiWick`"]
+H = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
+G = GreenMatrix[LehmannGreen[H, FockSpace[{1, 2}], {(c[1, SpinUp] + c[2, SpinUp])/Sqrt[2]}], z][[1, 1]];
+Simplify[z + t - 1/G]       (* the self-energy: U^2/(4 (z - 3 t)) *)"""
+check = "Simplify[result - U^2/(4 (z - 3 t))] === 0 && Simplify[G - 1/(z + t - U^2/4/(z - 3 t))] === 0"
+
+[[examples]]
+title = "Multiplets of an atom"
+formula = 'H=U\sum_mD_m+\sum_{m<l}\Bigl[\bigl(U-\tfrac{5J}2\bigr)n_mn_l-2J\,\mathbf S_m\!\cdot\mathbf S_l+J\bigl(B^\dagger_mB_l+\mathrm{h.c.}\bigr)\Bigr]'
+code = """
+H = U Sum[DOp[m], {m, 3}] + Sum[
+    (U - 5 J/2) nTotOp[m] ** nTotOp[l] - 2 J SdotS[m, l] +
+    J PlusHC[Bdag[m] ** B[l]], {m, 3}, {l, m + 1, 3}]"""
+result = "multiplets"
+label = "Its levels with two electrons"
+text = "Three orbitals with Hund’s coupling, each a site of its own: *D* is the double occupancy and *B*^†^ creates a pair. The levels follow in closed form, and the lowest has the largest spin."
+number = "9, 5, 1"
+unit = "degeneracies of the levels"
+whole = """
+Needs["FermiWick`"]
+(* the Kanamori interaction: the repulsion in an orbital and between two, the exchange, the hopping of pairs *)
+H = U Sum[DOp[m], {m, 3}] + Sum[(U - 5 J/2) nTotOp[m] ** nTotOp[l] - 2 J SdotS[m, l] +
+     J PlusHC[Bdag[m] ** B[l]], {m, 3}, {l, m + 1, 3}];
+Eigenvalues[Normal[FockMatrix[H, FockSector[FockSpace[{1, 2, 3}], "N" -> 2]]]]"""
+check = "Sort[Tally[Simplify[result]]] === Sort[{{U - 3 J, 9}, {U - J, 5}, {U + 2 J, 1}}]"
+
+[[sections]]
+kind = "terms"
+title = "What it does"
+lead = "Sites and spins are symbols, so that a result holds on any lattice; with numbers for the sites, the same expression is a matrix."
+rows = [
+  ["Ladder operators", "`c[i, s]` and `cDag[i, s]`, with sites and spins as symbols, or modes with any labels: orbitals, momenta, labels of your own."],
+  ["Normal order", "Any product in normal order, or written with densities, spins and double occupancies; exchange, chirality and operators of your own are recognised."],
+  ["Wick’s theorem", "Expectation values of products of any length in a Gaussian state declared by its symmetries or by rules, with normal and anomalous contractions."],
+  ["Mean field", "The Hartree–Fock–Bogoliubov Hamiltonian of an operator of four, six or more fermions, with its constant; Gutzwiller projectors."],
+  ["Strong coupling", "Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: the spins of a Hubbard model, the Kondo coupling of an impurity, the *t*–*J* model."],
+  ["Exact diagonalisation", "Sparse matrices on a Fock space or on a symmetry sector, of up to about a million states: spectra, ground states, correlations, thermodynamics, Green’s functions at any temperature."],
+  ["LaTeX", "Any result, and Wick’s theorem written out with its contractions drawn."],
+]
+
+[[sections]]
+kind = "table"
+title = "Notation"
+rows = [
+  ["cDag[i, s] ** c[j, s]", "creators and annihilators, multiplied in the order written: *c*^†^~iσ~ *c*~jσ~"],
+  ["Sum[x, {s, $Spins}]", "the sum over the spin, `SpinUp` and `SpinDown`"],
+  ["PlusHC[x]", "*x* + h.c."],
+  ["nTotOp[i], SdotS[i, j]", "the density *n*~i~, the exchange **S**~i~ · **S**~j~; also `SzOp`, `SpOp`, `DOp`, and operators of your own"],
+  ["χ[i, j], Δ[i, j]", "the contractions of a Gaussian state, ⟨*c*^†^~iσ~*c*~jσ~⟩ and ⟨*c*~i↑~*c*~j↓~⟩"],
+  ["c[1, s], c[i, s]", "a site is a number, a symbol or an expression such as `d[i, m]`, the orbital *m* of the atom *i*; two different symbols are two different sites"],
+]
+
+[[sections]]
+kind = "prose"
+title = "Checks"
+paragraphs = [
+  "The tests check the symbolic engine against the matrices: `WickVEV` and `MeanField` give the exact values in random Gibbs states of quadratic Hamiltonians with pairing, `SchriefferWolff` converges order by order to the canonical transformation computed from the exact eigenstates, and the matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters.",
+  "The script `Development/check_docs.sh` runs the code of the manual, of the showcase, of the guides and of the README again, and compares the results with the printed ones.",
+]
+
+[[sections]]
+kind = "prose"
+title = "Scope and related software"
+paragraphs = [
+  "FermiWick treats spin-½ fermions, and modes with any labels; bosons and the symmetries of a lattice are outside its scope. For larger clusters or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia).",
+  "[SNEG](https://github.com/rokzitko/sneg) is the closest relative in Mathematica: second quantisation with bosons, Majorana fermions, arbitrary spin and exact diagonalisation; its Wick contractions are taken in the vacuum or in the Fermi sea. [QuantumAlgebra.jl](https://github.com/jfeist/QuantumAlgebra.jl) (Julia) handles equations of motion and cumulant expansions; [wick&d](https://github.com/fevangelista/wickd), [SeQuant](https://github.com/ValeevGroup/SeQuant), [pdaggerq](https://github.com/edeprince3/pdaggerq) and SymPy’s [secondquant](https://docs.sympy.org/latest/modules/physics/secondquant.html) are built for the equations of quantum chemistry.",
+]
+
+[[sections]]
+kind = "prose"
+title = "How to cite"
+paragraphs = [
+  ["""
+@software{africani_fermiwick,
+  author  = {Africani, Nazzareno},
+  title   = {{FermiWick}: {Wick}'s theorem, mean field, {Gutzwiller} projectors and exact diagonalisation
+             for fermions in the {Wolfram} {Language}},
+  version = {0.7.0},
+  year    = {2026},
+  url     = {https://github.com/n4sd4q/FermiWick}
+}"""],
+]
+
+[[documents]]
+name = "Guides"
+what = "Writing operators, declaring a state, mean field, exact diagonalisation, effective Hamiltonians; questions and answers"
+kind = "Web pages"
+url = "https://n4sd4q.github.io/FermiWick/guides/index.html"
+
+[[documents]]
+name = "Functions"
+what = "What each one does, in groups, with a search"
+kind = "Web page"
+url = "https://n4sd4q.github.io/FermiWick/guides/functions.html"
+
+[[documents]]
+name = "Showcase"
+what = "From the anticommutation relations to Hubbard clusters solved exactly"
+kind = "PDF, 18 pages"
+url = "https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf"
+
+[[documents]]
+name = "Manual"
+what = "Every function, option and convention, with examples"
+kind = "PDF, 16 pages"
+url = "https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf"
+
+[[documents]]
+name = "Guided tour"
+what = "A notebook to run cell by cell"
+kind = "Notebook"
+url = "https://n4sd4q.github.io/FermiWick/FermiWick/Examples.nb"
+
+[sources]                        # what the guides and the list of the functions are made from (publish.py)
+repository = "FermiWick"                # its folder, next to that of this repository
+guides = "wiki"
+kernels = ["FermiWick/Kernel/FermiWick.wl", "FermiWick/Kernel/Fock.wl", "FermiWick/Kernel/Gutzwiller.wl"]
+manual = "Documentation/FermiWick_Manual.tex"
+
+[install]
+loading = 'Needs["FermiWick`"]; Needs["FermiWick`Fock`"]; Needs["FermiWick`Gutzwiller`"]'
+# the version that is released together with this page
+facts = "Version 0.7.0; 126 tests pass."
+note = "Mathematica 13.0 or later; no dependencies. Free software (GPL-3)."
+steps = [
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.0/FermiWick-0.7.0.paclet"]' },
+  { what = "Load the package in every session:", code = 'Needs["FermiWick`"]' },
+]
+
+[[family]]
+name = "Summa"
+title = "Einstein summation for the Wolfram Language"
+colour = "#8E3032"
+url = "https://n4sd4q.github.io/Summa/"
+logo = "summa/logo.svg"
+
+[[family]]
+name = "FunctionalDiagrams"
+title = "Feynman diagrams from functional derivatives"
+colour = "#18587E"
+url = "https://n4sd4q.github.io/FunctionalDiagrams/"
+logo = "functionaldiagrams/logo.svg"
+
+[alt]
+bands = "Spectral function along Gamma, X, M, Gamma, with two Hubbard bands and a gap; beside it the density of states on the same energy axis"
+multiplets = "Three levels: U + 2J once, U - J five times, U - 3J nine times"

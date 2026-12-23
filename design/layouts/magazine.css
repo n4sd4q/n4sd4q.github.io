@@ -1,0 +1,288 @@
+/* magazine.css -- white pages and flat blocks of colour, titles in a heavy serif.
+   First what holds on every window: letters, grounds, the parts of an example, the sections, all in a single column. Then, for windows of 960 pixels or more, the
+   compositions: they are drawn on a page 1440 pixels wide, with twelve columns of 95 pixels, 20 between them and margins of 40. There 1rem is 100 pixels of that page,
+   and it follows the window, so that the proportions are always the same; from 1730 pixels on, only the margins grow.
+   The colours of the package (--main, --tint, --slab, --deep, --ink) come from the content. White and black are here: the pictures are drawn for exactly these two. */
+:root {
+  --white: #fff; --black: #010101;
+  --edge: max(16px, 3.2vw);                             /* from the edge of the paper to the text */
+  --small: 15.5px;                                      /* labels, captions, notes */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 17.5px/1.45 Text, "Palatino Linotype", Palatino, serif; font-feature-settings: "lnum"; }
+h1, h2, p, dl, dd, ul, pre, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.18em; }
+code, pre { font-family: Mono, Code, Menlo, Consolas, monospace; font-weight: 500; font-variant-ligatures: none; }     /* Code has the Greek letters that Mono lacks */
+p code, dd code { font-size: 0.84em; }
+sup { font-size: 0.62em; line-height: 0; vertical-align: 0.52em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* a title has the size that its composition wants (--title), unless its longest word would not fit in the width that it has (--room): a letter is about 0.54 of the size.
+   magazine.py counts the letters of that word (--longest); the titles that it does not write are taken to have one of 14 */
+h1, h2 { --longest: 14; --room: calc(100vw - 2 * var(--edge)); font: 800 min(var(--title), var(--room) / (0.54 * var(--longest)))/0.96 Titling, Georgia, serif;
+  letter-spacing: -0.012em; text-wrap: balance; overflow-wrap: break-word; }
+h1 { --title: clamp(44px, 13.4vw, 88px); line-height: 0.92; letter-spacing: -0.018em; }
+h2 { --title: 40px; }
+
+/* ---------- the grounds: each one says the colour of its text, of a line typed on it, and of the frame around what has the focus ----------
+   A "side" is white, and its ground is only that of the result. */
+.on-white, .side, .columns, .prose { background: var(--white); color: var(--ink); --typed: var(--main); --typed-ink: #fff; --focus: var(--main); }
+.on-tint, .terms, .table { background: var(--tint); color: var(--ink); --typed: var(--main); --typed-ink: #fff; --focus: var(--ink); }
+.on-main, .on-deep, .on-black:not(.side), .side.on-black .result, .install, .documents, .family { color: #fff; --typed: var(--slab); --typed-ink: var(--ink); --focus: #fff; }
+.on-main, .install { background: var(--main); }
+.on-deep { background: var(--deep); }
+.on-black:not(.side), .side.on-black .result, .documents, .family { background: var(--black); }
+.plate { --typed: var(--slab); --typed-ink: var(--ink); }                       /* beside the cover the line keeps the light colour, or it would run into it */
+:is(.terms, .table) + :is(.terms, .table) { background: var(--white); }         /* two sections on the tint would look like one */
+
+/* ---------- the bar: the name and the button; the links below them, or between them where there is room ---------- */
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; padding: 10px var(--edge) 6px; font: 500 18px/1 Titling, Georgia, serif; }
+.bar a { text-decoration: none; white-space: nowrap; }
+.links { order: 1; flex: 1 0 100%; display: flex; gap: 22px; }
+.links a, .relatives a { padding: 9px 0 7px; border-bottom: 2px solid transparent; }
+.links a:hover, .relatives a:hover { border-color: currentColor; }
+.name { display: flex; align-items: center; gap: 9px; font-size: min(28px, 6.2vw); font-weight: 800; }
+.name svg { width: 32px; height: 32px; }
+.button { height: 38px; padding: 9px 15px 0; border: 2px solid var(--main); background: var(--main); color: #fff; }
+.button:hover { background: var(--white); color: var(--main); }
+.more, .relatives { display: none; }
+
+/* ---------- the opening: a cover with the title and the contents, then the plate with formula, line and result ---------- */
+.cover { padding: 34px var(--edge) 36px; }
+.cover .lead { margin-top: 22px; font-size: 1.12em; line-height: 1.42; }
+.cover ul { columns: 2; column-gap: 16px; margin-top: 28px; font: 500 17.5px/1.2 Titling, Georgia, serif; }
+.cover li { break-inside: avoid; overflow-wrap: break-word; }
+.cover li a { display: block; padding: 0.48em 0 0.58em; border-top: 1px solid rgba(255, 255, 255, 0.5); text-decoration: none; }
+.cover li a:hover { text-decoration: underline; }
+figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
+
+/* ---------- an example: title, formula, line, result, comment ---------- */
+.plate, .example { --reach-left: var(--edge); --reach-right: var(--edge); padding: 44px var(--edge); }
+.formula { margin: 24px 0 22px; }
+.plate .formula { margin-top: 0; }
+.result, .comment { margin-top: 26px; }
+.side.on-black .result { margin: 0 calc(-1 * var(--edge)); padding: 26px var(--edge) 32px; }
+.label { display: block; margin-bottom: 0.82em; font: italic 400 var(--small)/1 Text, Palatino, serif; opacity: 0.86; }
+
+/* a figure brings its width in points (--w) and its scale on the large page (--k); on a phone a formula is not enlarged as much */
+.drawn { --scale: calc(min(var(--k), 3.6) * 1px); display: block; flex: none; width: min(var(--w) * var(--scale), 100%); height: auto; overflow: visible; }
+.formula .drawn { --scale: calc(min(var(--k), 2.9) * 1px); }
+.formula .drawn, .ink .drawn { margin-left: max(-3 * var(--scale), -300% / var(--w)); }      /* LaTeX leaves 3 points around it: the first letter goes in line with the text */
+.picture .drawn { margin-inline: auto; }
+
+/* the comment, and in some examples a large number with its unit */
+.comment p { max-width: 34em; }
+.comment .number { margin-top: 22px; font-size: 56px; line-height: 1; letter-spacing: -0.01em; }
+.number small { display: block; margin-top: 10px; font-size: var(--small); line-height: 1.4; letter-spacing: 0; white-space: normal; }
+
+/* the slab of a typed line. It can reach beyond its column, up to the edge of the paper (--reach-left, --reach-right); there its text stays in line with the column,
+   and on a side where it does not reach the text is --inset from the edge of the slab */
+.typed, .steps .copyable, .body .copyable {
+  --inset: 16px; --left: max(var(--reach-left), var(--inset)); --right: max(var(--reach-right), var(--inset));
+  margin: 0 calc(-1 * var(--reach-right)) 0 calc(-1 * var(--reach-left)); padding: 17px var(--right) 20px var(--left);
+  background: var(--typed); color: var(--typed-ink); --focus: var(--typed-ink);
+}
+.typed { position: relative; container-type: inline-size; }
+.typed .label { margin-bottom: 0.6em; opacity: 1; }
+.typed > pre { font-size: clamp(11px, 100cqi / (0.602 * var(--characters)), 17px); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }      /* 100cqi: the width of the slab */
+
+/* the complete input: closed, two words at the end of the label; open, the code under the line */
+.whole summary { position: absolute; top: 17px; right: var(--right); list-style: none; font: italic 400 var(--small)/1 Text, Palatino, serif; cursor: pointer; }
+.whole summary::-webkit-details-marker { display: none; }
+.whole summary::before { content: ""; display: inline-block; margin-right: 8px; border: solid transparent; border-width: 4px 0 4px 7px; border-left-color: currentColor; }
+.whole[open] summary::before { transform: rotate(90deg); }
+.whole summary:hover { text-decoration: underline; }
+.whole .copyable { margin-top: 18px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
+.whole pre { max-height: 420px; padding-bottom: 12px; overflow: auto; font-size: 13.5px; line-height: 1.5; }
+
+/* a piece of code with the button that copies it */
+.copyable { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; }
+.copyable pre { max-width: 100%; overflow-x: auto; }
+.copyable code { font-size: 15px; line-height: 1.5; }
+.steps .copyable code { overflow-wrap: anywhere; }
+.whole .copyable code { font-size: inherit; }
+.copyable button { min-width: 104px; height: 44px; padding: 0 20px 3px; border: 2px solid var(--typed-ink); background: var(--typed-ink); color: var(--typed);
+  font: 500 19px/1 Titling, Georgia, serif; cursor: pointer; }
+.copyable button:hover { background: transparent; color: var(--typed-ink); }
+
+/* ---------- the other sections ---------- */
+.note, .install, .documents { --reach-left: var(--edge); --reach-right: var(--edge); padding: 48px var(--edge) 52px; }
+.note header, .install h2, .documents h2 { margin-bottom: 26px; }
+.lead { text-wrap: balance; }
+.note .lead { margin-top: 16px; }
+
+/* terms and table: a thin rule for each line, as in the contents of the cover */
+.note dl > div { padding: 13px 0 16px; border-top: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
+.note dt { margin-bottom: 2px; font: 800 21px/1.25 Titling, Georgia, serif; }
+.table dt { font-size: 17.5px; overflow-wrap: anywhere; }
+
+/* columns: a piece of code as large as a title, its picture, its sentence; on a phone the sentence is beside the picture */
+.cols > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px 22px; padding: 10px 0 24px; border-top: 1px solid var(--ink); }
+.cols code { grid-column: 1 / 3; margin-left: -0.07em; font-size: 72px; line-height: 1.1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.cols svg, .cols img { display: block; width: 100%; }
+.cols p { max-width: 21em; }
+
+/* prose, and the notes of the installation */
+.body p, .remark { max-width: 38em; }
+.body p + p { margin-top: 1em; }
+.body .copyable { margin-block: 24px; }
+.body .copyable code { line-height: 1.45; }
+.step { margin-bottom: 10px; font-style: italic; }
+.steps .copyable { margin-bottom: 26px; }
+.remark + .remark { margin-top: 0.4em; }
+
+/* the documents: a line for each, all of it a link */
+.documents a { display: grid; gap: 4px 20px; padding: 12px 0 16px; border-top: 1px solid rgba(255, 255, 255, 0.5); text-decoration: none; }
+.documents b { font: 500 24px/1.2 Titling, Georgia, serif; text-decoration: underline; text-decoration-thickness: 1px; }
+.documents a:hover b { text-decoration-thickness: 3px; }
+.documents .kind { opacity: 0.86; }
+
+/* ---------- the foot: the author, then a block for each relative, in its own colour ---------- */
+.family p { padding: 0 var(--edge) 40px; }
+.family a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; padding: 24px var(--edge) 26px; text-decoration: none; }
+.family svg { width: 56px; height: 56px; }
+.family b { display: block; font: 800 28px/1 Titling, Georgia, serif; }
+.family a:hover b { text-decoration: underline; text-decoration-thickness: 2px; }
+.family a:focus-visible { outline-offset: -9px; }
+.who span { display: block; margin-top: 7px; font-size: var(--small); line-height: 1.35; }
+
+@media (min-width: 600px) { .more { display: block; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ==================== the page of a magazine, on windows of 960 pixels or more ==================== */
+@media (min-width: 960px) {
+  :root {
+    font-size: min(100vw / 14.4, 120px);                  /* 1rem: 100 pixels of the drawn page */
+    --column: 1.15rem;                                    /* a column with the space after it */
+    --edge: calc((100vw - 13.6rem) / 2);
+    --small: clamp(15px, 0.17rem, 19px);
+  }
+  body { font-size: clamp(17px, 0.19rem, 21px); }
+  h1 { --title: 0.85rem; --room: 5.35rem; }
+  h2 { --title: 0.62rem; --room: 4.2rem; }
+
+  .bar { flex-wrap: nowrap; justify-content: start; gap: 0.28rem; height: 62px; padding-block: 0; font-size: 18.5px; }
+  .links { order: 0; flex: 0 1 auto; gap: inherit; min-width: 0; }
+  .more { overflow: hidden; text-overflow: ellipsis; }
+  .name { flex: none; gap: 12px; min-width: 3.17rem; font-size: 30px; }
+  .name svg { width: 36px; height: 36px; }
+  .button { flex: none; height: 40px; margin-left: auto; padding: 9px 20px 0; }
+
+  /* the parts of an example, as large as magazine.py has found that they can be: it counts in pixels of the drawn page */
+  .plate, .example, .note, .install { --reach-left: 0px; --reach-right: 0px; }
+  .drawn, .formula .drawn { --scale: calc(var(--k) * 0.01rem); }
+  .formula, .result, .comment { margin: 0; }
+  .typed, .steps .copyable, .body .copyable { --inset: 0.26rem; padding-block: 0.18rem 0.22rem; }
+  .typed > pre { font-size: max(11px, var(--size) * 0.01rem); }
+  .whole summary { top: 0.18rem; }
+  .comment .number { margin-top: 0.3rem; font-size: 0.66rem; white-space: nowrap; }
+  /* a result with more height than it needs stands in the middle of it, under its label */
+  .plate .result, .half .result, .side .result { display: flex; flex-direction: column; }
+  .plate .drawn, .half .drawn, .side .drawn { margin-block: auto; }
+
+  /* ---------- the opening: cover and plate side by side; the line runs to the edge of the paper ---------- */
+  .opening { display: grid; grid-template-columns: calc(var(--edge) + 5.65rem) minmax(0, 1fr); min-height: min(100vh - 62px, 7.7rem); }
+  .cover { display: flex; flex-direction: column; justify-content: space-between; gap: 0.36rem; padding: 0.44rem 0.3rem 0.34rem var(--edge); }
+  .cover .lead { margin-top: 0.26rem; font-size: clamp(17px, 0.22rem, 26px); }
+  .cover ul { column-gap: 0.2rem; margin: 0; font-size: max(16px, 0.19rem); }
+  .plate { --reach-left: 0.36rem; --reach-right: var(--edge); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding: 0.32rem var(--edge) 0.26rem 0.36rem; }
+  .plate .formula { margin-bottom: 0.26rem; }
+  .plate .result { margin-top: 0.24rem; }
+
+  /* ---------- full: the line and the result in the wide column on the right, the comment at the foot of the narrow one ---------- */
+  .full { --reach-right: var(--edge); display: grid; grid-template-columns: calc(4 * var(--column)) minmax(0, 1fr); padding: 0.7rem var(--edge) 0.72rem; }
+  .full .result { grid-area: 3 / 2; margin-top: 0.4rem; }
+  .full .comment { align-self: end; padding-right: 0.2rem; }
+  /* the title across the page, the formula beside the line */
+  .beside h2 { --title: 0.8rem; --room: 13.6rem; grid-column: 1 / 3; margin-bottom: 0.44rem; }
+  .beside .typed { padding-block: 0.38rem 0.44rem; }
+  .beside .whole summary { top: 0.38rem; }
+  .beside .comment { grid-area: 3 / 1; }
+  /* a long formula: above the line, with the title on its left */
+  .above h2 { --title: 0.66rem; grid-area: 1 / 1; }
+  .above .formula { grid-area: 1 / 2; align-self: end; margin-bottom: 0.34rem; }
+  .above .typed { grid-area: 2 / 2; }
+  .above .comment { grid-area: 2 / 1 / 4 / 2; }
+
+  /* ---------- pair: two halves that share their five rows, so that titles, formulas, lines, results and comments are level ---------- */
+  .pair { display: grid; grid-template-columns: calc(var(--edge) + var(--first) * var(--column) - 0.1rem) minmax(0, 1fr); grid-template-rows: repeat(3, auto) 1fr auto; }
+  .half { grid-row: 1 / 6; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; padding-block: 0.56rem 0.6rem; }
+  .half:first-child { --reach-left: var(--edge); padding-right: 0.3rem; }
+  .half:last-child { --reach-right: var(--edge); padding-left: 0.36rem; }
+  .half h2 { --room: 5rem; }
+  .half .formula { margin-block: 0.34rem 0.28rem; }
+  .half .result { margin-top: 0.32rem; }
+  .half .comment { margin-top: 0.34rem; }
+  .half .comment:has(.number) { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(2rem); gap: 0.3rem; }
+  .half .number { margin-top: 0; }
+  .pair:has([open]) .typed { align-self: start; }         /* the slab beside an open one keeps its height */
+
+  /* ---------- band: a very large formula across the page; below it the line, from the edge of the paper, and the result ---------- */
+  .band { --reach-left: var(--edge); display: grid; grid-template-columns: 8.25rem minmax(0, 1fr); padding: 0.66rem var(--edge) 0.7rem; }
+  .band h2 { --title: 0.72rem; --room: 7.85rem; padding-right: 0.4rem; }
+  .band .comment { grid-area: 1 / 2; }
+  .band .formula { grid-area: 2 / 1 / 3 / 3; margin: 0.46rem 0 0.44rem; }
+  .band .typed { grid-area: 3 / 1; align-self: center; margin-right: 0.4rem; padding-block: 0.26rem 0.32rem; }
+  .band .whole summary { top: 0.26rem; }
+  .band .result { grid-area: 3 / 2; }
+  /* a short formula leaves the right side free: the result takes it, beside the formula and the line */
+  .short .formula { grid-column: 1; }
+  .short .result { grid-area: 2 / 2 / 4 / 3; margin-top: 0.46rem; }
+
+  /* ---------- side: everything but the result in a column as wide as the cover; the picture on the right, on black when it is drawn for black ---------- */
+  .side { --reach-left: var(--edge); display: grid; grid-template-columns: 5.65rem minmax(0, 1fr); grid-template-rows: repeat(3, auto) 1fr; padding: 0 0 0 var(--edge); }
+  .side > :not(.result) { grid-column: 1; }
+  .side > :not(.result, .typed) { margin-right: 0.3rem; }
+  .side h2 { --room: 5.35rem; padding-top: 0.66rem; }
+  .side .formula { margin-block: 0.36rem 0.3rem; }
+  .side .comment { margin-block: 0.32rem 0.6rem; }
+  .side .result, .side.on-black .result { grid-area: 1 / 2 / 5 / 3; margin: 0; padding: 0.56rem var(--edge) 0.56rem 0.4rem; }
+
+  /* ---------- the other sections: the title in the narrow column, the matter in the wide one ---------- */
+  .note, .install, .documents { padding-block: 0.76rem; }
+  .note .wrap, .install .wrap, .documents .wrap { display: grid; grid-template-columns: calc(4 * var(--column)) minmax(0, 1fr); align-items: start; }
+  .note header, .install h2, .documents h2 { margin: 0; padding-right: 0.4rem; }
+  .note .lead { margin-top: 0.22rem; }
+  .note dl > div { display: grid; grid-template-columns: calc(3 * var(--column)) minmax(0, 1fr); align-items: baseline; padding: 0.15rem 0 0.17rem; }
+  .note dt { padding-right: 0.2rem; font-size: max(20px, 0.25rem); }
+  .table dt { font-size: max(16px, 0.22rem); }
+
+  .columns .wrap { display: block; }
+  .columns header { display: grid; grid-template-columns: calc(7 * var(--column)) minmax(0, 1fr); align-items: end; margin-bottom: 0.44rem; padding: 0; }
+  .columns h2 { --title: 0.8rem; --room: 7.85rem; }
+  .cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(3, auto); gap: 0 0.2rem; }
+  .cols > div { grid-row: 1 / 4; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; gap: 0; padding: 0.16rem 0 0; }      /* codes, pictures and sentences are level */
+  .cols code { grid-column: 1; font-size: 1rem; }
+  .cols:has(> :nth-child(4)) code { font-size: 0.74rem; }
+  .cols svg, .cols img { width: auto; max-width: 100%; height: 2.1rem; margin: 0.26rem 0 0.2rem; }
+
+  .copyable { grid-template-columns: minmax(0, 1fr) auto; gap: 0.24rem; align-items: center; justify-items: stretch; }
+  .copyable code { font-size: max(14px, 0.175rem); }
+  .whole .copyable { align-items: start; }
+  .install, .prose { --reach-right: var(--edge); }
+  .step { margin-bottom: 0.12rem; }
+  .steps .copyable { margin-bottom: 0.28rem; }
+
+  .documents ul { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.6rem; }      /* the lines share their columns */
+  .documents li, .documents a { display: grid; grid-column: 1 / 4; grid-template-columns: subgrid; column-gap: normal; align-items: baseline; }
+  .documents a { padding: 0.13rem 0 0.17rem; }
+  .documents b { font-size: max(21px, 0.28rem); }
+  .documents span { font-size: var(--small); }
+
+  .family .wrap { display: flex; flex-wrap: wrap; }
+  .family p { flex: 1 0 100%; padding-bottom: 0.52rem; }
+  .family a { flex: 1 1 0; gap: 0.22rem; padding-block: 0.34rem 0.38rem; }
+  .family svg { width: 0.76rem; height: 0.76rem; }
+  .family b { font-size: max(24px, 0.34rem); }
+}
+
+/* the names of the relatives in the bar. A group too long for the room that is left goes to a second line, after an empty item, and that line is not shown */
+@media (min-width: 1240px) {
+  .relatives { flex: 1 1 0; display: flex; flex-wrap: wrap; justify-content: end; row-gap: 20px; height: 50px; margin-right: -6px; padding: 7px 6px 0 0; overflow: hidden; }
+  .relatives::before { content: ""; width: 1px; height: 36px; }
+  .relatives div { flex: none; display: flex; gap: 24px; }
+  .relatives a:focus-visible { outline-offset: -3px; }
+}
