@@ -33,3 +33,8 @@
   \node[inner sep=0pt, font=\small, black!50] at (1.38,1.38) {2};%
   \node[inner sep=0pt, font=\small, black!50] at (1.84,1.38) {3};%
   \end{tikzpicture}}}}
+% \plaquette: four sites around a square, numbered; \triangleflux: three sites around a triangle threaded by a flux
+\newcommand{\sitesat}[1]{\foreach \x/\y/\n/\a in {#1} {\fill (\x,\y) circle (0.05); \node[inner sep=2pt, font=\small, anchor=\a] at (\x,\y) {\n};}}
+\newcommand{\plaquette}{\vcenter{\hbox{\begin{tikzpicture}[line width=0.5pt]\draw (0,0) rectangle (0.95,0.95); \sitesat{0/0/1/north east, 0.95/0/2/north west, 0.95/0.95/3/south west, 0/0.95/4/south east}\end{tikzpicture}}}}
+\newcommand{\triangleflux}{\vcenter{\hbox{\begin{tikzpicture}[line width=0.5pt]\draw (0,0) -- (1.15,0) -- (0.575,0.996) -- cycle; \sitesat{0/0/1/north east, 1.15/0/2/north west, 0.575/0.996/3/south}
+  \draw[-{Stealth[length=3.5pt]}] (0.575,0.33) ++(-140:0.2) arc (-140:160:0.2); \node[inner sep=0pt, font=\scriptsize] at (0.575,0.33) {$\Phi$};\end{tikzpicture}}}}
