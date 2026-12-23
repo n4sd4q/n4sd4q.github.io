@@ -33,7 +33,7 @@ same expression, to solve a small cluster.
 
 ## Summa
 
-Fast Einstein summation: tensor contractions with the syntax of `numpy.einsum`. The order of the contractions and the way of
+Einstein summation: tensor contractions with the syntax of `numpy.einsum`. The order of the contractions and the way of
 doing each are chosen for you, an index may be shared by any number of tensors, and the tensor network is drawn.
 
 [Website](https://n4sd4q.github.io/Summa/) ·
