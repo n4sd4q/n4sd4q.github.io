@@ -152,7 +152,7 @@ def drawing(svg, name, alt, width=None, css=""):
     as asked (px) and never wider than its place."""
     svg = own_ids(re.sub(r"<style>.*?</style>\s*", "", ink(svg), flags=re.S), re.sub(r"\W", "-", name))
     svg = re.sub(r'(<svg[^>]*?) width="[^"]*" height="[^"]*"', r"\1", svg, count=1)
-    style = "display: block; width: %s; height: auto; %s" % ("%dpx" % width if width else "100%", css)
+    style = "display: block; width: %s; max-width: 100%%; height: auto; %s" % ("%dpx" % width if width else "100%", css)
     return svg.replace("<svg", '<svg role="img" aria-label="%s" style="%s"' % (esc(alt), style.strip()), 1).strip()
 
 
@@ -518,3 +518,145 @@ def write(page_text, target):
     with open(target, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(page_text)
     print("written %s (%d kB)" % (os.path.basename(target), len(page_text.encode()) // 1024))
+
+
+# ------------------------------------------------------------------------------------------------ the page of a package
+def picture(root, chunk):
+    """A picture of the README written into the page (readme_pictures.py draws them from the code): its ink and its accent take the
+    colours of the page, and a drawing with colours of its own lies on a light card when the page is dark. NAME_narrow.svg, if
+    there is one, is the same picture for a narrow window."""
+    src, alt, width = image_of(chunk)
+    path = os.path.join(root, *src.split("/"))
+    if not src.endswith(".svg"):
+        return '<img src="%s" width="%d" alt="%s">' % (esc(src), width, esc(alt))
+    with open(path, encoding="utf-8") as fh:
+        svg = fh.read()
+    whole = drawing(svg, src, alt, width)
+    if "background: #fff" in svg:
+        whole = whole.replace("<svg ", '<svg class="card" ', 1).replace('fill="rgb(100%, 100%, 100%)"', 'class="card-fill"')
+    narrow = path.replace(".svg", "_narrow.svg")
+    if not os.path.exists(narrow):
+        return whole
+    with open(narrow, encoding="utf-8") as fh:
+        return '<div class="wide">%s</div><div class="narrow" aria-hidden="true">%s</div>' % (whole, drawing(fh.read(), src + "-narrow", alt))
+
+
+def session(items, notebook, link, formulas, root):
+    """Paragraphs, and code blocks each with what the README shows after it (a formula, a text, a picture), as cells of a notebook."""
+    out, k = [], 0
+    while k < len(items):
+        kind = items[k][0]
+        if kind == "code":
+            after = items[k + 1] if k + 1 < len(items) else ("",)
+            result = (formulas.add(after[1], True) if after[0] == "math" else
+                      "<pre>%s</pre>" % esc(after[2]) if after[:2] == ("code", "text") else
+                      picture(root, after[1]) if after[0] == "html" and "<img" in after[1] else None)
+            out.append(notebook.cell(items[k][2], result))
+            k += 1 if result is None else 2
+            continue
+        if kind == "p":
+            out.append("<p>%s</p>" % inline(items[k][1], link, formulas))
+        k += 1
+    return "\n".join(out)
+
+
+def package_page(root, name, kernels, axis=None):
+    """The website of a package, from the sources of every fact on it: README.md (the opening with its example, what it does, the
+    first example, installation, the documents, checks, related software), NAME/PacletInfo.wl (version, requirement, license),
+    CITATION.cff (date, how to cite) and the PDFs (pages). `kernels` are the files of the usage messages, whose names are the
+    functions of the package in the code; `axis` is the height of the label of the opening's result, when it is a formula."""
+    def read(*path):
+        with open(os.path.join(root, *path), encoding="utf-8") as fh:
+            return fh.read()
+
+    repo, site = "%s/%s" % (OWNER, name), HUB + name + "/"
+    showcase, manual = "Showcase/%s_Showcase.pdf" % name, "Documentation/%s_Manual.pdf" % name
+    readme, paclet, cff = Readme(os.path.join(root, "README.md")), read(name, "PacletInfo.wl"), read("CITATION.cff")
+    link, formulas = Links(repo, site, {"installation": "install"}), Formulas()
+    names = usage_names(*(read(name, "Kernel", f) for f in kernels))
+    copyable = Copyable(names)
+    css, colours = stylesheet(name)
+
+    # the facts
+    version = need(r'"Version" -> "([^"]+)"', paclet, "the version").group(1)
+    requirement = need(r'"WolframVersion" -> "([\d.]+)\+"', paclet, "the Wolfram version").group(1)
+    license_ = need(r'"License" -> "([^"]+)"', paclet, "the license").group(1)
+    date = need(r"date-released: (\S+)", cff, "the release date").group(1)
+    tests = need(r"RunTests\.wls`, (\d+) tests\)", readme.section("Checks"), "the number of tests").group(1)
+    pages = {pdf: pdf_pages(os.path.join(root, pdf)) for pdf in (showcase, manual)}
+
+    # the opening of the README: the sentence that says what the package is, an example with its result, the demo
+    head = blocks(readme.head)
+    tagline, about = need(r"^(.+?): (.+?)\.?$", next(b[1] for b in head if b[0] == "p"), "the first sentence").groups()
+    k = next(k for k, b in enumerate(head) if b[0] == "code")
+    opening = Notebook(names)
+    cells = opening.cell('Needs["%s`"]' % name) + opening.cell(head[k][2], picture(root, head[k + 1][1]), axis=axis)
+    note, lead = [b[1] for b in head if b[0] == "p"][1:3]
+    demo = need(r'alt="Preview of the\s+demo video: ([^"]+)"', readme.head, "the preview of the demo").group(1)
+    install_line = need(r"```mathematica\n(PacletInstall\[.*?\])\n```", readme.section("Installation"), "the install line").group(1)
+
+    # what it does: "- Name: what it is"
+    what = blocks(readme.section("What it does"))
+    items = [need(r"^(.+?): (.*)$", i, "a name in What it does").groups() for i in next(b[1] for b in what if b[0] == "list")]
+    capital = lambda text: text[:1].upper() + text[1:]
+    does = rows([(inline(term, link), inline(capital(text), link, formulas)) for term, text in items])
+    after = "".join("<p>%s</p>" % inline(b[1], link, formulas) for b in what if b[0] == "p")
+
+    example = session(blocks(readme.section("A first example")), Notebook(names), link, formulas, root)
+    install = "\n".join(copyable(b[2], "this line") if b[0] == "code" else "<p>%s</p>" % inline(b[1], link, formulas)
+                        for b in blocks(readme.section("Installation")) if b[0] in ("code", "p"))
+
+    # the documents: the table of the README, without the row of the website itself
+    documents = []
+    for title_, url, text in re.findall(r"^\| \[(.+?)\]\((.+?)\)(?: \(PDF\))? \| (.+?) \|$", readme.section("Documentation"), re.M):
+        target = link(url)
+        if url != site:
+            kind = ("PDF, %d pages" % pages[target] if target in pages else "Notebook" if url.endswith(".wl") else
+                    "On GitHub" if "/wiki" in url or url.endswith(".md") else "")
+            documents.append(('<a href="%s">%s</a>' % (esc(target), esc(title_)), inline(capital(text), link, formulas), kind))
+
+    prose = lambda section: "\n".join("<p>%s</p>" % inline(b[1], link, formulas) for b in blocks(readme.section(section)) if b[0] == "p")
+    bibtex = ("@software{africani_%s,\n  author  = {Africani, Nazzareno},\n  title   = {{%s}: %s},\n  version = {%s},\n"
+              "  year    = {%s},\n  url     = {%s}\n}" % (name.lower(), name, need(r'title: "%s: (.*?)"' % name, cff, "the title").group(1),
+                                                       version, date[:4], repo))
+
+    body = f"""{top([("What it does", "#what"), ("Example", "#example"), ("Install", "#install"), ("Documentation", "#docs"), ("Cite", "#cite")],
+                    [("All packages", HUB), ("GitHub", repo)])}
+<main id="main">
+<div class="opening">
+{title(name, read("Logo", name + "_logo_white.svg"))}
+<p class="tagline">{esc(tagline)}</p>
+<p class="about">{inline(capital(about), link, formulas)}</p>
+<div class="cells">{cells}</div>
+<p class="note">{inline(note, link, formulas)}</p>
+<div class="get">{copyable(install_line, "the line that installs the package")}</div>
+<ul class="links"><li><a href="{showcase}">Showcase</a> (PDF, {pages[showcase]} pages)</li><li><a href="{manual}">Manual</a> (PDF, {pages[manual]} pages)</li><li><a href="{repo}">Source on GitHub</a></li></ul>
+<p class="facts">Version {version}, {long_date(date)}. Mathematica {requirement} or later. <a href="{repo}/tree/main/Tests">{tests} tests</a> pass. License {license_}.</p>
+</div>
+{film("Media/demo_poster.png", "One session: " + esc(typographic(one_line(demo))) + ".")}
+<section id="what"><h2>What it does</h2>
+<div class="text"><p>{inline(lead, link, formulas)}</p></div>
+{does}
+<div class="text after">{after}</div></section>
+<section id="example"><h2>A first example</h2>
+<div class="flow">{example}</div></section>
+<section id="install"><h2>Installation</h2>
+<div class="flow">{install}</div></section>
+<section id="docs"><h2>Documentation</h2>
+{rows(documents, "documents")}</section>
+<section id="checks"><h2>Checks</h2>
+<div class="text">{prose("Checks")}</div></section>
+<section id="related"><h2>Related software</h2>
+<div class="text">{prose("Related software")}</div></section>
+<section id="cite"><h2>How to cite</h2>
+<div class="text"><p>If you use {name} in published work, please cite it (<a href="{repo}/blob/main/CITATION.cff">CITATION.cff</a>):</p></div>
+{copyable(bibtex, "the BibTeX entry")}</section>
+</main>
+<footer class="foot"><p>{name} is written by Nazzareno Africani, SISSA, Trieste. <a href="{repo}/blob/main/CHANGELOG.md">Changelog</a>, <a href="{repo}/issues">issues</a>, <a href="{HUB}">all the packages</a>.</p>
+<p>{inline(re.sub(r" Author: .*$", "", one_line(readme.section("License"))), link, formulas)}</p></footer>"""
+
+    plain = re.sub(r"[`$]", "", about)
+    comment = ("The website of %s, written by Development/make_site.py from README.md, %s/PacletInfo.wl, CITATION.cff and the\n"
+               "     PDFs, with the common look of the packages: edit those, then run python3 Development/make_site.py." % (name, name))
+    return page("%s: %s" % (name, tagline), "%s: %s. %s." % (name, tagline, plain[:1].upper() + plain[1:]), site,
+                icon_link(root, "Logo", name + "_logo_small.svg"), css, colours, formulas.fill(body), comment)

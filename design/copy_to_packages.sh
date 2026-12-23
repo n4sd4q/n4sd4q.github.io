@@ -6,5 +6,5 @@ cd "$(dirname "$0")" || exit 1
 [ $# -gt 0 ] || set -- ../../FunctionalDiagrams ../../FermiWick ../../Summa
 for package in "$@"; do
   [ -d "$package/Development" ] || { echo "no package in $package"; continue; }
-  cp family_site.py family.css fonts.css palette.json "$package/Development/" && echo "copied to $package/Development"
+  cp family_site.py family.css fonts.css palette.json readme_pictures.py readme_pictures.wl "$package/Development/" && echo "copied to $package/Development"
 done

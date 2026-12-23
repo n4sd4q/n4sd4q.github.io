@@ -12,7 +12,7 @@
 :root {
   color-scheme: light;
   --paper: #ffffff; --ink: #1b1c1f; --ink-2: #505259; --ink-3: #6b6d75;
-  --rule: #dfe0e4; --rule-strong: #b4b6be; --code-bg: #f6f6f8;
+  --rule: #dfe0e4; --rule-strong: #b4b6be; --code-bg: #f6f6f8; --card: #ffffff;
   --text: "Family Text", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --code: "Family Code", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
   --margin: 104px;              /* where the labels of the cells hang, on the left of the text */
@@ -21,7 +21,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #17181b; --ink: #e9e9ec; --ink-2: #b3b5bc; --ink-3: #92949c;
-  --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125;
+  --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125; --card: #e9e9ec;
   /*ACCENT-DARK*/
 }
 @media (prefers-color-scheme: dark) {
@@ -99,6 +99,11 @@ h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-wei
 
 /* drawings: the lines that matter in the colour of the package; a drawing may have a version for narrow windows */
 .contraction { stroke: var(--accent); stroke-width: 0.6; }
+.accent-stroke { stroke: var(--accent); }
+.accent-fill { fill: var(--accent); }
+.card { background: var(--card); }                 /* a drawing with colours of its own, made for a white page */
+.card-fill { fill: var(--card); }
+.result pre { white-space: pre; }
 .narrow { display: none; }
 
 /* code to copy */
