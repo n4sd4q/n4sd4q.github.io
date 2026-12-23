@@ -16,6 +16,7 @@ one-loop QED, with every diagram drawn.
 [Website](https://n4sd4q.github.io/FunctionalDiagrams/) ·
 [Showcase](https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf) ·
 [Manual](https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf) ·
+[Functions](https://n4sd4q.github.io/FunctionalDiagrams/functions.html) ·
 [Repository](https://github.com/n4sd4q/FunctionalDiagrams)
 
 ## FermiWick
@@ -27,6 +28,7 @@ same expression, to solve a small cluster.
 [Website](https://n4sd4q.github.io/FermiWick/) ·
 [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) ·
 [Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) ·
+[Functions](https://n4sd4q.github.io/FermiWick/functions.html) ·
 [Repository](https://github.com/n4sd4q/FermiWick)
 
 ## Summa
@@ -37,6 +39,7 @@ doing each are chosen for you, an index may be shared by any number of tensors, 
 [Website](https://n4sd4q.github.io/Summa/) ·
 [Showcase](https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf) ·
 [Manual](https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf) ·
+[Functions](https://n4sd4q.github.io/Summa/functions.html) ·
 [Repository](https://github.com/n4sd4q/Summa)
 
 ## This repository

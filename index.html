@@ -120,6 +120,8 @@ h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-wei
 .result { min-height: 24px; overflow-x: auto; overflow-y: hidden; }
 .result > svg { display: block; max-width: none; margin-right: 0 !important; }
 .fn { color: var(--accent); }
+a.fn { text-decoration: none; }
+a.fn:hover { text-decoration: underline; }
 .comment { color: var(--ink-3); }
 .string { color: var(--ink-2); }
 
@@ -178,6 +180,24 @@ figure { margin: 0; }
 .rows .what { max-width: 640px; color: var(--ink-2); }
 .rows .kind { color: var(--ink-3); font-size: 16px; }
 .rows.documents > li { grid-template-columns: 224px minmax(0, 1fr) 140px; }
+
+/* the functions of a package: a field to find one, the list by groups, what each does */
+.find { display: flex; align-items: baseline; gap: 16px; margin: 28px 0 0; }
+.find[hidden], .reference [hidden] { display: none; }
+.find input { width: 100%; max-width: 384px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0;
+  background: none; color: var(--ink); font: 17px/24px var(--text); }
+.find input::placeholder { color: var(--ink-3); opacity: 1; }
+.find input:focus { outline: none; border-color: var(--accent); }
+.find span { color: var(--ink-3); font-size: 16px; }
+.rows.index .what { max-width: none; line-height: 26px; }
+.rows.index .what a { display: inline-block; margin-right: 12px; text-decoration: none; }
+.rows.index a:hover { text-decoration: underline; }
+.rows.index a.off { color: var(--rule-strong); }
+.entry { max-width: 720px; margin: 0 0 28px; }
+.entry h3 { margin: 0 0 4px; font: 16px/28px var(--code); }
+.entry h3 a { text-decoration: none; }
+.entry h3 a:hover, .entry:target h3 a { text-decoration: underline; }
+.entry p { margin: 0 0 8px; }
 .after { margin-top: 24px; }
 
 /* the foot of the page */
@@ -185,6 +205,11 @@ figure { margin: 0; }
 .foot p { max-width: 672px; margin: 0 0 8px; }
 
 /* narrow windows: the labels go over the cells, the names of the rows over their text */
+/* on a wide screen the top of the page stays in sight */
+@media (min-width: 1001px) {
+  html { scroll-padding-top: 80px; }
+  .top { position: sticky; top: 0; z-index: 2; padding: 20px 0 12px; background: var(--paper); }
+}
 @media (max-width: 1000px) {
   .page { padding: 0 24px; }
   .mark { position: static; display: block; margin: 0 0 12px -4px; }
@@ -1572,7 +1597,7 @@ figure { margin: 0; }
 </g>
 </svg></div><figcaption>The functional Φ[<em>G</em>], and its derivatives: the self-energy and the irreducible vertex.</figcaption></figure>
 <div class="text"><p>Perturbation theory and effective actions as one does them on paper. The Luttinger–Ward functional and its derivatives, the parquet and Hedin’s equations, Matsubara sums, dimensional regularization and one-loop QED, with every diagram drawn.</p></div>
-<ul class="links"><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/">Website</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf">Manual</a></li><li><a href="https://github.com/n4sd4q/FunctionalDiagrams">Repository</a></li></ul>
+<ul class="links"><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/">Website</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf">Manual</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/functions.html">Functions</a></li><li><a href="https://github.com/n4sd4q/FunctionalDiagrams">Repository</a></li></ul>
 <p class="facts">Version 2.6.1, 875 tests.</p>
 </section>
 <section class="package" id="FermiWick">
@@ -2038,7 +2063,7 @@ figure { margin: 0; }
 </g>
 </svg></div><figcaption>Wick’s theorem for four operators, in a state with singlet pairing.</figcaption></figure>
 <div class="text"><p>Normal order with spins and densities recognized, Wick’s theorem in a Gaussian state declared by its symmetries, the mean field of an operator of any order, Gutzwiller projectors, and the exact matrix of the same expression, to solve a small cluster.</p></div>
-<ul class="links"><li><a href="https://n4sd4q.github.io/FermiWick/">Website</a></li><li><a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf">Manual</a></li><li><a href="https://github.com/n4sd4q/FermiWick">Repository</a></li></ul>
+<ul class="links"><li><a href="https://n4sd4q.github.io/FermiWick/">Website</a></li><li><a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf">Manual</a></li><li><a href="https://n4sd4q.github.io/FermiWick/functions.html">Functions</a></li><li><a href="https://github.com/n4sd4q/FermiWick">Repository</a></li></ul>
 <p class="facts">Version 0.6.0, 102 tests.</p>
 </section>
 <section class="package" id="Summa">
@@ -2243,7 +2268,7 @@ figure { margin: 0; }
 </g>
 </svg><figcaption>The specific heat of the Ising model on a torus: one contraction for each size.</figcaption></figure>
 <div class="text"><p>Tensor contractions with the syntax of <code>numpy.einsum</code>. The order of the contractions and the way of doing each are chosen for you, an index may be shared by any number of tensors, and the tensor network is drawn.</p></div>
-<ul class="links"><li><a href="https://n4sd4q.github.io/Summa/">Website</a></li><li><a href="https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf">Manual</a></li><li><a href="https://github.com/n4sd4q/Summa">Repository</a></li></ul>
+<ul class="links"><li><a href="https://n4sd4q.github.io/Summa/">Website</a></li><li><a href="https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf">Manual</a></li><li><a href="https://n4sd4q.github.io/Summa/functions.html">Functions</a></li><li><a href="https://github.com/n4sd4q/Summa">Repository</a></li></ul>
 <p class="facts">Version 1.0.0, 736 tests.</p>
 </section>
 </main>
