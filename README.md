@@ -1,95 +1,62 @@
-<p align="center">
-  <img src="logos/Hub_badge.svg" width="110" alt="The mark of the packages: a plaquette of four sites, hoppings along the sides and an interaction along a diagonal">
-</p>
+<img src="logos/Hub_badge.svg" align="right" width="88" alt="The mark of the packages: a plaquette of four sites, hoppings along the sides and an interaction along a diagonal">
 
-<h1 align="center">Packages for theoretical physics</h1>
+# Packages for theoretical physics
 
-<p align="center">
-  <b>Wolfram Language packages for quantum field theory and many-body physics</b><br>
-  by Nazzareno Africani (SISSA, Trieste)
-</p>
+Three packages for quantum field theory and many-body physics, in the Wolfram Language. Each one is a paclet, installed with one
+line; its showcase goes through the physics, its manual describes every function, a guided tour is a notebook to run. They are
+written by Nazzareno Africani (SISSA, Trieste) and are free software. The [website](https://n4sd4q.github.io/) shows a result of
+each.
 
-<p align="center">
-  <a href="https://n4sd4q.github.io/"><b>Website</b></a>&nbsp;·
-  <a href="https://github.com/n4sd4q/FunctionalDiagrams"><b>FunctionalDiagrams</b></a>&nbsp;·
-  <a href="https://github.com/n4sd4q/FermiWick"><b>FermiWick</b></a>&nbsp;·
-  <a href="https://github.com/n4sd4q/Summa"><b>Summa</b></a>
-</p>
+## FunctionalDiagrams
 
-Calculations as one does them on paper, done by the computer: Feynman diagrams derived by functional derivatives, and
-fermion operators brought to normal order, contracted in the state you assume and solved exactly on a cluster, and tensor
-contractions written as on paper, the order of the contractions chosen for you. Every
-package is a paclet installed with one line, with a showcase, a manual, a guided tour and its tests, and is free software.
+Feynman diagrams from functional derivatives: perturbation theory and effective actions as one does them on paper. The
+Luttinger–Ward functional and its derivatives, the parquet and Hedin's equations, Matsubara sums, dimensional regularization and
+one-loop QED, with every diagram drawn.
 
-## The packages
+[Website](https://n4sd4q.github.io/FunctionalDiagrams/) ·
+[Showcase](https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf) ·
+[Manual](https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf) ·
+[Repository](https://github.com/n4sd4q/FunctionalDiagrams)
 
-<table>
-  <tr>
-    <td width="96" align="center"><a href="https://n4sd4q.github.io/FunctionalDiagrams/"><img src="logos/FunctionalDiagrams_badge.svg" width="72" alt="The logo of FunctionalDiagrams: the exchange vacuum diagram"></a></td>
-    <td>
-      <a href="https://n4sd4q.github.io/FunctionalDiagrams/"><b>FunctionalDiagrams</b></a> — Feynman diagrams from functional derivatives<br>
-      Perturbation theory and effective actions as one does them on paper: Luttinger–Ward, parquet, Hedin, Matsubara sums,
-      dimensional regularization and one-loop QED, every diagram drawn.<br>
-      <a href="https://n4sd4q.github.io/FunctionalDiagrams/">Website</a> ·
-      <a href="https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf">Showcase</a> ·
-      <a href="https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf">Manual</a> ·
-      <a href="https://github.com/n4sd4q/FunctionalDiagrams">Repository</a>
-      <a href="https://github.com/n4sd4q/FunctionalDiagrams/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FunctionalDiagrams?label=release&color=18587E" alt="latest release" align="right"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="96" align="center"><a href="https://n4sd4q.github.io/FermiWick/"><img src="logos/FermiWick_badge.svg" width="72" alt="The logo of FermiWick: two Wick contractions drawn as brackets with arrows"></a></td>
-    <td>
-      <a href="https://n4sd4q.github.io/FermiWick/"><b>FermiWick</b></a> — fermion operators, as symbols and as matrices<br>
-      Normal ordering with compact local operators, Wick's theorem in Gaussian states declared by their symmetries, mean
-      field of any order, Gutzwiller projectors, and exact diagonalisation on symmetry sectors.<br>
-      <a href="https://n4sd4q.github.io/FermiWick/">Website</a> ·
-      <a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">Showcase</a> ·
-      <a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf">Manual</a> ·
-      <a href="https://github.com/n4sd4q/FermiWick">Repository</a>
-      <a href="https://github.com/n4sd4q/FermiWick/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/FermiWick?label=release&color=8A2880" alt="latest release" align="right"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="96" align="center"><a href="https://n4sd4q.github.io/Summa/"><img src="logos/Summa_badge.svg" width="72" alt="The logo of Summa: the sigma of a sum drawn as a tensor network"></a></td>
-    <td>
-      <a href="https://n4sd4q.github.io/Summa/"><b>Summa</b></a> — fast Einstein summation<br>
-      Tensor contractions written as on paper, with the syntax of numpy.einsum: the order of the contractions and the
-      kernel of each are chosen for you; indices shared by any number of tensors, and the tensor network drawn.<br>
-      <a href="https://n4sd4q.github.io/Summa/">Website</a> ·
-      <a href="https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf">Showcase</a> ·
-      <a href="https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf">Manual</a> ·
-      <a href="https://github.com/n4sd4q/Summa">Repository</a>
-      <a href="https://github.com/n4sd4q/Summa/releases/latest"><img src="https://img.shields.io/github/v/release/n4sd4q/Summa?label=release&color=8E3032" alt="latest release" align="right"></a>
-    </td>
-  </tr>
-</table>
+## FermiWick
 
-The mark of the family is the smallest Hubbard cluster that both packages treat, one by diagrams and the other by
-operators: a plaquette of four sites, with hoppings along its sides and an interaction along a diagonal.
+Fermion operators, as symbols and as matrices: normal order with spins and densities recognized, Wick's theorem in a Gaussian
+state declared by its symmetries, the mean field of an operator of any order, Gutzwiller projectors, and the exact matrix of the
+same expression, to solve a small cluster.
+
+[Website](https://n4sd4q.github.io/FermiWick/) ·
+[Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) ·
+[Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) ·
+[Repository](https://github.com/n4sd4q/FermiWick)
+
+## Summa
+
+Fast Einstein summation: tensor contractions with the syntax of `numpy.einsum`. The order of the contractions and the way of
+doing each are chosen for you, an index may be shared by any number of tensors, and the tensor network is drawn.
+
+[Website](https://n4sd4q.github.io/Summa/) ·
+[Showcase](https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf) ·
+[Manual](https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf) ·
+[Repository](https://github.com/n4sd4q/Summa)
 
 ## This repository
 
-It holds the website, served by GitHub Pages at <https://n4sd4q.github.io/>, and the look that the packages share.
+It holds the website, <https://n4sd4q.github.io/>, and the look that the packages share. `index.html` is written by
+`design/make_hub.py` from this page and from the repositories of the packages, which it reads next to this one.
 
-<details>
-<summary>The common look</summary>
-
-Every package has one hue: a gradient from a dark start to a lighter end, a solid accent (headings, links, buttons) and a
-light tint (one element of its logo, its accent on dark pages); white text has a contrast of at least 4.5:1 on both ends
-of the gradient. The logos share one language: a rounded square in the gradient, its central object in white and one
-element in the tint ([`logos/`](logos)). Each package copies the files of [`design/`](design) when it builds its
-documents, so that a change here never breaks a package:
+Every page and every document reads as a notebook on paper: one typeface for the text, the Palatino of the formulas, and one for
+the code; one left edge, with the labels of the cells in the margin; one colour for each package, on a white page and, lighter, on a
+dark one. Each package keeps a copy of the files of [`design/`](design) that it uses, so that a change here never breaks a package:
 
 | File | |
 |---|---|
 | [`palette.json`](design/palette.json) | the colours of each package |
-| [`n4sd4q.sty`](design/n4sd4q.sty), [`n4sd4q-palette.tex`](design/n4sd4q-palette.tex) | the LaTeX style of the manuals and showcases: fonts, headings, the boxes of code and output, the title band in the gradient |
-| [`family.css`](design/family.css) | the stylesheet of the websites, light and dark |
-
-</details>
+| [`family_site.py`](design/family_site.py), [`family.css`](design/family.css), [`fonts.css`](design/fonts.css) | the website of a package, written from its README |
+| [`readme_pictures.py`](design/readme_pictures.py), [`readme_pictures.wl`](design/readme_pictures.wl) | the pictures of a README, drawn by its own code |
+| [`n4sd4q.sty`](design/n4sd4q.sty), [`n4sd4q-palette.tex`](design/n4sd4q-palette.tex) | the LaTeX style of the manuals and of the showcases |
+| [`make_fonts.py`](design/make_fonts.py), [`copy_to_packages.sh`](design/copy_to_packages.sh) | the typefaces of the pages; the copies in the packages |
 
 ## License
 
-The website and the design files are free software, under the [GNU General Public License, version 3 or
-later](LICENSE), as the packages. To cite a package, see its `CITATION.cff`.
+The website and the design files are free software, under the [GNU General Public License, version 3 or later](LICENSE), as the
+packages. To cite a package, see its `CITATION.cff`.
