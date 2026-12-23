@@ -9,7 +9,7 @@ PacletDirectoryLoad[FileNameJoin[{root, package}]]; Get[package <> "`"];
    sequence of curves from light to full; black is the colour of the text (family_site.py gives it to the page) *)
 familyText = {FontFamily -> "TeX Gyre Pagella", FontSize -> 12, FontColor -> Black, FontWeight -> "Plain"};
 familyStyle = Sequence[LabelStyle -> familyText, TicksStyle -> Directive[Black, AbsoluteThickness[0.6]],
-   AxesStyle -> Directive[Black, AbsoluteThickness[0.6]], GridLinesStyle -> Directive[Black, Opacity[1], AbsoluteThickness[0.6]],
+   AxesStyle -> Directive[Black, AbsoluteThickness[0.6]], FrameStyle -> Directive[Black, AbsoluteThickness[0.6]], GridLinesStyle -> Directive[Black, Opacity[1], AbsoluteThickness[0.6]],
    PlotStyle -> (Directive[AbsoluteThickness[1.6], RGBColor[accent], Opacity[#]] & /@ {1, 0.62, 0.42, 0.3}),
    AspectRatio -> 0.46, ImageSize -> 560, Background -> None];
 Scan[Function[f, SetOptions[f, familyStyle]], {ListLinePlot, ListPlot, Plot, ListLogLogPlot, ListLogPlot, ListLogLinearPlot}];
