@@ -28,8 +28,10 @@
 
    A page reads as a Mathematica notebook on paper: one typeface for the text (the Palatino of the manuals and of the formulas)
    and one for the code, everything on one left edge, the labels In[n]:= and Out[n]= hanging in the margin and the brackets of
-   the cells on the right. The page has one colour, that of the package: its links, its functions in the code, the lines of its
-   pictures. There are no boxes, bands or shadows: space and thin rules separate things.
+   the cells on the right. It has the cover of a book, flat, in the light shade of the package, and its titles, links and
+   functions are in the accent. The other colours say something: those of the code are the colours of a notebook (a symbol
+   without a value blue, a pattern green, a local variable teal), an index has the same one in a string, in a formula and in a
+   picture, and those of a plot follow a quantity. No gradients, shadows or boxes: space and thin rules separate things.
 
    The neutral colours are written here. The colour of a package comes from palette.json: the script that builds a page
    writes it in the two marked places, once for light pages and once for dark ones. The page inlines this file after
@@ -42,16 +44,20 @@
   --text: "Family Text", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --code: "Family Code", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
   --margin: 104px;              /* where the labels of the cells hang, on the left of the text */
-  --accent: #2D3643;
+  --symbol: #1f5fbf; --pattern: #2f7a2f; --local: #15777f;
+  --ix1: #c0392b; --ix2: #1f6fb2; --ix3: #2e7d32; --ix4: #a35a00; --ix5: #7b3fa0; --ix6: #00796b; --ix7: #ad1457; --ix8: #455a64; --warm: #d9541e;
+  --accent: #2D3643; --wash: #fce8c1;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #17181b; --ink: #e9e9ec; --ink-2: #b3b5bc; --ink-3: #92949c;
   --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125; --card: #e9e9ec;
-  --accent: #F6B73C;
+  --symbol: #8ab4f8; --pattern: #9ccf8f; --local: #79ccd3;
+  --ix1: #ff9385; --ix2: #86bdf2; --ix3: #92d497; --ix4: #f0b765; --ix5: #cfa6ea; --ix6: #74d2c4; --ix7: #f590b8; --ix8: #b3c1c9; --warm: #ff9a6b;
+  --accent: #F6B73C; --wash: #22272f;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #17181b; --ink: #e9e9ec; --ink-2: #b3b5bc; --ink-3: #92949c; --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125; --card: #e9e9ec; --accent: #F6B73C; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #17181b; --ink: #e9e9ec; --ink-2: #b3b5bc; --ink-3: #92949c; --rule: #303238; --rule-strong: #555861; --code-bg: #1f2125; --card: #e9e9ec; --symbol: #8ab4f8; --pattern: #9ccf8f; --local: #79ccd3; --ix1: #ff9385; --ix2: #86bdf2; --ix3: #92d497; --ix4: #f0b765; --ix5: #cfa6ea; --ix6: #74d2c4; --ix7: #f590b8; --ix8: #b3c1c9; --warm: #ff9a6b; --accent: #F6B73C; --wash: #22272f; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -72,14 +78,16 @@ sup, sub { font-size: 0.7em; line-height: 0; }
 /* the page: the text on one left edge, the margin on its left */
 .page { max-width: 1112px; margin: 0 auto; padding: 0 40px 0 calc(40px + var(--margin)); }
 
-/* the top of the page: its sections, on the edge of the text, the other places, the button of the theme */
-.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding-top: 24px; font-size: 16px; line-height: 24px; }
-.top a { color: var(--ink-2); text-decoration: none; }
+/* the top of the page: its sections, on the edge of the text, the other places, the button of the theme; on a wide screen it
+   stays in sight, in the colour of the cover */
+.top { background: var(--wash); }
+.top .page { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding-top: 20px; padding-bottom: 12px; font-size: 16px; line-height: 24px; }
+.top a { color: var(--ink); text-decoration: none; }
 .top a:hover { color: var(--accent); text-decoration: underline; }
 .top nav { margin-right: auto; }
 .top ul { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
 .theme { align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -4px -8px -4px 0; padding: 0;
-         border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+         border: 0; background: none; color: var(--ink); cursor: pointer; }
 .theme:hover { color: var(--accent); }
 .theme svg { width: 18px; height: 18px; }
 .theme .sun { display: none; }
@@ -90,14 +98,14 @@ sup, sub { font-size: 0.7em; line-height: 0; }
   :root:not([data-theme="light"]) .theme .moon { display: none; }
 }
 
-/* the opening: what the package is, in words and in one of its results; the mark hangs in the margin, beside the name */
-.opening { padding: 72px 0 0; }
-h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-weight: 400; letter-spacing: -0.015em; }
-.mark { position: absolute; right: calc(100% + 20px); top: 0; width: 72px; height: 72px; color: var(--accent); }
-.mark .tint { color: color-mix(in srgb, var(--accent) 45%, var(--paper)); }
+/* the cover: what the package is, in its colours, with the badge in the margin beside the name; one of its results comes next */
+.cover { background: var(--wash); }
+.cover .page { padding-top: 40px; padding-bottom: 44px; }
+h1 { position: relative; margin: 0; color: var(--accent); font-size: 64px; line-height: 68px; font-weight: 400; letter-spacing: -0.015em; }
+.mark { position: absolute; right: calc(100% + 24px); top: -2px; width: 76px; height: 76px; }
 .tagline { margin: 8px 0 0; font-size: 28px; line-height: 36px; text-wrap: balance; }
-.about { margin: 12px 0 0; color: var(--ink-2); text-wrap: pretty; }
-.opening .cells { margin-top: 44px; }
+.about { max-width: 820px; margin: 12px 0 0; text-wrap: pretty; }
+.first { margin-top: 44px; }
 .note { max-width: 672px; margin: 16px 0 0; color: var(--ink-2); font-size: 16px; line-height: 24px; }
 .get { margin-top: 40px; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 20px 0 0; padding: 0; list-style: none; }
@@ -113,7 +121,7 @@ h1 { position: relative; margin: 0; font-size: 64px; line-height: 68px; font-wei
   border: 1px solid var(--rule-strong); border-left: 0; pointer-events: none; }
 .evaluated::after { right: 0; }
 .in + .out { margin-top: 12px; }
-.label { position: absolute; right: calc(100% + 16px); top: 0; color: var(--ink-3); font: 12px/24px var(--code); white-space: nowrap; }
+.label { position: absolute; right: calc(100% + 16px); top: 0; color: color-mix(in srgb, var(--accent) 70%, var(--ink-3)); font: 12px/24px var(--code); white-space: nowrap; }
 .out > .label { top: var(--axis, 12px); transform: translateY(-50%); }
 .cell pre { margin: 0; overflow-x: auto; font: 15px/24px var(--code); }
 .cell pre code { font: inherit; }
@@ -124,9 +132,23 @@ a.fn { text-decoration: none; }
 a.fn:hover { text-decoration: underline; }
 .comment { color: var(--ink-3); }
 .string { color: var(--ink-2); }
+.symbol { color: var(--symbol); }
+.pattern { color: var(--pattern); }
+.local { color: var(--local); }
+.ix1 { color: var(--ix1); } .ix2 { color: var(--ix2); } .ix3 { color: var(--ix3); } .ix4 { color: var(--ix4); }
+.ix5 { color: var(--ix5); } .ix6 { color: var(--ix6); } .ix7 { color: var(--ix7); } .ix8 { color: var(--ix8); }
 
 /* drawings: the lines that matter in the colour of the package; a drawing may have a version for narrow windows */
 .contraction { stroke: var(--accent); stroke-width: 0.6; }
+.ix1-stroke { stroke: var(--ix1); } .ix1-fill { fill: var(--ix1); }
+.ix2-stroke { stroke: var(--ix2); } .ix2-fill { fill: var(--ix2); }
+.ix3-stroke { stroke: var(--ix3); } .ix3-fill { fill: var(--ix3); }
+.ix4-stroke { stroke: var(--ix4); } .ix4-fill { fill: var(--ix4); }
+.ix5-stroke { stroke: var(--ix5); } .ix5-fill { fill: var(--ix5); }
+.ix6-stroke { stroke: var(--ix6); } .ix6-fill { fill: var(--ix6); }
+.ix7-stroke { stroke: var(--ix7); } .ix7-fill { fill: var(--ix7); }
+.ix8-stroke { stroke: var(--ix8); } .ix8-fill { fill: var(--ix8); }
+.warm-stroke { stroke: var(--warm); } .warm-fill { fill: var(--warm); }
 .accent-stroke { stroke: var(--accent); }
 .accent-fill { fill: var(--accent); }
 .paper-stroke { stroke: var(--paper); }
@@ -137,7 +159,7 @@ a.fn:hover { text-decoration: underline; }
 .narrow { display: none; }
 
 /* code to copy */
-.copyable { display: flex; align-items: flex-start; gap: 16px; padding: 12px 12px 12px 16px; background: var(--code-bg); }
+.copyable { display: flex; align-items: flex-start; gap: 16px; padding: 12px 12px 12px 16px; background: color-mix(in srgb, var(--wash) 45%, var(--paper)); }
 .copyable pre { flex: 1; min-width: 0; margin: 0; padding: 4px 0; font: 15px/24px var(--code); overflow-x: auto; }
 .copyable .address { white-space: pre-wrap; overflow-wrap: anywhere; }
 .copyable pre code { font: inherit; }
@@ -152,7 +174,7 @@ figcaption { max-width: 672px; margin-top: 12px; color: var(--ink-2); font-size:
 
 /* sections */
 section { padding-top: 88px; }
-h2 { margin: 0 0 20px; font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.005em; }
+h2 { margin: 0 0 20px; color: var(--accent); font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.005em; }
 .text, .flow > p, .flow > ul { max-width: 672px; }
 .flow > p:last-child { margin-bottom: 0; }
 .flow > .cell, .flow > .copyable, .flow > figure { margin: 20px 0 32px; }
@@ -163,20 +185,23 @@ h2 { margin: 0 0 20px; font-size: 34px; line-height: 40px; font-weight: 400; let
 figure { margin: 0; }
 .drawing { overflow-x: auto; }
 
-/* the page that gathers the packages: each one in its own colour, with its mark in the margin and one of its results */
+/* the page that gathers the packages: each one a band in its own colour, with its badge in the margin and one of its results */
 .hub h1 { font-size: 52px; line-height: 60px; }
-.hub .about { max-width: 672px; }
-.package h2 { position: relative; margin: 0; font-size: 44px; line-height: 48px; }
+.package { padding: 0; background: var(--wash); --paper: var(--wash); }
+.package .page { padding-top: 56px; padding-bottom: 56px; }
+.package h2 { position: relative; margin: 0; font-size: 48px; line-height: 52px; }
 .package h2 a { color: inherit; text-decoration: none; }
-.package h2 a:hover { color: var(--accent); }
-.package .mark { width: 52px; height: 52px; top: -2px; }
+.package h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.package .mark { width: 60px; height: 60px; }
 .package .tagline { font-size: 22px; line-height: 32px; margin-top: 4px; }
 .package .plate { margin: 28px 0 24px; }
+.package .links a { color: var(--accent); }
 
 /* rows: a name on the left, what it is on the right */
 .rows { margin: 28px 0 0; padding: 0; list-style: none; }
 .rows > li { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--rule); }
 .rows > li:last-child { border-bottom: 1px solid var(--rule); }
+.rows .term { color: var(--accent); }
 .rows .what { max-width: 640px; color: var(--ink-2); }
 .rows .kind { color: var(--ink-3); font-size: 16px; }
 .rows.documents > li { grid-template-columns: 224px minmax(0, 1fr) 140px; }
@@ -200,32 +225,33 @@ figure { margin: 0; }
 .entry p { margin: 0 0 8px; }
 .after { margin-top: 24px; }
 
-/* the foot of the page */
-.foot { margin-top: 96px; padding: 24px 0 64px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 16px; line-height: 24px; }
+/* the foot of the page, the back of the cover */
+.foot { margin-top: 96px; background: var(--wash); font-size: 16px; line-height: 24px; }
+.foot .page { padding-top: 32px; padding-bottom: 48px; }
+.foot.joined { margin-top: 0; }                    /* under the last band of the hub */
 .foot p { max-width: 672px; margin: 0 0 8px; }
 
-/* narrow windows: the labels go over the cells, the names of the rows over their text */
-/* on a wide screen the top of the page stays in sight */
 @media (min-width: 1001px) {
   html { scroll-padding-top: 80px; }
-  .top { position: sticky; top: 0; z-index: 2; padding: 20px 0 12px; background: var(--paper); }
+  .top { position: sticky; top: 0; z-index: 2; }
 }
+/* narrow windows: the labels go over the cells, the names of the rows over their text */
 @media (max-width: 1000px) {
   .page { padding: 0 24px; }
-  .mark { position: static; display: block; margin: 0 0 12px -4px; }
+  .mark { position: static; display: block; margin: 0 0 12px; }
   .label, .out > .label { position: static; display: block; transform: none; line-height: 20px; }
   .cell pre, .result { padding-bottom: 8px; margin-bottom: -8px; }      /* room for the bar of a long line */
 }
 @media (max-width: 720px) {
   body { font-size: 17px; line-height: 26px; }
   .page { padding: 0 16px; }
-  .top { padding-top: 16px; gap: 8px 20px; }
+  .top .page { padding-top: 16px; gap: 8px 20px; }
   .top ul { gap: 4px 20px; }
-  .opening { padding-top: 40px; }
+  .cover .page { padding-top: 24px; padding-bottom: 32px; }
   .mark { width: 56px; height: 56px; }
   h1 { font-size: min(44px, 10.2vw); line-height: 48px; }
   .tagline { font-size: 22px; line-height: 28px; }
-  .opening .cells, .get { margin-top: 32px; }
+  .first, .get { margin-top: 32px; }
   .film { margin-top: 48px; }
   .hub h1, .package h2 { font-size: 36px; line-height: 42px; }
   .cell { padding-right: 0; }
@@ -239,31 +265,30 @@ figure { margin: 0; }
   .foot { margin-top: 72px; }
 }
 
-#FunctionalDiagrams { --accent: #18587E; }
-#FermiWick { --accent: #8A2880; }
-#Summa { --accent: #8E3032; }
-:root[data-theme="dark"] #FunctionalDiagrams { --accent: #98D8E4; }
-:root[data-theme="dark"] #FermiWick { --accent: #F7B5DA; }
-:root[data-theme="dark"] #Summa { --accent: #FFCBA4; }
+#FunctionalDiagrams { --accent: #18587E; --wash: #c6eaf0; }
+#FermiWick { --accent: #8A2880; --wash: #fbd6eb; }
+#Summa { --accent: #8E3032; --wash: #ffe2cd; }
+:root[data-theme="dark"] #FunctionalDiagrams { --accent: #98D8E4; --wash: #18384c; }
+:root[data-theme="dark"] #FermiWick { --accent: #F7B5DA; --wash: #50204e; }
+:root[data-theme="dark"] #Summa { --accent: #FFCBA4; --wash: #522426; }
 @media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"]) #FunctionalDiagrams { --accent: #98D8E4; }
-:root:not([data-theme="light"]) #FermiWick { --accent: #F7B5DA; }
-:root:not([data-theme="light"]) #Summa { --accent: #FFCBA4; }
+:root:not([data-theme="light"]) #FunctionalDiagrams { --accent: #98D8E4; --wash: #18384c; }
+:root:not([data-theme="light"]) #FermiWick { --accent: #F7B5DA; --wash: #50204e; }
+:root:not([data-theme="light"]) #Summa { --accent: #FFCBA4; --wash: #522426; }
 }
 </style>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to the content</a>
-<div class="page">
-<header class="top"><nav aria-label="Sections"><ul><li><a href="#FunctionalDiagrams">FunctionalDiagrams</a></li><li><a href="#FermiWick">FermiWick</a></li><li><a href="#Summa">Summa</a></li></ul></nav><ul class="away"><li><a href="https://github.com/n4sd4q">GitHub</a></li></ul><button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></header>
+<header class="top"><div class="page"><nav aria-label="Sections"><ul><li><a href="#FunctionalDiagrams">FunctionalDiagrams</a></li><li><a href="#FermiWick">FermiWick</a></li><li><a href="#Summa">Summa</a></li></ul></nav><ul class="away"><li><a href="https://github.com/n4sd4q">GitHub</a></li></ul><button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button></div></header>
 <main id="main">
-<div class="opening hub">
-<h1><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g stroke="currentColor" stroke-width="6.5" stroke-linecap="round"><line x1="36" y1="36" x2="92" y2="36"/><line x1="92" y1="36" x2="92" y2="92"/><line x1="92" y1="92" x2="36" y2="92"/><line x1="36" y1="92" x2="36" y2="36"/></g><path class="tint" d="M 47.00 81.00 L 48.73 81.60 L 50.31 82.04 L 51.60 82.20 L 52.50 81.97 L 52.98 81.31 L 53.03 80.23 L 52.74 78.80 L 52.21 77.14 L 51.59 75.39 L 51.04 73.71 L 50.71 72.24 L 50.71 71.11 L 51.12 70.39 L 51.96 70.10 L 53.20 70.20 L 54.74 70.61 L 56.46 71.20 L 58.21 71.81 L 59.81 72.28 L 61.15 72.48 L 62.11 72.31 L 62.65 71.71 L 62.76 70.69 L 62.51 69.31 L 62.01 67.68 L 61.39 65.93 L 60.82 64.22 L 60.45 62.72 L 60.40 61.53 L 60.75 60.75 L 61.53 60.40 L 62.72 60.45 L 64.22 60.82 L 65.93 61.39 L 67.68 62.01 L 69.31 62.51 L 70.69 62.76 L 71.71 62.65 L 72.31 62.11 L 72.48 61.15 L 72.28 59.81 L 71.81 58.21 L 71.20 56.46 L 70.61 54.74 L 70.20 53.20 L 70.10 51.96 L 70.39 51.12 L 71.11 50.71 L 72.24 50.71 L 73.71 51.04 L 75.39 51.59 L 77.14 52.21 L 78.80 52.74 L 80.23 53.03 L 81.31 52.98 L 81.97 52.50 L 82.20 51.60 L 82.04 50.31 L 81.60 48.73 L 81.00 47.00" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="36" r="8.5" fill="currentColor"/><circle cx="92" cy="36" r="8.5" fill="currentColor"/><circle cx="92" cy="92" r="8.5" fill="currentColor"/><circle cx="36" cy="92" r="8.5" fill="currentColor"/></svg>Packages for theoretical physics</h1>
+<div class="cover hub"><div class="page">
+<h1><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="16" fill="#2D3643"/><g stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"><line x1="36" y1="36" x2="92" y2="36"/><line x1="92" y1="36" x2="92" y2="92"/><line x1="92" y1="92" x2="36" y2="92"/><line x1="36" y1="92" x2="36" y2="36"/></g><path d="M 47.00 81.00 L 48.73 81.60 L 50.31 82.04 L 51.60 82.20 L 52.50 81.97 L 52.98 81.31 L 53.03 80.23 L 52.74 78.80 L 52.21 77.14 L 51.59 75.39 L 51.04 73.71 L 50.71 72.24 L 50.71 71.11 L 51.12 70.39 L 51.96 70.10 L 53.20 70.20 L 54.74 70.61 L 56.46 71.20 L 58.21 71.81 L 59.81 72.28 L 61.15 72.48 L 62.11 72.31 L 62.65 71.71 L 62.76 70.69 L 62.51 69.31 L 62.01 67.68 L 61.39 65.93 L 60.82 64.22 L 60.45 62.72 L 60.40 61.53 L 60.75 60.75 L 61.53 60.40 L 62.72 60.45 L 64.22 60.82 L 65.93 61.39 L 67.68 62.01 L 69.31 62.51 L 70.69 62.76 L 71.71 62.65 L 72.31 62.11 L 72.48 61.15 L 72.28 59.81 L 71.81 58.21 L 71.20 56.46 L 70.61 54.74 L 70.20 53.20 L 70.10 51.96 L 70.39 51.12 L 71.11 50.71 L 72.24 50.71 L 73.71 51.04 L 75.39 51.59 L 77.14 52.21 L 78.80 52.74 L 80.23 53.03 L 81.31 52.98 L 81.97 52.50 L 82.20 51.60 L 82.04 50.31 L 81.60 48.73 L 81.00 47.00" fill="none" stroke="#F6B73C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="36" r="8.5" fill="#ffffff"/><circle cx="92" cy="36" r="8.5" fill="#ffffff"/><circle cx="92" cy="92" r="8.5" fill="#ffffff"/><circle cx="36" cy="92" r="8.5" fill="#ffffff"/></svg>Packages for theoretical physics</h1>
 <p class="tagline">Three packages for quantum field theory and many-body physics, in the Wolfram Language</p>
 <p class="about">Each one is a paclet, installed with one line; its showcase goes through the physics, its manual describes every function, a guided tour is a notebook to run. They are written by Nazzareno Africani (SISSA, Trieste) and are free software.</p>
-</div>
-<section class="package" id="FunctionalDiagrams">
-<h2><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path class="tint" d="M 26.00 64.00 L 26.32 64.01 L 26.63 64.06 L 26.95 64.13 L 27.27 64.23 L 27.58 64.36 L 27.90 64.51 L 28.22 64.69 L 28.53 64.88 L 28.85 65.10 L 29.17 65.33 L 29.48 65.57 L 29.80 65.82 L 30.12 66.08 L 30.43 66.34 L 30.75 66.60 L 31.07 66.85 L 31.38 67.10 L 31.70 67.33 L 32.02 67.55 L 32.33 67.75 L 32.65 67.93 L 32.97 68.07 L 33.28 68.19 L 33.60 68.28 L 33.92 68.33 L 34.23 68.34 L 34.55 68.32 L 34.87 68.25 L 35.18 68.13 L 35.50 67.98 L 35.82 67.77 L 36.13 67.53 L 36.45 67.23 L 36.77 66.89 L 37.08 66.51 L 37.40 66.09 L 37.72 65.62 L 38.03 65.11 L 38.35 64.57 L 38.67 64.00 L 38.98 63.41 L 39.30 62.83 L 39.62 62.25 L 39.93 61.68 L 40.25 61.13 L 40.57 60.60 L 40.88 60.08 L 41.20 59.59 L 41.52 59.13 L 41.83 58.70 L 42.15 58.30 L 42.47 57.93 L 42.78 57.61 L 43.10 57.32 L 43.42 57.07 L 43.73 56.87 L 44.05 56.71 L 44.37 56.59 L 44.68 56.52 L 45.00 56.50 L 45.32 56.52 L 45.63 56.59 L 45.95 56.71 L 46.27 56.87 L 46.58 57.07 L 46.90 57.32 L 47.22 57.61 L 47.53 57.93 L 47.85 58.30 L 48.17 58.70 L 48.48 59.13 L 48.80 59.59 L 49.12 60.08 L 49.43 60.60 L 49.75 61.13 L 50.07 61.68 L 50.38 62.25 L 50.70 62.83 L 51.02 63.41 L 51.33 64.00 L 51.65 64.59 L 51.97 65.17 L 52.28 65.75 L 52.60 66.32 L 52.92 66.87 L 53.23 67.40 L 53.55 67.92 L 53.87 68.41 L 54.18 68.87 L 54.50 69.30 L 54.82 69.70 L 55.13 70.07 L 55.45 70.39 L 55.77 70.68 L 56.08 70.93 L 56.40 71.13 L 56.72 71.29 L 57.03 71.41 L 57.35 71.48 L 57.67 71.50 L 57.98 71.48 L 58.30 71.41 L 58.62 71.29 L 58.93 71.13 L 59.25 70.93 L 59.57 70.68 L 59.88 70.39 L 60.20 70.07 L 60.52 69.70 L 60.83 69.30 L 61.15 68.87 L 61.47 68.41 L 61.78 67.92 L 62.10 67.40 L 62.42 66.87 L 62.73 66.32 L 63.05 65.75 L 63.37 65.17 L 63.68 64.59 L 64.00 64.00 L 64.32 63.41 L 64.63 62.83 L 64.95 62.25 L 65.27 61.68 L 65.58 61.13 L 65.90 60.60 L 66.22 60.08 L 66.53 59.59 L 66.85 59.13 L 67.17 58.70 L 67.48 58.30 L 67.80 57.93 L 68.12 57.61 L 68.43 57.32 L 68.75 57.07 L 69.07 56.87 L 69.38 56.71 L 69.70 56.59 L 70.02 56.52 L 70.33 56.50 L 70.65 56.52 L 70.97 56.59 L 71.28 56.71 L 71.60 56.87 L 71.92 57.07 L 72.23 57.32 L 72.55 57.61 L 72.87 57.93 L 73.18 58.30 L 73.50 58.70 L 73.82 59.13 L 74.13 59.59 L 74.45 60.08 L 74.77 60.60 L 75.08 61.13 L 75.40 61.68 L 75.72 62.25 L 76.03 62.83 L 76.35 63.41 L 76.67 64.00 L 76.98 64.59 L 77.30 65.17 L 77.62 65.75 L 77.93 66.32 L 78.25 66.87 L 78.57 67.40 L 78.88 67.92 L 79.20 68.41 L 79.52 68.87 L 79.83 69.30 L 80.15 69.70 L 80.47 70.07 L 80.78 70.39 L 81.10 70.68 L 81.42 70.93 L 81.73 71.13 L 82.05 71.29 L 82.37 71.41 L 82.68 71.48 L 83.00 71.50 L 83.32 71.48 L 83.63 71.41 L 83.95 71.29 L 84.27 71.13 L 84.58 70.93 L 84.90 70.68 L 85.22 70.39 L 85.53 70.07 L 85.85 69.70 L 86.17 69.30 L 86.48 68.87 L 86.80 68.41 L 87.12 67.92 L 87.43 67.40 L 87.75 66.87 L 88.07 66.32 L 88.38 65.75 L 88.70 65.17 L 89.02 64.59 L 89.33 64.00 L 89.65 63.43 L 89.97 62.89 L 90.28 62.38 L 90.60 61.91 L 90.92 61.49 L 91.23 61.11 L 91.55 60.77 L 91.87 60.47 L 92.18 60.23 L 92.50 60.02 L 92.82 59.87 L 93.13 59.75 L 93.45 59.68 L 93.77 59.66 L 94.08 59.67 L 94.40 59.72 L 94.72 59.81 L 95.03 59.93 L 95.35 60.07 L 95.67 60.25 L 95.98 60.45 L 96.30 60.67 L 96.62 60.90 L 96.93 61.15 L 97.25 61.40 L 97.57 61.66 L 97.88 61.92 L 98.20 62.18 L 98.52 62.43 L 98.83 62.67 L 99.15 62.90 L 99.47 63.12 L 99.78 63.31 L 100.10 63.49 L 100.42 63.64 L 100.73 63.77 L 101.05 63.87 L 101.37 63.94 L 101.68 63.99 L 102.00 64.00" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="64" r="38" fill="none" stroke="currentColor" stroke-width="6.5"/><path d="M 56.46 26.00 L 71.54 16.64 L 71.54 35.36 Z" fill="currentColor"/><path d="M 71.54 102.00 L 56.46 111.36 L 56.46 92.64 Z" fill="currentColor"/><circle cx="26" cy="64" r="7" fill="currentColor"/><circle cx="102" cy="64" r="7" fill="currentColor"/></svg><a href="https://n4sd4q.github.io/FunctionalDiagrams/">FunctionalDiagrams</a></h2>
+</div></div>
+<section class="package" id="FunctionalDiagrams"><div class="page">
+<h2><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="16" fill="#18587E"/><path d="M 26.00 64.00 L 26.32 64.01 L 26.63 64.06 L 26.95 64.13 L 27.27 64.23 L 27.58 64.36 L 27.90 64.51 L 28.22 64.69 L 28.53 64.88 L 28.85 65.10 L 29.17 65.33 L 29.48 65.57 L 29.80 65.82 L 30.12 66.08 L 30.43 66.34 L 30.75 66.60 L 31.07 66.85 L 31.38 67.10 L 31.70 67.33 L 32.02 67.55 L 32.33 67.75 L 32.65 67.93 L 32.97 68.07 L 33.28 68.19 L 33.60 68.28 L 33.92 68.33 L 34.23 68.34 L 34.55 68.32 L 34.87 68.25 L 35.18 68.13 L 35.50 67.98 L 35.82 67.77 L 36.13 67.53 L 36.45 67.23 L 36.77 66.89 L 37.08 66.51 L 37.40 66.09 L 37.72 65.62 L 38.03 65.11 L 38.35 64.57 L 38.67 64.00 L 38.98 63.41 L 39.30 62.83 L 39.62 62.25 L 39.93 61.68 L 40.25 61.13 L 40.57 60.60 L 40.88 60.08 L 41.20 59.59 L 41.52 59.13 L 41.83 58.70 L 42.15 58.30 L 42.47 57.93 L 42.78 57.61 L 43.10 57.32 L 43.42 57.07 L 43.73 56.87 L 44.05 56.71 L 44.37 56.59 L 44.68 56.52 L 45.00 56.50 L 45.32 56.52 L 45.63 56.59 L 45.95 56.71 L 46.27 56.87 L 46.58 57.07 L 46.90 57.32 L 47.22 57.61 L 47.53 57.93 L 47.85 58.30 L 48.17 58.70 L 48.48 59.13 L 48.80 59.59 L 49.12 60.08 L 49.43 60.60 L 49.75 61.13 L 50.07 61.68 L 50.38 62.25 L 50.70 62.83 L 51.02 63.41 L 51.33 64.00 L 51.65 64.59 L 51.97 65.17 L 52.28 65.75 L 52.60 66.32 L 52.92 66.87 L 53.23 67.40 L 53.55 67.92 L 53.87 68.41 L 54.18 68.87 L 54.50 69.30 L 54.82 69.70 L 55.13 70.07 L 55.45 70.39 L 55.77 70.68 L 56.08 70.93 L 56.40 71.13 L 56.72 71.29 L 57.03 71.41 L 57.35 71.48 L 57.67 71.50 L 57.98 71.48 L 58.30 71.41 L 58.62 71.29 L 58.93 71.13 L 59.25 70.93 L 59.57 70.68 L 59.88 70.39 L 60.20 70.07 L 60.52 69.70 L 60.83 69.30 L 61.15 68.87 L 61.47 68.41 L 61.78 67.92 L 62.10 67.40 L 62.42 66.87 L 62.73 66.32 L 63.05 65.75 L 63.37 65.17 L 63.68 64.59 L 64.00 64.00 L 64.32 63.41 L 64.63 62.83 L 64.95 62.25 L 65.27 61.68 L 65.58 61.13 L 65.90 60.60 L 66.22 60.08 L 66.53 59.59 L 66.85 59.13 L 67.17 58.70 L 67.48 58.30 L 67.80 57.93 L 68.12 57.61 L 68.43 57.32 L 68.75 57.07 L 69.07 56.87 L 69.38 56.71 L 69.70 56.59 L 70.02 56.52 L 70.33 56.50 L 70.65 56.52 L 70.97 56.59 L 71.28 56.71 L 71.60 56.87 L 71.92 57.07 L 72.23 57.32 L 72.55 57.61 L 72.87 57.93 L 73.18 58.30 L 73.50 58.70 L 73.82 59.13 L 74.13 59.59 L 74.45 60.08 L 74.77 60.60 L 75.08 61.13 L 75.40 61.68 L 75.72 62.25 L 76.03 62.83 L 76.35 63.41 L 76.67 64.00 L 76.98 64.59 L 77.30 65.17 L 77.62 65.75 L 77.93 66.32 L 78.25 66.87 L 78.57 67.40 L 78.88 67.92 L 79.20 68.41 L 79.52 68.87 L 79.83 69.30 L 80.15 69.70 L 80.47 70.07 L 80.78 70.39 L 81.10 70.68 L 81.42 70.93 L 81.73 71.13 L 82.05 71.29 L 82.37 71.41 L 82.68 71.48 L 83.00 71.50 L 83.32 71.48 L 83.63 71.41 L 83.95 71.29 L 84.27 71.13 L 84.58 70.93 L 84.90 70.68 L 85.22 70.39 L 85.53 70.07 L 85.85 69.70 L 86.17 69.30 L 86.48 68.87 L 86.80 68.41 L 87.12 67.92 L 87.43 67.40 L 87.75 66.87 L 88.07 66.32 L 88.38 65.75 L 88.70 65.17 L 89.02 64.59 L 89.33 64.00 L 89.65 63.43 L 89.97 62.89 L 90.28 62.38 L 90.60 61.91 L 90.92 61.49 L 91.23 61.11 L 91.55 60.77 L 91.87 60.47 L 92.18 60.23 L 92.50 60.02 L 92.82 59.87 L 93.13 59.75 L 93.45 59.68 L 93.77 59.66 L 94.08 59.67 L 94.40 59.72 L 94.72 59.81 L 95.03 59.93 L 95.35 60.07 L 95.67 60.25 L 95.98 60.45 L 96.30 60.67 L 96.62 60.90 L 96.93 61.15 L 97.25 61.40 L 97.57 61.66 L 97.88 61.92 L 98.20 62.18 L 98.52 62.43 L 98.83 62.67 L 99.15 62.90 L 99.47 63.12 L 99.78 63.31 L 100.10 63.49 L 100.42 63.64 L 100.73 63.77 L 101.05 63.87 L 101.37 63.94 L 101.68 63.99 L 102.00 64.00" fill="none" stroke="#98D8E4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="64" r="38" fill="none" stroke="white" stroke-width="6.5"/><path d="M 56.46 26.00 L 71.54 16.64 L 71.54 35.36 Z" fill="white"/><path d="M 71.54 102.00 L 56.46 111.36 L 56.46 92.64 Z" fill="white"/><circle cx="26" cy="64" r="7" fill="white"/><circle cx="102" cy="64" r="7" fill="white"/></svg><a href="https://n4sd4q.github.io/FunctionalDiagrams/">FunctionalDiagrams</a></h2>
 <p class="tagline">Feynman diagrams from functional derivatives</p>
 <figure class="plate"><div class="wide"><svg role="img" aria-label="The Luttinger–Ward functional Phi[G] to second order in the interaction, its derivative Sigma, the self-energy, and the derivative of Sigma, the irreducible vertex Gamma0: two diagrams per order for Phi and Sigma, two and six for Gamma0" style="display: block; width: 880px; max-width: 100%; height: auto;" stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 529.365 244.285">
 <defs>
@@ -1599,9 +1624,9 @@ figure { margin: 0; }
 <div class="text"><p>Perturbation theory and effective actions as one does them on paper. The Luttinger–Ward functional and its derivatives, the parquet and Hedin’s equations, Matsubara sums, dimensional regularization and one-loop QED, with every diagram drawn.</p></div>
 <ul class="links"><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/">Website</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf">Manual</a></li><li><a href="https://n4sd4q.github.io/FunctionalDiagrams/functions.html">Functions</a></li><li><a href="https://github.com/n4sd4q/FunctionalDiagrams">Repository</a></li></ul>
 <p class="facts">Version 2.6.1, 875 tests.</p>
-</section>
-<section class="package" id="FermiWick">
-<h2><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g fill="none" stroke-linecap="butt" stroke-linejoin="round"><path d="M24 88.0 V44 Q24 29 39 29 H89 Q104 29 104 44 V86.9" stroke="currentColor" stroke-width="7.5"/><path class="tint" d="M50 86.9 V65 Q50 54 61 54 H67 Q78 54 78 65 V88.0" stroke="currentColor" stroke-width="7.5"/></g><path d="M 57.5 29.0 L 69.5 21.5 L 69.5 36.5 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="tint" d="M 70.5 54.0 L 59.3 47.0 L 59.3 61.0 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="95" r="8.5" fill="currentColor"/><circle class="tint" cx="50" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="4.2"/><circle class="tint" cx="78" cy="95" r="8.5" fill="currentColor"/><circle cx="104" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="4.2"/></svg><a href="https://n4sd4q.github.io/FermiWick/">FermiWick</a></h2>
+</div></section>
+<section class="package" id="FermiWick"><div class="page">
+<h2><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="16" fill="#8A2880"/><g fill="none" stroke-linecap="butt" stroke-linejoin="round"><path d="M24 88.0 V44 Q24 29 39 29 H89 Q104 29 104 44 V86.9" stroke="#ffffff" stroke-width="7.5"/><path d="M50 86.9 V65 Q50 54 61 54 H67 Q78 54 78 65 V88.0" stroke="#F7B5DA" stroke-width="7.5"/></g><path d="M 57.5 29.0 L 69.5 21.5 L 69.5 36.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/><path d="M 70.5 54.0 L 59.3 47.0 L 59.3 61.0 Z" fill="#F7B5DA" stroke="#F7B5DA" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="95" r="8.5" fill="#ffffff"/><circle cx="50" cy="95" r="7" fill="none" stroke="#F7B5DA" stroke-width="4.2"/><circle cx="78" cy="95" r="8.5" fill="#F7B5DA"/><circle cx="104" cy="95" r="7" fill="none" stroke="#ffffff" stroke-width="4.2"/></svg><a href="https://n4sd4q.github.io/FermiWick/">FermiWick</a></h2>
 <p class="tagline">Fermion operators, as symbols and as matrices</p>
 <figure class="plate"><div class="wide"><svg role="img" aria-label="Wick&#x27;s theorem for c-dagger 1 up, c-dagger 2 down, c 3 down, c 4 up in a pairing state: two pairings drawn as contractions, equal to Delta 34 Delta 12 star plus chi 14 chi 23" style="display: block; width: 700px; max-width: 100%; height: auto;" stroke-miterlimit="10" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 272.04 36.9">
 <defs>
@@ -2065,9 +2090,9 @@ figure { margin: 0; }
 <div class="text"><p>Normal order with spins and densities recognized, Wick’s theorem in a Gaussian state declared by its symmetries, the mean field of an operator of any order, Gutzwiller projectors, and the exact matrix of the same expression, to solve a small cluster.</p></div>
 <ul class="links"><li><a href="https://n4sd4q.github.io/FermiWick/">Website</a></li><li><a href="https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf">Manual</a></li><li><a href="https://n4sd4q.github.io/FermiWick/functions.html">Functions</a></li><li><a href="https://github.com/n4sd4q/FermiWick">Repository</a></li></ul>
 <p class="facts">Version 0.6.0, 102 tests.</p>
-</section>
-<section class="package" id="Summa">
-<h2><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"><path d="M 42 24 C 22 48, 22 80, 42 104"/><path d="M 86 24 C 106 48, 106 80, 86 104"/></g><g fill="#FFCBA4"><circle cx="46" cy="46" r="8.5"/><circle cx="64" cy="64" r="8.5"/><circle cx="82" cy="82" r="8.5"/></g></svg><a href="https://n4sd4q.github.io/Summa/">Summa</a></h2>
+</div></section>
+<section class="package" id="Summa"><div class="page">
+<h2><svg class="mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="16" fill="#8E3032"/><g fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"><path d="M 42 24 C 22 48, 22 80, 42 104"/><path d="M 86 24 C 106 48, 106 80, 86 104"/></g><g fill="#FFCBA4"><circle cx="46" cy="46" r="8.5"/><circle cx="64" cy="64" r="8.5"/><circle cx="82" cy="82" r="8.5"/></g></svg><a href="https://n4sd4q.github.io/Summa/">Summa</a></h2>
 <p class="tagline">Fast Einstein summation</p>
 <figure class="plate"><svg role="img" aria-label="The specific heat per spin of the Ising model against the temperature, for tori of 3 by 3 to 6 by 6 spins: the peak grows with the size and moves towards the critical temperature of the infinite lattice, a dashed line at 2.27" style="display: block; width: 680px; max-width: 100%; height: auto;" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 404 197">
 <defs>
@@ -2269,11 +2294,10 @@ figure { margin: 0; }
 </svg><figcaption>The specific heat of the Ising model on a torus: one contraction for each size.</figcaption></figure>
 <div class="text"><p>Tensor contractions with the syntax of <code>numpy.einsum</code>. The order of the contractions and the way of doing each are chosen for you, an index may be shared by any number of tensors, and the tensor network is drawn.</p></div>
 <ul class="links"><li><a href="https://n4sd4q.github.io/Summa/">Website</a></li><li><a href="https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf">Showcase</a></li><li><a href="https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf">Manual</a></li><li><a href="https://n4sd4q.github.io/Summa/functions.html">Functions</a></li><li><a href="https://github.com/n4sd4q/Summa">Repository</a></li></ul>
-<p class="facts">Version 1.0.0, 736 tests.</p>
-</section>
+<p class="facts">Version 1.0.0, 737 tests.</p>
+</div></section>
 </main>
-<footer class="foot"><p>The website and the design files are free software, under the <a href="https://github.com/n4sd4q/n4sd4q.github.io/blob/main/LICENSE">GNU General Public License, version 3 or later</a>, as the packages. To cite a package, see its <code>CITATION.cff</code>.</p></footer>
-</div>
+<footer class="foot joined"><div class="page"><p>The website and the design files are free software, under the <a href="https://github.com/n4sd4q/n4sd4q.github.io/blob/main/LICENSE">GNU General Public License, version 3 or later</a>, as the packages. To cite a package, see its <code>CITATION.cff</code>.</p></div></footer>
 <p class="sr-only" id="copy-status" aria-live="polite"></p>
 <script>
 (function () {

@@ -52,31 +52,41 @@ def long_date(iso):
 
 
 # ------------------------------------------------------------------------------------------------ the stylesheet
+PAPER = {"light": "#ffffff", "dark": "#17181b"}          # the page, as family.css has it
+
+
+def mix(colour, other, share):
+    """A colour with a share of 0 to 1 of the first one and the rest of the other."""
+    pair = [[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in (colour, other)]
+    return "#%02x%02x%02x" % tuple(round(share * a + (1 - share) * b) for a, b in zip(*pair))
+
+
+def colour_of(look, theme):
+    """The variables of a package on a light or on a dark page: its accent, and the wash of its cover, a flat light (or dark) shade."""
+    accent, wash = (look["accent"], mix(look["tint"], PAPER["light"], look.get("wash", 0.55))) if theme == "light" else (look["tint"], mix(look["accent"], PAPER["dark"], 0.5))
+    return "--accent: %s; --wash: %s;" % (accent, wash)
+
+
 def stylesheet(package):
-    """fonts.css and family.css, with the colour of the package written in the marked places: its accent on light pages, its
-    light tint on dark ones (palette.json)."""
+    """fonts.css and family.css, with the colours of the package written in the marked places (palette.json)."""
     def read(name):
         with open(os.path.join(HERE, name), encoding="utf-8") as fh:
             return fh.read()
 
     palette = json.loads(read("palette.json"))
     colours = next(c for c in palette[package] if c["label"] == palette["chosen"][package])
-    css = read("family.css").replace("/*ACCENT-LIGHT*/", "--accent: %s;" % colours["accent"])
-    css = css.replace("/*ACCENT-DARK*/", "--accent: %s;" % colours["tint"])
+    css = read("family.css").replace("/*ACCENT-LIGHT*/", colour_of(colours, "light"))
+    css = css.replace("/*ACCENT-DARK*/", colour_of(colours, "dark"))
     # the dark colours are written once, under data-theme="dark", and copied for the readers whose system is dark
     dark = need(r':root\[data-theme="dark"\] \{(.*?)\n\}', css, "the dark colours").group(1)
     css = css.replace("/*DARK-COPY*/", " ".join(line.strip() for line in dark.strip().splitlines()))
     return read("fonts.css") + css, colours
 
 
-def mark(white_logo):
-    """The logo as one flat drawing in the colour of the page, from its white version: what is white there takes the colour,
-    the element in the light tint a lighter shade of it (.tint in family.css)."""
-    svg = re.sub(r"<title>.*?</title>\s*", "", white_logo, flags=re.S)
+def mark(logo):
+    """The badge of the package, from its logo: a flat tile in the accent, the same on light and dark pages."""
+    svg = re.sub(r"<title>.*?</title>\s*", "", logo, flags=re.S)
     svg = re.sub(r'(<svg[^>]*?) width="[^"]*" height="[^"]*"', r'\1', svg, count=1)
-    svg = svg.replace("#ffffff", "currentColor").replace('"white"', '"currentColor"')
-    svg = re.sub(r'<(path|line|circle)\b([^>]*"#[0-9A-Fa-f]{6}"[^>]*)/>',
-                 lambda m: '<%s class="tint"%s/>' % (m.group(1), re.sub(r"#[0-9A-Fa-f]{6}", "currentColor", m.group(2))), svg)
     return re.sub(r">\s+<", "><", svg.strip()).replace("<svg", '<svg class="mark" aria-hidden="true" focusable="false"', 1)
 
 
@@ -309,7 +319,6 @@ def image_of(chunk):
 
 # ------------------------------------------------------------------------------------------------ code
 NAME = r"\$?[A-Za-z][A-Za-z0-9]*"
-TOKEN = re.compile(r'\(\*.*?\*\)|"(?:[^"\\]|\\.)*"|' + NAME, re.S)
 
 
 USAGE = re.compile(r'^(?:\w+`)*(%s)::usage\s*=\s*"((?:[^"\\]|\\.)*)"|^\(\* -{10,} (.+?) \*\)$' % NAME, re.M | re.S)
@@ -320,17 +329,96 @@ def usage_names(*sources):
     return {m.group(1) for text in sources for m in USAGE.finditer(text) if m.group(1)}
 
 
-def highlight(code, names):
-    """Wolfram Language as HTML, with the names of the package, the comments and the strings marked; `names` may be a dictionary of the
-    pages that describe them, and the names are then links."""
+# a name of any alphabet (β, Δ), and the letters that Mathematica keeps for itself
+ANY_NAME = r"\$?[^\W\d_][^\W_]*"
+RESERVED = set("CDEIKNO")
+ITERATED = {"Table", "Sum", "Product", "Do", "Plot", "LogPlot", "LogLogPlot", "ParametricPlot", "ContourPlot", "DensityPlot", "ComplexPlot", "Plot3D", "Integrate", "NIntegrate"}
+LOCAL = {"With", "Module", "Block", "Function"}
+SPEC = re.compile(r'"(?=[^"]*(?:,|->))(?:[^\W\d_]|\.{3})*(?:,(?:[^\W\d_]|\.{3})*)*(?:->(?:[^\W\d_]|\.{3})*)?"')      # "ij,jk->ik"
+
+
+def index_colours(spec):
+    """An einsum string with a colour for every index, in the order in which they appear: the formulas and the pictures use the same."""
+    order = list(dict.fromkeys(re.findall(r"[^\W\d_]", spec)))
+    return "".join('<span class="ix%d">%s</span>' % (order.index(c) % 8 + 1, c) if c in order else html.escape(c, quote=False) for c in spec)
+
+
+def pieces(text, start, end):
+    """The parts of text[start:end] separated by commas outside brackets, as (start, end)."""
+    out, depth, k, begin = [], 0, start, start
+    while k < end:
+        if text[k] == '"':
+            k = text.find('"', k + 1)
+        elif text[k] in "[{(":
+            depth += 1
+        elif text[k] in "]})":
+            depth -= 1
+        elif text[k] == "," and not depth:
+            out.append((begin, k))
+            begin = k + 1
+        k += 1
+    return out + [(begin, end)]
+
+
+def scopes(code):
+    """Where a name is local, as Mathematica shows it: (name, start, end, kind) for the patterns of a definition ("pattern") and for the
+    variables of Table, Sum, With and the like ("local"). The comments must have been blanked."""
+    found = []
+    start = depth = position = 0                                            # the patterns hold in their whole expression
+    for line in code.splitlines(keepends=True):
+        position += len(line)
+        depth += sum(line.count(b) for b in "[({") - sum(line.count(b) for b in "])}")
+        if depth == 0 and not re.search(r"(?:[-+*/^=,~|<>:]|&&)$", line.strip()):
+            found += [(m.group(1), start, position, "pattern") for m in re.finditer(r"(%s)_" % ANY_NAME, code[start:position])]
+            start = position
+    for m in re.finditer(r"(\w+)\[", code):
+        head, end = m.group(1), closing(code, m.end() - 1) if m.group(1) in ITERATED | LOCAL else None
+        if not end:
+            continue
+        parts = [code[a:b].strip() for a, b in pieces(code, m.end(), end - 1)]
+        if head in ITERATED:
+            names = [n.group(1) for p in parts[1:] for n in [re.match(r"\{\s*(%s)\s*," % ANY_NAME, p)] if n]
+        else:
+            inside = parts[0].strip("{}") if parts[0].startswith("{") else parts[0]
+            names = [n.group(1) for a, b in pieces(inside, 0, len(inside)) for n in [re.match(r"\s*(%s)" % ANY_NAME, inside[a:b])] if n]
+        found += [(n, m.start(), end, "local") for n in names]
+    return found
+
+
+def assigned(code):
+    """The names that a piece of code defines: x = ..., f[...] := ..., {a, b} = ..."""
+    names = set(re.findall(r"(?<![\w$])(%s)(?:\[[^\[\]]*\])?\s*(?::=|=(?![=!]))" % ANY_NAME, code))
+    for group in re.findall(r"\{([^{}]*)\}\s*=(?![=!])", code):
+        names |= set(re.findall(ANY_NAME, group))
+    return names
+
+
+def highlight(code, names, known=()):
+    """Wolfram Language as HTML, in the colours of a notebook: the functions of the package in its accent (`names`; if it is a dictionary
+    of the places that describe them, they are links), patterns green, local variables teal, symbols without a value blue, comments
+    and strings grey, and a colour for every index of an einsum string. `known`: the names defined before in the session."""
+    blank = re.sub(r"\(\*.*?\*\)", lambda m: re.sub(r"[^\n]", " ", m.group(0)), code, flags=re.S)
+    where, defined = scopes(blank), set(known) | assigned(blank)
+
     def token(m):
         t = m.group(0)
-        kind = "comment" if t.startswith("(*") else "string" if t.startswith('"') else "fn" if t in names else None
-        if kind == "fn" and isinstance(names, dict):
-            return '\2<a class="fn" href="%s">%s</a>\2' % (names[t], esc(t))
+        if t.startswith("(*"):
+            kind = "comment"
+        elif t.startswith('"'):
+            if SPEC.fullmatch(t):
+                return "\2<span class=\"string\">%s</span>\2" % index_colours(t)
+            kind = "string"
+        elif t in names:
+            if isinstance(names, dict):
+                return '\2<a class="fn" href="%s">%s</a>\2' % (names[t], esc(t))
+            kind = "fn"
+        else:
+            own = {kind for n, start, end, kind in where if n == t and start <= m.start() < end}
+            free = not re.match(r"[A-Z$]", t) or re.fullmatch(r"[A-Z]\d*", t) and t not in RESERVED
+            kind = "pattern" if "pattern" in own else "local" if own else "symbol" if free and t not in defined else None
         return '\2<span class="%s">%s</span>\2' % (kind, esc(t)) if kind else t
 
-    parts = TOKEN.sub(token, code).split("\2")
+    parts = re.sub(r'\(\*.*?\*\)|"(?:[^"\\]|\\.)*"|' + ANY_NAME, token, code, flags=re.S).split("\2")
     return "".join(p if k % 2 else html.escape(p, quote=False) for k, p in enumerate(parts))
 
 
@@ -352,14 +440,15 @@ class Notebook:
     """A session: its cells, numbered as Mathematica numbers them."""
 
     def __init__(self, names):
-        self.names, self.line = names, 1
+        self.names, self.line, self.known = names, 1, set()
 
     def cell(self, code, output=None, outputs=1, axis=None):
         """An input and, if it has one, its output (HTML); `outputs` is how many of its expressions give one. The label of the
         output is on the axis of a formula, at the given height of a drawing (axis, a CSS length), else on the first line."""
         first, last = self.line, self.line + expressions(code) - 1
         self.line = last + 1
-        out = ('<div class="in"><span class="label">In[%d]:=</span><pre><code>%s</code></pre></div>' % (first, highlight(code, self.names)))
+        out = ('<div class="in"><span class="label">In[%d]:=</span><pre><code>%s</code></pre></div>' % (first, highlight(code, self.names, self.known)))
+        self.known |= assigned(re.sub(r"\(\*.*?\*\)", "", code, flags=re.S))
         if output is None:
             return '<div class="cell">%s</div>' % out
         label = "Out[%d]=" % last if outputs == 1 else "Out[%d–%d]=" % (last - outputs + 1, last)
@@ -457,8 +546,8 @@ def film(poster, caption):
 def top(sections, away):
     """The top of the page: its sections, the other places, the button of the theme."""
     items = lambda links: "".join('<li><a href="%s">%s</a></li>' % (esc(url), esc(text)) for text, url in links)
-    return ('<header class="top"><nav aria-label="Sections"><ul>%s</ul></nav><ul class="away">%s</ul>'
-            '<button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page">%s%s</button></header>'
+    return ('<header class="top"><div class="page"><nav aria-label="Sections"><ul>%s</ul></nav><ul class="away">%s</ul>'
+            '<button class="theme" id="theme" type="button" aria-label="Switch between the light and the dark page">%s%s</button></div></header>'
             % (items(sections), items(away), MOON, SUN))
 
 
@@ -470,9 +559,15 @@ def package_top(repo, gallery, home=""):
                [("All packages", HUB), ("GitHub", repo)])
 
 
-def title(name, white_logo):
-    """The name of the package, with its mark in the margin."""
-    return '<h1>%s%s</h1>' % (mark(white_logo), esc(name))
+def title(name, logo):
+    """The name of the package, with its badge in the margin."""
+    return '<h1>%s%s</h1>' % (mark(logo), esc(name))
+
+
+def cover(name, tagline, about, kind=""):
+    """The cover of a page: a name (HTML of title), what it is, a sentence about it."""
+    return ('<div class="cover%s"><div class="page">\n%s\n%s<p class="about">%s</p>\n</div></div>'
+            % (" " + kind if kind else "", name, '<p class="tagline">%s</p>\n' % tagline if tagline else "", about))
 
 
 def page(title, description, address, icon, css, colours, body, comment, head=""):
@@ -496,9 +591,7 @@ def page(title, description, address, icon, css, colours, body, comment, head=""
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to the content</a>
-<div class="page">
 {body}
-</div>
 <p class="sr-only" id="copy-status" aria-live="polite"></p>
 <script>
 {SCRIPT}
@@ -674,10 +767,9 @@ def package_page(root, name, info, kernels, axis=None, typeset=False, one_sessio
 
     body = f"""{package_top(repo, bool(gallery))}
 <main id="main">
-<div class="opening">
-{title(name, read("Logo", name + "_logo_white.svg"))}
-<p class="tagline">{esc(tagline)}</p>
-<p class="about">{inline(capital(about), link, formulas)}</p>
+{cover(title(name, read("Logo", name + "_logo.svg")), esc(tagline), inline(capital(about), link, formulas))}
+<div class="page">
+<div class="first">
 <div class="cells">{cells}</div>
 <p class="note">{inline(note, link, formulas)}</p>
 <div class="get">{copyable(install_line, "the line that installs the package")}</div>
@@ -702,9 +794,10 @@ def package_page(root, name, info, kernels, axis=None, typeset=False, one_sessio
 <section id="cite"><h2>How to cite</h2>
 <div class="text"><p>If you use {name} in published work, please cite it (<a href="{repo}/blob/main/CITATION.cff">CITATION.cff</a>):</p></div>
 {copyable(bibtex, "the BibTeX entry")}</section>
+</div>
 </main>
-<footer class="foot"><p>{name} is written by Nazzareno Africani, SISSA, Trieste. <a href="{repo}/blob/main/CHANGELOG.md">Changelog</a>, <a href="{repo}/issues">issues</a>, <a href="{HUB}">all the packages</a>.</p>
-<p>{inline(re.sub(r" Author: .*$", "", one_line(readme.section("License"))), link, formulas)}</p></footer>"""
+<footer class="foot"><div class="page"><p>{name} is written by Nazzareno Africani, SISSA, Trieste. <a href="{repo}/blob/main/CHANGELOG.md">Changelog</a>, <a href="{repo}/issues">issues</a>, <a href="{HUB}">all the packages</a>.</p>
+<p>{inline(re.sub(r" Author: .*$", "", one_line(readme.section("License"))), link, formulas)}</p></div></footer>"""
 
     plain = re.sub(r"[`$]", "", about)
     comment = ("The website of %s, written by Development/make_site.py from README.md, %s, CITATION.cff and the\n"
@@ -827,19 +920,19 @@ def functions_page(root, name, kernels):
     manual = "Documentation/%s_Manual.pdf" % name
     css, colours = stylesheet(name)
     about = "What each of the %d functions and variables of %s does" % (len(names), name)
+    explained = (about + ': the text that <code>?</code> prints in Mathematica, as in <code>?%s</code>. The <a href="%s">manual</a> (PDF, %d pages) has the '
+                 'options and an example of each.' % (example, manual, pdf_pages(os.path.join(root, manual))))
     body = f"""{package_top(OWNER + "/" + name, "\n## Gallery\n" in read("README.md"), "./")}
 <main id="main" class="reference">
-<div class="opening">
-{title("Functions", read("Logo", name + "_logo_white.svg"))}
-<p class="about">{about}: the text that <code>?</code> prints in Mathematica, as in <code>?{example}</code>. The
-<a href="{manual}">manual</a> (PDF, {pdf_pages(os.path.join(root, manual))} pages) has the options and an example of each.</p>
-</div>
+{cover(title("Functions", read("Logo", name + "_logo.svg")), "", explained)}
+<div class="page">
 <div id="find" class="find" hidden><input type="search" id="query" placeholder="Find a function or a word" aria-label="Find a function or a word"
 autocomplete="off" spellcheck="false"><span id="found" aria-live="polite"></span></div>
 {index}
 {entries}
+</div>
 </main>
-<footer class="foot"><p><a href="./">{name}</a> is written by Nazzareno Africani, SISSA, Trieste.</p></footer>
+<footer class="foot"><div class="page"><p><a href="./">{name}</a> is written by Nazzareno Africani, SISSA, Trieste.</p></div></footer>
 <script>
 {FIND}</script>"""
     comment = ("The functions of %s, written by Development/make_site.py from the usage messages of the package:\n"

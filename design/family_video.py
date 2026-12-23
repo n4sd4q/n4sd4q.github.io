@@ -35,12 +35,14 @@ CODE_X, LETTER, LINE = at(TEXT - LEFT), 9 * SCALE, 24 * SCALE     # the code: wh
 MARKS = {(255, 0, 0): "title", (0, 255, 0): "in", (0, 0, 255): "out", (255, 0, 255): "foot"}
 STYLE = """
 html { zoom: %s; }
-main { padding: 60px 0; }
+main { max-width: 1112px; margin: 0 auto; padding: 60px 40px 60px calc(40px + var(--margin)); }
 main .scene { margin: 0 0 40px; padding: 0; }
 .scene h2 { position: relative; margin: 0 0 24px; }
 .scene .cell { margin: 0 0 28px; }
-.reel-foot { position: relative; height: 44px; font: 15px/44px var(--text); color: var(--ink-3); display: flex; justify-content: space-between; }
-.reel-foot .mark { position: absolute; left: -36px; top: 11px; width: 22px; height: 22px; }
+.reel-foot { position: relative; height: 44px; font: 17px/44px var(--text); color: var(--accent); display: flex; justify-content: space-between; }
+.reel-foot::before { content: ""; position: absolute; left: -160px; right: -160px; top: 0; bottom: 0; background: var(--wash); }
+.reel-foot span { position: relative; }
+.reel-foot .mark { position: absolute; left: -38px; top: 9px; width: 26px; height: 26px; }
 .edge { position: absolute; left: -200px; width: 4px; top: 0; bottom: 0; }
 """ % SCALE
 
@@ -205,7 +207,7 @@ def shoot(root, name, kernels, scenes, first=0, axis=None, typeset=False, style=
     body = "\n".join('<section class="scene" id="scene%d"><h2>%s</h2>%s</section>' % (k, site.inline(title, link, formulas), html)
                      for title, _, html, _, k in order)
     foot = '<div class="reel-foot">%s<span>%s</span><span>%s</span></div>' % (
-        site.mark(read("Logo", name + "_logo_white.svg")), name, re.sub("^https://|/$", "", site.HUB + name))
+        site.mark(read("Logo", name + "_logo.svg")), name, re.sub("^https://|/$", "", site.HUB + name))
     css, colours = site.stylesheet(name)
     page = formulas.fill(site.page(name, name, site.HUB + name + "/", "", css + STYLE + style, colours, "<main>%s%s</main>" % (foot, body), ""))
     page = photograph(edges(page.replace("<html lang", '<html data-theme="light" lang', 1)), 1000 * len(order))

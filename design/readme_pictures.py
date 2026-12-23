@@ -17,6 +17,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 
+# the colours of the pictures that change with the theme, {class: (on a light page, on a dark one)}: those of the indices of Summa and
+# those of the lines of FunctionalDiagrams; family.css has the same, as --ix1 and so on
+INKS = {"ix1": ("#c0392b", "#ff9385"), "ix2": ("#1f6fb2", "#86bdf2"), "ix3": ("#2e7d32", "#92d497"), "ix4": ("#a35a00", "#f0b765"),
+        "ix5": ("#7b3fa0", "#cfa6ea"), "ix6": ("#00796b", "#74d2c4"), "ix7": ("#ad1457", "#f590b8"), "ix8": ("#455a64", "#b3c1c9"),
+        "warm": ("#d9541e", "#ff9a6b")}
+
+
+def percent(colour):
+    return [int(colour[i:i + 2], 16) / 2.55 for i in (1, 3, 5)]
+
+
+def contrast(value, page):
+    """The contrast of a colour (in percent) with a page, as WCAG defines it."""
+    light = lambda c: sum(w * (x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4) for w, x in zip((0.2126, 0.7152, 0.0722), [v / 100 for v in c]))
+    a, b = sorted((light(value), light(percent(page))))
+    return (b + 0.05) / (a + 0.05)
+
+
 def colours(package):
     with open(os.path.join(HERE, "palette.json"), encoding="utf-8") as fh:
         palette = json.load(fh)
@@ -31,10 +49,11 @@ def as_svg(pdf):
 
 
 def themed(svg, name, accent, tint):
-    """An SVG of pdftocairo drawn in black, white and the accent: black becomes the colour of the text, white that of the page and
-    the accent a class, so that they change with the theme. A drawing with colours of its own keeps them all, on a white card
-    when the theme is dark."""
-    rgb = [int(accent[i:i + 2], 16) / 2.55 for i in (1, 3, 5)]
+    """An SVG of pdftocairo: black becomes the colour of the text, white that of the page, the accent and the inks (INKS) classes, so
+    that they change with the theme. The other colours stay. If all of them read on both themes (a plot whose colour follows a
+    quantity) the picture lies on the page; otherwise it has a white card when the theme is dark."""
+    rgb = percent(accent)
+    inks = {name: percent(light) for name, (light, _) in INKS.items()}
 
     def paint(m):
         value = [float(x) for x in re.findall(r"[\d.]+", m.group(2))]
@@ -42,7 +61,8 @@ def themed(svg, name, accent, tint):
             return '%s="currentColor"' % m.group(1)
         if all(abs(a - b) < 0.6 for a, b in zip(value, rgb)):
             return 'class="accent-%s"' % m.group(1)
-        return m.group(0)
+        name = next((n for n, ink in inks.items() if all(abs(a - b) < 0.6 for a, b in zip(value, ink))), None)
+        return 'class="%s-%s"' % (name, m.group(1)) if name else m.group(0)
 
     svg = re.sub(r'(fill|stroke)="rgb\(([^)]*)\)"', paint, svg)
     svg = re.sub(r'<path fill-rule="evenodd" fill="rgb\(100%, 99\.99\d*%, 100%\)"[^>]*/>\s*', "", svg)      # the page of the front end
@@ -51,16 +71,20 @@ def themed(svg, name, accent, tint):
     svg = re.sub(r'stroke="rgb\((\d+\.\d+)%, \1%, \1%\)" stroke-opacity="1"',
                  lambda m: 'stroke="currentColor" stroke-opacity="%.2f"' % (1 - float(m.group(1)) / 100), svg)
     others = {c for c in re.findall(r'(?:fill|stroke)="(rgb\([^)]*\))"', svg) if c != "rgb(100%, 100%, 100%)"}
-    if others:      # its own colours: black stays black
+    read = lambda c: contrast([float(x) for x in re.findall(r"[\d.]+", c)], "#ffffff") > 1.5 and contrast([float(x) for x in re.findall(r"[\d.]+", c)], "#0d1117") > 2.4
+    used = [n for n in INKS if re.search(r'class="%s-(?:fill|stroke)"' % n, svg)]
+    if others and not all(map(read, others)):      # its own colours: black stays black
         print("  %s has colours of its own: %s" % (name, ", ".join(sorted(others)[:3])))
         svg = svg.replace('"currentColor"', '"#1f2328"')
-        style = ("<style>.accent-stroke { stroke: %s; } .accent-fill { fill: %s; } @media (prefers-color-scheme: dark) "
-                 "{ svg { background: #fff; } }</style>" % (accent, accent))
+        own = "".join(".%s-stroke { stroke: %s; } .%s-fill { fill: %s; } " % (n, INKS[n][0], n, INKS[n][0]) for n in used)
+        style = ("<style>.accent-stroke { stroke: %s; } .accent-fill { fill: %s; } %s@media (prefers-color-scheme: dark) "
+                 "{ svg { background: #fff; } }</style>" % (accent, accent, own))
     else:
         svg = re.sub(r'(fill|stroke)="rgb\(100%, 100%, 100%\)"', r'class="paper-\1"', svg)
         look = "svg { color: %s; } .accent-stroke { stroke: %s; } .accent-fill { fill: %s; } .paper-stroke { stroke: %s; } .paper-fill { fill: %s; }"
+        own = ["".join(" .%s-stroke { stroke: %s; } .%s-fill { fill: %s; }" % (n, INKS[n][k], n, INKS[n][k]) for n in used) for k in (0, 1)]
         style = "<style>%s @media (prefers-color-scheme: dark) { %s }</style>" % (      # the text and the page of GitHub
-            look % ("#1f2328", accent, accent, "#ffffff", "#ffffff"), look % ("#e6edf3", tint, tint, "#0d1117", "#0d1117"))
+            look % ("#1f2328", accent, accent, "#ffffff", "#ffffff") + own[0], look % ("#e6edf3", tint, tint, "#0d1117", "#0d1117") + own[1])
     return re.sub(r"(<svg[^>]*>)", lambda m: m.group(1) + "\n" + style, compact(svg), count=1)
 
 

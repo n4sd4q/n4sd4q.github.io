@@ -29,8 +29,8 @@ def colours_of_packages():
     """The colour of each package in its own part of the page, light and dark."""
     palette = json.loads(read(HERE, "palette.json"))
     chosen = {name: next(c for c in palette[name] if c["label"] == palette["chosen"][name]) for name in PACKAGES}
-    light = "\n".join("#%s { --accent: %s; }" % (name, chosen[name]["accent"]) for name in PACKAGES)
-    dark = lambda scope: "\n".join("%s #%s { --accent: %s; }" % (scope, name, chosen[name]["tint"]) for name in PACKAGES)
+    light = "\n".join("#%s { %s }" % (name, site.colour_of(chosen[name], "light")) for name in PACKAGES)
+    dark = lambda scope: "\n".join("%s #%s { %s }" % (scope, name, site.colour_of(chosen[name], "dark")) for name in PACKAGES)
     return "\n%s\n%s\n@media (prefers-color-scheme: dark) {\n%s\n}\n" % (
         light, dark(':root[data-theme="dark"]'), dark(':root:not([data-theme="light"])'))
 
@@ -55,14 +55,14 @@ def package(name, readme, link):
     chunk = re.sub(r'width="\d+"', 'width="%d"' % width, chunk)
     home = site.HUB + name + "/"
     documents = "".join('<li><a href="%s">%s</a></li>' % (site.esc(url), text) for text, url in re.findall(r"\[(.+?)\]\((.+?)\)", links))
-    return f"""<section class="package" id="{name}">
-<h2>{site.mark(read(ROOT, "logos", name + "_white.svg"))}<a href="{home}">{name}</a></h2>
+    return f"""<section class="package" id="{name}"><div class="page">
+<h2>{site.mark(read(ROOT, "logos", name + "_badge.svg"))}<a href="{home}">{name}</a></h2>
 <p class="tagline">{site.inline(tagline, link)}</p>
 <figure class="plate">{site.picture(folder, chunk)}<figcaption>{site.inline(caption, link)}</figcaption></figure>
 <div class="text"><p>{site.inline(about[:1].upper() + about[1:], link)}</p></div>
 <ul class="links">{documents}</ul>
 <p class="facts">Version {version}, {tests} tests.</p>
-</section>"""
+</div></section>"""
 
 
 if __name__ == "__main__":
@@ -74,14 +74,10 @@ if __name__ == "__main__":
     tagline, about = site.need(r"^(.+?)\. (.+?) The \[website\].*$", first, "the first paragraph of the README").groups()
     body = f"""{site.top([(name, "#" + name) for name in PACKAGES], [("GitHub", site.OWNER)])}
 <main id="main">
-<div class="opening hub">
-{site.title(title, read(ROOT, "logos", "Hub_white.svg"))}
-<p class="tagline">{site.inline(tagline, link)}</p>
-<p class="about">{site.inline(about, link)}</p>
-</div>
+{site.cover(site.title(title, read(ROOT, "logos", "Hub_badge.svg")), site.inline(tagline, link), site.inline(about, link), "hub")}
 {chr(10).join(package(name, readme, link) for name in PACKAGES)}
 </main>
-<footer class="foot"><p>{site.inline(" ".join(readme.section("License").split()), link)}</p></footer>"""
+<footer class="foot joined"><div class="page"><p>{site.inline(" ".join(readme.section("License").split()), link)}</p></div></footer>"""
     comment = ("The page that gathers the packages, written by design/make_hub.py from README.md and from the repositories of the packages:\n"
                "     edit those, then run python3 design/make_hub.py.")
     page = site.page(title + ", in the Wolfram Language", site.one_line(re.sub(r"[*`]", "", tagline)) + ".", site.HUB,

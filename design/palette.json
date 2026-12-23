@@ -142,6 +142,7 @@
    "end": "#3B4656",
    "accent": "#2D3643",
    "tint": "#F6B73C",
+   "wash": 0.32,
    "idea": "neutral graphite, the colour in the tint: the packages bring the colour",
    "white_contrast": 9.56,
    "tint_on_dark": 10.39

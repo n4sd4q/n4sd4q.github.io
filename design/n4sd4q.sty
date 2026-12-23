@@ -10,7 +10,7 @@
 %
 % It holds what the documents of the packages share: fonts (Palatino, Source Code Pro), page, the colour of the package from the
 % palette of the family, headings, running heads, the Wolfram Language listings, the cells of code and of output, the title. A
-% page reads as a notebook on paper, as the websites do. What is particular to a document (its examples machinery, its diagrams)
+% page reads as a notebook on paper with a flat coloured cover, as the websites do. What is particular to a document (its examples machinery, its diagrams)
 % stays in the document.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{n4sd4q}[2026/12/23 common style of the manuals and showcases]
@@ -66,13 +66,14 @@
 \definecolor{fam@grey}{HTML}{8A8A8A}\definecolor{fam@soft}{HTML}{505259}\definecolor{fam@rule}{HTML}{B4B6BE}
 \AtEndPreamble{%
   \fam@usecolours
+  \colorlet{fam@wash}{accenttint!55!white}      % the flat colour of the cover, as on the website
   \colorlet{accentlight}{accent!15!white}\colorlet{accentpale}{accent!7!white}\colorlet{codebg}{accent!4!white}
   \colorlet{codeframe}{accent!25!white}\colorlet{keyword}{accent}\colorlet{comment}{accent!30!fam@grey}
   \hypersetup{pdftitle={\fam@package: \fam@document}, pdfauthor={\fam@author}}}
 
 % ------------------------------------------------------------------------------------------------ text and headings
-\titleformat{\section}{\normalfont\LARGE}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\normalfont\large\itshape}{\normalfont\large\thesubsection}{0.6em}{}
+\titleformat{\section}{\normalfont\LARGE\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\large\itshape\color{accent}}{\normalfont\large\thesubsection}{0.6em}{}
 \titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
 \titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{0pt}{}[.]
 \titlespacing*{\section}{0pt}{2.6ex plus 1ex minus 0.4ex}{1.2ex}
@@ -110,7 +111,7 @@
 \lstdefinestyle{plainoutput}{language={}, basicstyle=\fam@codesize, breaklines=true, columns=fullflexible, keepspaces=true}
 % the cells of a notebook on paper: the code and its output on the edge of the text, without frames; the label hangs in the
 % margin and the bracket of the cell is on the right
-\newcommand{\fam@cell}[1]{\node[anchor=north east, font=\scriptsize\ttfamily\color{comment}] at ([xshift=-3pt, yshift=-2.5pt]frame.north west) {#1};}
+\newcommand{\fam@cell}[1]{\node[anchor=north east, font=\scriptsize\ttfamily\color{accent!70!fam@grey}] at ([xshift=-3pt, yshift=-2.5pt]frame.north west) {#1};}
 \newcommand{\fam@bracket}{\draw[fam@rule, line width=0.5pt] ([xshift=-3.5pt]frame.north east) -- (frame.north east) -- (frame.south east)
   -- ([xshift=-3.5pt]frame.south east);}
 \tcbset{family cell/.style={enhanced, frame hidden, colback=white, colframe=white, boxrule=0pt, arc=0pt, boxsep=0pt, left=0pt, right=10pt,
@@ -128,15 +129,19 @@
 \newcommand{\ok}{\textcolor{checkgreen}{\ensuremath{\checkmark}}}
 
 % ------------------------------------------------------------------------------------------------ title
-% the first page opens as the website does: the name of the package, the document, a line of facts; the logo on the right
+% the first page has the cover of the website, a flat band in the light shade of the package with its name, the document and a line of
+% facts, and the logo on the right; the band ends a little under the text, whatever its length
+\newsavebox{\fam@cover}
 \newcommand{\familytitle}[3]{%
   \thispagestyle{empty}%
+  \sbox{\fam@cover}{\begin{minipage}[t]{12.4cm}\raggedright
+    {\fontsize{32}{36}\selectfont\color{accent}\fam@package\par}\vspace{8pt}%
+    {\Large #1\par}\vspace{5pt}{#2\par}\vspace{9pt}%
+    {\small\fam@author, SISSA. \MakeUppercase#3.\par}\end{minipage}}%
   \begin{tikzpicture}[remember picture, overlay]
+    \fill[fam@wash] (current page.north west) rectangle (current page.east |- 0,-\dp\fam@cover-16pt);
     \ifdefempty{\fam@logo}{}{\IfFileExists{\fam@logo}{\node[anchor=north east, fill=accent, rounded corners=6.7pt, inner sep=0pt]
-      at ([xshift=-2.2cm, yshift=-2.4cm]current page.north east) {\includegraphics[height=1.9cm]{\fam@logo}};}{}}
+      at ([xshift=-2.2cm]current page.east |- 0,\ht\fam@cover) {\includegraphics[height=1.9cm]{\fam@logo}};}{}}
   \end{tikzpicture}%
-  {\fontsize{32}{36}\selectfont\fam@package\par}\vspace{8pt}%
-  \parbox{12.4cm}{\raggedright\Large #1}\par\vspace{5pt}%
-  \parbox{12.4cm}{\raggedright\color{fam@soft}#2}\par\vspace{9pt}%
-  {\small\color{fam@soft}\fam@author, SISSA. \MakeUppercase#3.\par}\vspace{16pt}}
+  \usebox{\fam@cover}\par\vspace{34pt}}
 \endinput
