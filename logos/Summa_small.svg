@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><title>Summa logo: the sigma of a sum drawn as a tensor network, the bond being contracted in the tint</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><title>Summa logo: a matrix and its diagonal, the repeated index of a trace, in the tint</title>
 <rect width="128" height="128" rx="16" fill="#8E3032"/>
-<g stroke="#ffffff" stroke-width="10" stroke-linecap="round"><line x1="94" y1="30" x2="36" y2="30"/><line x1="66" y1="64" x2="36" y2="98"/><line x1="36" y1="98" x2="94" y2="98"/></g>
-<line x1="36" y1="30" x2="66" y2="64" stroke="#FFCBA4" stroke-width="10" stroke-linecap="round"/>
-<circle cx="94" cy="30" r="10" fill="#ffffff"/><circle cx="36" cy="30" r="10" fill="#ffffff"/><circle cx="66" cy="64" r="10" fill="#ffffff"/><circle cx="36" cy="98" r="10" fill="#ffffff"/><circle cx="94" cy="98" r="10" fill="#ffffff"/>
+<g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"><path d="M 38 20 C 14 46, 14 82, 38 108"/><path d="M 90 20 C 114 46, 114 82, 90 108"/></g>
+<g fill="#FFCBA4"><circle cx="46" cy="46" r="9.5"/><circle cx="64" cy="64" r="9.5"/><circle cx="82" cy="82" r="9.5"/></g>
 </svg>
