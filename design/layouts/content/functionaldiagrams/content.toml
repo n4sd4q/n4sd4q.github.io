@@ -417,7 +417,7 @@ url = "https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_S
 [[documents]]
 name = "Manual"
 what = "Every function, option and convention"
-kind = "PDF, 101 pages"
+kind = "PDF, 102 pages"
 url = "https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf"
 
 [[documents]]
@@ -433,7 +433,7 @@ kernels = ["FunctionalDiagrams.wl"]
 manual = "Documentation/FunctionalDiagrams_Manual.tex"
 
 [install]
-facts = "Version 2.7.0, 10 November 2026."
+facts = "Version 2.7.0."
 note = "Mathematica 12.1 or later. Free software (GPL-3)."
 steps = [
   { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FunctionalDiagrams/releases/download/v2.7.0/FunctionalDiagrams-2.7.0.paclet"]' },
