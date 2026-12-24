@@ -57,8 +57,10 @@ class Manual:
         self.code = {x: (self.folder / (x + ".wl")).read_text(encoding="utf-8").strip("\n") for x in self.order if (self.folder / (x + ".wl")).exists()}
 
     def first(self, name):
-        """The example of a function: the first of its entry that uses it, otherwise the first of the manual that does; None if there is none."""
-        return next((x for x in self.of.get(name, []) + self.order if name in used(self.code.get(x, ""))), None)
+        """The example of a function: the first of its entry that uses it, otherwise the shortest of the manual that does; None if there is none."""
+        uses = lambda x: name in used(self.code.get(x, ""))
+        own = [x for x in self.of.get(name, []) if uses(x)]
+        return own[0] if own else min(filter(uses, self.order), key=lambda x: len(self.code[x]), default=None)
 
     def alone(self, example):
         """The code of an example with what it needs from those before it, each definition once and in its order."""

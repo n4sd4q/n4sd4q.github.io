@@ -43,7 +43,7 @@ spectrum[k_, mode_] := SpectralFunction[LehmannGreen[N[twisted[k]], half, {mode}
 momentum = Sum[c[i, SpinUp], {i, 0, 9}]/Sqrt[10];
 path = Join[Table[{x, 0}, {x, 0, Pi, Pi/16}], Table[{Pi, y}, {y, Pi/16, Pi, Pi/16}],
    Table[{x, x}, {x, 23 Pi/24, 0, -Pi/24}]];
-(* a ground state and a Green function for each momentum: a long calculation; for one momentum, spectrum[{Pi, 0}, momentum] *)
+(* a ground state and a Green's function for each momentum: a long calculation; for one momentum, spectrum[{Pi, 0}, momentum] *)
 A = spectrum[#, momentum] & /@ path;
 
 (* the density of states: the function of one site, averaged over the twists *)

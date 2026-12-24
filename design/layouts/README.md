@@ -59,7 +59,7 @@ the packages of the repositories next to this one, or the installed ones.
 
 ```sh
 python3 publish.py                    # everything in site/, to be looked at: the page that gathers the packages, and for each one its front page, guides, functions
-python3 publish.py --publish          # the same in the repositories of the packages (index.html and guides/), which are folders next to that of this one
+python3 publish.py --publish          # the same in the repositories of the packages (index.html, 404.html and guides/), which are folders next to that of this one
 python3 publish.py --check            # are the published pages what their sources give?
 ```
 

@@ -47,7 +47,7 @@ doing each are chosen for you, an index may be shared by any number of tensors, 
 It holds the website, <https://n4sd4q.github.io/>, and the look that the packages share.
 
 The sites are made in [`design/layouts/`](design/layouts): the words and the examples of each front page, five layouts in which they can be set, the pages of the
-documentation. `python3 design/layouts/publish.py --publish` writes `index.html` and `404.html` here, and with them `guides/` in the repositories of the packages, which it looks
+documentation. `python3 design/layouts/publish.py --publish` writes `index.html` and `404.html` here, and `index.html`, `404.html` and `guides/` in the repositories of the packages, which it looks
 for next to this one. The same layouts serve for other projects: see their [README](design/layouts/README.md).
 
 The other files of [`design/`](design) are for the documents and the pictures; each package keeps a copy of those that it uses, so that a change here never breaks a package:

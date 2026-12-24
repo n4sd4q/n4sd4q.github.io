@@ -11,7 +11,7 @@ interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x
 correlation[n_] := ConnectedCorrelationFunction[Z0, {psibar[a], psi[a], psibar[b], psi[b]}, interaction, {n}];
 bubble = correlation[0];
 twoBubbles = SimplifyDiagrams[correlation[1] - IrreducibleDiagrams[correlation[1], {{a}, {b}}, 1, {V}]];
-(* the bubble is the Lindhard function chi0, two bubbles are -v chi0^2: the chain is a geometric series *)
+(* the bubble with its weight is chi0, minus the Lindhard function; two bubbles are -v chi0^2: the chain is a geometric series *)
 DeclareMatsubaraFrequency[nu, "Boson"];
 {chi0, chi1} = EvaluateMatsubara[#, {b -> {q, I nu}, a -> {-q, -I nu}},
     {G0 -> {"Fermion", xi}, V -> {"Instantaneous", v}}, "SpinDegeneracy" -> 2] & /@ {bubble, twoBubbles};
