@@ -23,7 +23,7 @@ import build
 import hub
 import kit
 
-LAYOUT = "exhibition"                                 # the layout of the published pages
+LAYOUT = "magazine"                                 # the layout of the published pages
 HERE = Path(__file__).resolve().parent
 OWN = HERE.parents[1]                                 # this repository: design/layouts is in it
 REPOSITORIES = OWN.parent                             # the folder where the repositories are side by side

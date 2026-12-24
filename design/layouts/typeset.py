@@ -15,7 +15,7 @@ from pathlib import Path
 
 PREAMBLE = r"""\documentclass[border=3pt]{standalone}
 \usepackage[T1]{fontenc}\usepackage[sc]{mathpazo}\usepackage[scale=0.86]{sourcecodepro}
-\usepackage{amsmath,amssymb,bm,graphicx,tikz,xcolor}\usetikzlibrary{decorations.pathmorphing}
+\usepackage{amsmath,amssymb,bm,graphicx,tikz,xcolor}\usetikzlibrary{decorations.pathmorphing, arrows.meta}
 \newcommand{\spin}[2]{\mathbf S_{#1}\!\cdot\mathbf S_{#2}}
 """
 

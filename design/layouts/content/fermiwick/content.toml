@@ -27,7 +27,7 @@ H = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i + d, 10], s]],
 SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]"""
 result = "bands"
 label = "Spectral function and density of states"
-caption = "The Hubbard model on the square lattice at half filling, *U* = 8*t*, by exact diagonalisation of the tilted cluster of ten sites drawn above. Each momentum is reached by twisting the boundary conditions. In the input `cDag` and `c` are the ladder operators, `**` is their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
+caption = "The Hubbard model on the square lattice at half filling, *U* = 8*t*, by exact diagonalisation of the tilted cluster of ten sites drawn above, with twisted boundary conditions. `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
 whole = """
 Needs["FermiWick`"]
 (* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10. With the phases
@@ -126,7 +126,7 @@ check = """With[{hop = Sum[cDag[i, s] ** c[j, s], {s, $Spins}], pair = cDag[i, S
   NormalOrder[Expand[result - (-3 J/4 (PlusHC[Conjugate[χ[i, j]] hop] - PlusHC[Δ[i, j] pair]) - energy)]] === 0]"""
 
 [[examples]]
-title = "Gutzwiller factors of the *t*–*J* model"
+title = "Gutzwiller factors of the t–J model"
 formula = 'P_i=a\,P^{(0)}_i+b\,P^{(1)}_i\,,\qquad g_t=\frac{\langle P\,c^\dagger_ic_jP\rangle}{\langle c^\dagger_ic_j\rangle}\,,\qquad g_s=\frac{\langle P\,\mathbf S_i\!\cdot\mathbf S_jP\rangle}{\langle\mathbf S_i\!\cdot\mathbf S_j\rangle}'
 code = """
 P[i_] := a EmptyProjector[i] + b SingleOccupationProjector[i]

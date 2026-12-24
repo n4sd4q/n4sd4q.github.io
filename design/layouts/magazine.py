@@ -2,7 +2,7 @@
 beside it the formula, the line that one types and its result. Then every example in one of four compositions, chosen from its content:
 
     full    the title across the page, below it the formula on the left, line and result on the right; a long formula stands above the line, and the title on the left
-    pair    two halves, one on a coloured ground; titles, formulas, lines and results are level
+    pair    two halves, one on a coloured ground; titles, formulas, lines and results are level. Only for results that are read well in half a page
     band    a band of colour, with a very large formula, then line and result side by side
     side    title, formula, line and comment on the left, a large picture on the right
 
@@ -25,7 +25,7 @@ GREEK = "Code 500"                               # lends its Greek letters to th
 # A result is "ink" when it is a formula or a drawing in one ink, and a "picture" otherwise: that one has small letters of its own, and stays nearer to its size.
 ROOM = {
     "opening": {"formula": (740, 105, 3.4), "line": (728, 80, 22), "ink": (740, 400, 4.0), "picture": (740, 400, 2.55)},
-    "full":    {"formula": (880, 130, 4.6), "line": (844, 116, 34), "ink": (880, 320, 6.5), "picture": (900, 420, 3.5)},
+    "full":    {"formula": (880, 130, 4.6), "line": (844, 130, 30), "ink": (880, 470, 5.6), "picture": (900, 420, 3.5)},
     "band":    {"formula": (1360, 190, 8.6), "line": (759, 100, 29), "ink": (535, 205, 7.0), "picture": (535, 380, 2.8)},
     "side":    {"formula": (545, 110, 3.8), "line": (535, 100, 25), "ink": (750, 560, 5.0), "picture": (750, 750, 2.4)},
 }
@@ -38,6 +38,7 @@ SMALLEST_LETTERS = 16.5                          # of a typed line: 12 pixels on
 LINE_HEIGHT = 1.45
 AS_THE_TEXT = 1.9                                # at this scale the letters of a picture, 10 points in LaTeX, are as large as those of the text
 VERY_LARGE = 6                                   # the scale that makes a result worth a band
+READABLE = 2.15                                  # a formula or a drawing smaller than this in half a page gets the whole page, if it grows there
 VERY_WIDE = 2.6                                  # width over height of a picture that wants the wide column of a full page
 
 
@@ -90,18 +91,21 @@ def scaled(page, source, tone, scale):
 
 def title(text, tag="h2"):
     """A title that carries the length of its longest word: it may take several lines, but a word must fit in one."""
-    longest = max(len(word) for word in kit.bare(text).replace("-", " ").split())
+    longest = max(len(word) for word in kit.bare(text).replace("-", " ").replace("–", " ").split())
     return '<%s style="--longest:%d">%s</%s>' % (tag, longest, kit.prose(text), tag)
 
 
 def parts(page, thing, tone, size, caption=""):
-    """The formula, the line that one types, with the complete input closed under it, and the result: always in this order."""
-    return """<div class="formula"><span class="label">Formula</span>%s</div>
-<div class="typed" style="--size:%.1f;--characters:%d"><span class="label">Input</span><pre><code>%s</code></pre>%s</div>
-<figure class="result %s"><span class="label">%s</span>%s%s</figure>""" % (
-        scaled(page, "$" + thing.formula + "$", tone, size.formula),
-        size.letters, kit.longest_line(thing.code), kit.plain(thing.code.strip()), kit.whole_input(thing),
-        nature(page, thing.result), kit.prose(kit.option(thing, "label", "Result")), scaled(page, thing.result, tone, size.result), caption)
+    """The formula, the line that one types, with the complete input closed under it, and the result: always in this order. The labels say it once, in the opening;
+    below only a result that needs a name has one."""
+    label = lambda text: '<span class="label">%s</span>' % kit.prose(text) if text else ""
+    first = thing is page.opening
+    return """<div class="formula">%s%s</div>
+<div class="typed" style="--size:%.1f;--characters:%d">%s<pre><code>%s</code></pre>%s</div>
+<figure class="result %s">%s%s%s</figure>""" % (
+        label("Formula" if first else ""), scaled(page, "$" + thing.formula + "$", tone, size.formula),
+        size.letters, kit.longest_line(thing.code), label("Input"), kit.plain(thing.code.strip()), kit.whole_input(thing),
+        nature(page, thing.result), label(kit.option(thing, "label", "Result" if first else "")), scaled(page, thing.result, tone, size.result), caption)
 
 
 def example(page, e, classes, ground, size):
@@ -169,6 +173,11 @@ def composition_for(page, e):
     # a picture whose letters would be smaller than the text in half a page: it needs a side of the page, or all of it
     if nature(page, e.result) == "picture" and kit.scale_to_fit(page, e.result, *half["picture"]) < AS_THE_TEXT:
         return "side" if width < VERY_WIDE * height and line_fits(e.code, ROOM["side"]) else "full"
+    # a long formula, or many diagrams: small in half a page, they grow on the whole one
+    if nature(page, e.result) == "ink":
+        there, here = kit.scale_to_fit(page, e.result, *ROOM["full"]["ink"]), kit.scale_to_fit(page, e.result, *half["ink"])
+        if here < READABLE and there > 1.15 * here:
+            return "full"
     # a formula so short that it can be set very large
     if kit.is_latex(e.result) and kit.scale_to_fit(page, e.result, *ROOM["band"]["ink"]) > VERY_LARGE and line_fits(e.code, ROOM["band"]):
         return "band"
@@ -188,13 +197,13 @@ def compose(page):
 
 
 def grounds_for(page, name, source):
-    """The coloured grounds on which a result can stand in a composition, the best first. One ink stands on all the dark ones. A picture in colours is drawn twice, for black
-    and for white, and the second can also go on the tint. A photograph stays on white."""
-    if name == "full" or is_photograph(page, source):
+    """The coloured grounds on which a result can stand in a composition, the best first: one ink on the two colours of the package, a picture in colours, which is drawn twice,
+    for the dark and for the light, on the night. A photograph stays on white."""
+    if is_photograph(page, source) or name == "full" and nature(page, source) == "picture":
         return []
     if nature(page, source) == "picture":
-        return ["black"] if name == "side" else ["black", "tint"]
-    return [] if name == "side" else ["main", "black", "deep"]
+        return ["night"]
+    return [] if name == "side" else ["deep", "main"]
 
 
 def choose_grounds(page, blocks):
@@ -205,9 +214,10 @@ def choose_grounds(page, blocks):
     if sections:
         below = "tint" if sections[0].kind in ("terms", "table") else "white"
     grounds = [above] + ["white"] * len(blocks) + [below]
-    for name in ("side", "band", "pair"):
+    for name in ("side", "band", "pair", "full"):
         for k, block in enumerate(blocks, 1):
-            if block[0] == name:
+            # a full page is coloured only between two white ones: the colour is a pause in the reading, not the rule
+            if block[0] == name and (name != "full" or grounds[k - 1] == grounds[k + 1] == "white"):
                 free = [g for g in grounds_for(page, name, block[1][0].result) if g not in (grounds[k - 1], grounds[k + 1])]
                 grounds[k] = free[0] if free else "white"
     return grounds[1:-1]
@@ -237,7 +247,7 @@ def opening(page):
     caption = "<figcaption>%s</figcaption>" % kit.prose(o.caption)
     return """<header class="opening">
 <div class="cover on-main"><div>%s<p class="lead">%s</p></div><nav aria-label="Examples"><ul>%s</ul></nav></div>
-<div class="plate">%s</div>
+<div class="plate on-white">%s</div>
 </header>""" % (title(page.title, "h1"), kit.prose(page.lead), contents, parts(page, o, "light", size, caption))
 
 

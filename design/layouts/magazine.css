@@ -2,9 +2,10 @@
    First what holds on every window: letters, grounds, the parts of an example, the sections, all in a single column. Then, for windows of 960 pixels or more, the
    compositions: they are drawn on a page 1440 pixels wide, with twelve columns of 95 pixels, 20 between them and margins of 40. There 1rem is 100 pixels of that page,
    and it follows the window, so that the proportions are always the same; from 1730 pixels on, only the margins grow.
-   The colours of the package (--main, --tint, --slab, --deep, --ink) come from the content. White and black are here: the pictures are drawn for exactly these two. */
+   The colours of the package (--main, --tint, --slab, --deep, --ink) come from the content. The line that one types stands
+   always on the same light colour of the package (--slab): it is what tells it from the rest. */
 :root {
-  --white: #fff; --black: #010101;
+  --white: #fff;
   --edge: max(16px, 3.2vw);                             /* from the edge of the paper to the text */
   --small: 15.5px;                                      /* labels, captions, notes */
 }
@@ -29,13 +30,12 @@ h2 { --title: 40px; }
 
 /* ---------- the grounds: each one says the colour of its text, of a line typed on it, and of the frame around what has the focus ----------
    A "side" is white, and its ground is only that of the result. */
-.on-white, .side, .columns, .prose { background: var(--white); color: var(--ink); --typed: var(--main); --typed-ink: #fff; --focus: var(--main); }
-.on-tint, .terms, .table { background: var(--tint); color: var(--ink); --typed: var(--main); --typed-ink: #fff; --focus: var(--ink); }
-.on-main, .on-deep, .on-black:not(.side), .side.on-black .result, .install, .documents, .family { color: #fff; --typed: var(--slab); --typed-ink: var(--ink); --focus: #fff; }
+.on-white, .side, .columns, .prose { background: var(--white); color: var(--ink); --typed: var(--slab); --typed-ink: var(--ink); --focus: var(--main); }
+.on-tint, .terms, .table { background: var(--tint); color: var(--ink); --typed: var(--white); --typed-ink: var(--ink); --focus: var(--ink); }
+.on-main, .on-deep, .on-night:not(.side), .side.on-night .result, .install, .documents, .family { color: #fff; --typed: var(--slab); --typed-ink: var(--ink); --focus: #fff; }
 .on-main, .install { background: var(--main); }
 .on-deep { background: var(--deep); }
-.on-black:not(.side), .side.on-black .result, .documents, .family { background: var(--black); }
-.plate { --typed: var(--slab); --typed-ink: var(--ink); }                       /* beside the cover the line keeps the light colour, or it would run into it */
+.on-night:not(.side), .side.on-night .result, .documents, .family { background: var(--night); }
 :is(.terms, .table) + :is(.terms, .table) { background: var(--white); }         /* two sections on the tint would look like one */
 
 /* ---------- the bar: the name and the button; the links below them, or between them where there is room ---------- */
@@ -64,7 +64,7 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
 .formula { margin: 24px 0 22px; }
 .plate .formula { margin-top: 0; }
 .result, .comment { margin-top: 26px; }
-.side.on-black .result { margin: 0 calc(-1 * var(--edge)); padding: 26px var(--edge) 32px; }
+.side.on-night .result { margin: 0 calc(-1 * var(--edge)); padding: 26px var(--edge) 32px; }
 .label { display: block; margin-bottom: 0.82em; font: italic 400 var(--small)/1 Text, Palatino, serif; opacity: 0.86; }
 
 /* a figure brings its width in points (--w) and its scale on the large page (--k); on a phone a formula is not enlarged as much */
@@ -161,7 +161,7 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
     --small: clamp(15px, 0.17rem, 19px);
   }
   body { font-size: clamp(17px, 0.19rem, 21px); }
-  h1 { --title: 0.85rem; --room: 5.35rem; }
+  h1 { --title: 0.78rem; --room: 5.35rem; }
   h2 { --title: 0.62rem; --room: 4.2rem; }
 
   .bar { flex-wrap: nowrap; justify-content: start; gap: 0.28rem; height: 62px; padding-block: 0; font-size: 18.5px; }
@@ -186,11 +186,12 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
   /* ---------- the opening: cover and plate side by side; the line runs to the edge of the paper ---------- */
   .opening { display: grid; grid-template-columns: calc(var(--edge) + 5.65rem) minmax(0, 1fr); min-height: min(100vh - 62px, 7.7rem); }
   .cover { display: flex; flex-direction: column; justify-content: space-between; gap: 0.36rem; padding: 0.44rem 0.3rem 0.34rem var(--edge); }
-  .cover .lead { margin-top: 0.26rem; font-size: clamp(17px, 0.22rem, 26px); }
+  .cover .lead { margin-top: 0.24rem; font-size: clamp(16.5px, 0.196rem, 24px); }
   .cover ul { column-gap: 0.2rem; margin: 0; font-size: max(16px, 0.19rem); }
   .plate { --reach-left: 0.36rem; --reach-right: var(--edge); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding: 0.32rem var(--edge) 0.26rem 0.36rem; }
   .plate .formula { margin-bottom: 0.26rem; }
   .plate .result { margin-top: 0.24rem; }
+  .plate .result > .drawn { max-height: max(230px, 100svh - 62px - 5.2rem); }      /* in a low window the figure becomes smaller, and the first screen holds it all */
 
   /* ---------- full: the line and the result in the wide column on the right, the comment at the foot of the narrow one ---------- */
   .full { --reach-right: var(--edge); display: grid; grid-template-columns: calc(4 * var(--column)) minmax(0, 1fr); padding: 0.7rem var(--edge) 0.72rem; }
@@ -202,7 +203,7 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
   .beside .whole summary { top: 0.38rem; }
   .beside .comment { grid-area: 3 / 1; }
   /* a long formula: above the line, with the title on its left */
-  .above h2 { --title: 0.66rem; grid-area: 1 / 1; }
+  .above h2 { --title: 0.62rem; grid-area: 1 / 1; padding-right: 0.34rem; }
   .above .formula { grid-area: 1 / 2; align-self: end; margin-bottom: 0.34rem; }
   .above .typed { grid-area: 2 / 2; }
   .above .comment { grid-area: 2 / 1 / 4 / 2; }
@@ -239,7 +240,7 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
   .side h2 { --room: 5.35rem; padding-top: 0.66rem; }
   .side .formula { margin-block: 0.36rem 0.3rem; }
   .side .comment { margin-block: 0.32rem 0.6rem; }
-  .side .result, .side.on-black .result { grid-area: 1 / 2 / 5 / 3; margin: 0; padding: 0.56rem var(--edge) 0.56rem 0.4rem; }
+  .side .result, .side.on-night .result { grid-area: 1 / 2 / 5 / 3; margin: 0; padding: 0.56rem var(--edge) 0.56rem 0.4rem; }
 
   /* ---------- the other sections: the title in the narrow column, the matter in the wide one ---------- */
   .note, .install, .documents { padding-block: 0.76rem; }

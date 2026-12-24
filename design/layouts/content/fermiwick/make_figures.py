@@ -53,13 +53,21 @@ def bands(name, source, top):
     print("%s: the density of states integrates to %.3f, below zero to %.3f" % (name, np.trapezoid(dos, energy), np.trapezoid(dos[energy <= 0], energy[energy <= 0])))
 
 
-# ---------- the levels of two electrons in three orbitals: a square for each state ----------
-def multiplets():
-    level = lambda states, y, name, colour: r"\node[left] at (0,%s) {$%s$};" % (y, name) + "".join(
-        r"\fill[%s] (%.2f,%.2f) rectangle +(0.52,0.52);" % (colour, 0.2 + 0.68 * k, y - 0.26) for k in range(states))
-    picture("multiplets", r"\begin{tikzpicture}" + level(9, 0, "U-3J", "first") + level(5, 1.7, "U-J", "second") + level(1, 4.1, "U+2J", "third") + r"\end{tikzpicture}",
-            FIGURES, preamble=r"\definecolor{first}{HTML}{E9A93C}\definecolor{second}{HTML}{E4585F}\definecolor{third}{HTML}{A14FD0}")
+# ---------- the energy of the Hubbard dimer against U/t: mean field, projection, strong coupling, exact ----------
+def dimer():
+    data = json.loads((DATA / "dimer.json").read_text())
+    u = np.array(data["u"])
+    wide, high, low, top = 9.4, 5.8, -2.1, 0.3                     # centimetres; the range of the energies
+    x, y = (lambda v: wide * v / 12), (lambda e: high * (e - low) / (top - low))
+    line = lambda name, start: " -- ".join("(%.3f,%.3f)" % (x(v), y(e)) for v, e in zip(u, data[name]) if v >= start and low <= e <= top)
+    ticks = "".join(r"\draw[dim] (%.3f,0) -- +(0,-0.1); \node[below] at (%.3f,-0.12) {$%d$};" % (x(v), x(v), v) for v in range(0, 13, 4))
+    ticks += "".join(r"\draw[dim] (0,%.3f) -- +(-0.1,0); \node[left] at (-0.12,%.3f) {$%d$};" % (y(e), y(e), e) for e in (-2, -1, 0))
+    name = lambda v, e, angle, colour, words: r"\node[%s, rotate=%d] at (%.3f,%.3f) {\small %s};" % (colour, angle, x(v), y(e), words)
+    picture("dimer", r"\begin{tikzpicture}[line width=0.9pt]\draw[dim, line width=0.5pt] (0,0) rectangle (%s,%s);" % (wide, high) + ticks
+            + r"\draw[ixb] %s; \draw[ixt] %s; \draw[hot] %s; \draw[ink, line width=1.5pt] %s;" % (line("hartree-fock", 0), line("gutzwiller", 0), line("strong coupling", 3.3), line("exact", 0))
+            + name(1.42, -0.86, 58, "ixb", "Hartree--Fock") + name(9.6, 0.12, 0, "ixt", "Gutzwiller") + name(5.35, -0.52, 13, "hot", "strong coupling") + name(7.0, -0.70, 9, "ink", "exact")
+            + r"\node at (%s,-0.85) {$U/t$}; \node[rotate=90] at (-0.98,%s) {$E/t$};\end{tikzpicture}" % (wide / 2, high / 2), FIGURES)
 
 
 bands("bands", "bands.json", 9)
-multiplets()
+dimer()
