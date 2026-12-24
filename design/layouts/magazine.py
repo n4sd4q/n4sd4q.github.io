@@ -181,7 +181,8 @@ def composition_for(page, e):
     # a formula so short that it can be set very large
     if kit.is_latex(e.result) and kit.scale_to_fit(page, e.result, *ROOM["band"]["ink"]) > VERY_LARGE and line_fits(e.code, ROOM["band"]):
         return "band"
-    return "pair" if line_fits(e.code, half) else "full"
+    # half a page is enough if the line fits its slab, and the letters of the formula are not smaller than those of the text
+    return "pair" if line_fits(e.code, half) and scale_of_formula(page, e, half["formula"]) >= AS_THE_TEXT else "full"
 
 
 def compose(page):

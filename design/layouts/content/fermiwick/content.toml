@@ -89,8 +89,8 @@ SchriefferWolff[triangle, U, {3}]"""
 check = "Simplify[result - 24 t^3/U^2 Sin[Φ] SdotScrossS[1, 2, 3]] === 0"
 
 [[examples]]
-title = "From the t2g orbitals to the Kitaev exchange"
-formula = 'H_0=\sum_i\Bigl[\frac U2N_i(N_i-1)+\lambda\,N_{i,\,j=3/2}\Bigr]\,,\qquad V=\sum_{ab\sigma}\bigl(T_{ab}\,d^\dagger_{1a\sigma}d_{2b\sigma}+{\rm h.c.}\bigr)+H_{\rm Hund}\,,\qquad T=\begin{pmatrix}t_1&t_2&0\\t_2&t_1&0\\0&0&t_3\end{pmatrix}'
+title = "Kitaev exchange from spin–orbit coupling"
+formula = 'H_0=\sum_i\Bigl[\frac U2N_i(N_i-1)+\lambda\,N_{i,\,j=3/2}\Bigr]\,,\quad V=\sum_{ab\sigma}\bigl(T_{ab}\,d^\dagger_{1a\sigma}d_{2b\sigma}+{\rm h.c.}\bigr)+H_{\rm Hund}\,,\quad T=\begin{pmatrix}t_1&t_2&0\\t_2&t_1&0\\0&0&t_3\end{pmatrix}'
 code = '''
 doublets = FockSector[space, "N" -> 2,
    "Counts" -> {{site[1], 1}, {site[2], 1}}];
@@ -162,7 +162,7 @@ check = """With[{hop = Sum[cDag[i, s] ** c[j, s], {s, $Spins}], pair = cDag[i, S
 
 [[examples]]
 title = "Majorana modes of a wire"
-formula = 'H=\sum_i\Bigl[-t\sum_\sigma c^\dagger_{i\sigma}c_{i+1\,\sigma}+\frac\alpha2\bigl(c^\dagger_{i\uparrow}c_{i+1\,\downarrow}-c^\dagger_{i\downarrow}c_{i+1\,\uparrow}\bigr)+\mathrm{h.c.}\Bigr]+\sum_i\bigl[(2t-\mu)\,n_i+2B\,S^z_i+\Delta\,(c^\dagger_{i\uparrow}c^\dagger_{i\downarrow}+\mathrm{h.c.})\bigr]'
+formula = '\begin{aligned}H&=\sum_i\Bigl[-t\sum_\sigma c^\dagger_{i\sigma}c_{i+1\,\sigma}+\frac\alpha2\bigl(c^\dagger_{i\uparrow}c_{i+1\,\downarrow}-c^\dagger_{i\downarrow}c_{i+1\,\uparrow}\bigr)+\mathrm{h.c.}\Bigr]\\&\quad+\sum_i\bigl[(2t-\mu)\,n_i+2B\,S^z_i+\Delta\,(c^\dagger_{i\uparrow}c^\dagger_{i\downarrow}+\mathrm{h.c.})\bigr]\end{aligned}'
 code = "Eigenvalues[BdGMatrix[wire]]"
 result = "wire"
 label = "The lowest energies against the field, on sixty sites"

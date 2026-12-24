@@ -97,6 +97,39 @@ check = '''With[{n = FermiFunction[xi[#]] &}, Simplify[(result /. MomentumSum[f_
    U^2 ((1 - n[p]) n[q] (1 - n[k - p + q]) + n[p] (1 - n[q]) n[k - p + q])/(I omega - xi[p] + xi[q] - xi[k - p + q])] === 0 && ! FreeQ[decay, EnergyDelta]]'''
 
 [[examples]]
+title = "Density and magnetic channels of the Hubbard model"
+formula = '\Gamma_{\rm d,\,m}=\frac{\delta\Sigma_\uparrow}{\delta G_\uparrow}\pm\frac{\delta\Sigma_\uparrow}{\delta G_\downarrow}'
+code = '''
+Phi = LuttingerWardFunctional[Z0, hubbard, 3, {Gup -> Gup, Gdn -> Gdn}];
+Sigma = FunctionalDerivative[Phi, Gup[x2, x1]];
+FunctionalDerivative[Sigma, #[x4, x3]] & /@ {Gup, Gdn}'''
+result = "spin_channels"
+label = "Their sum and their difference, to second order in *U*"
+text = "With a field and a propagator for each spin the irreducible vertex has two components: their sum and their difference are the kernels of the charge and of the spin susceptibility ([Rohringer et al., 2018](https://doi.org/10.1103/RevModPhys.90.025003)). For the symmetry under spin rotations the magnetic vertex must be that of a spin flip, which can be cut out of a correlation function: the two calculations agree to third order in *U*."
+whole = '''
+Needs["FunctionalDiagrams`"]
+(* a field and a propagator for each spin *)
+DeclareGrassmannSource[etaUp, etabarUp, etaDn, etabarDn];
+DeclareField[up, etabarUp]; DeclareField[upbar, etaUp, -1]; DeclareField[dn, etabarDn]; DeclareField[dnbar, etaDn, -1];
+DeclareDirectedPropagator[Gup, Gdn, G]; DeclareCoupling[U];
+Z0 = Exp[-IntegralOver[Gup[x, y] etabarUp[x] ** etaUp[y] + Gdn[x, y] etabarDn[x] ** etaDn[y], {x, y}]];
+hubbard = U IntegralOver[upbar[z] ** up[z] ** dnbar[z] ** dn[z], {z}];
+
+Phi = LuttingerWardFunctional[Z0, hubbard, 3, {Gup -> Gup, Gdn -> Gdn}];
+Sigma = FunctionalDerivative[Phi, Gup[x2, x1]];
+{parallel, opposite} = FunctionalDerivative[Sigma, #[x4, x3]] & /@ {Gup, Gdn} /. {Gup -> G, Gdn -> G};
+{density, magnetic} = SimplifyDiagrams /@ {parallel + opposite, parallel - opposite};
+
+(* the same magnetic vertex from the flip of a spin: the full vertex, irreducible in its channel *)
+points = {x1, x2, x3, x4};
+flip = AmputateExternalLegs[SkeletonDiagrams[ConnectedCorrelationFunction[Z0,
+      {up[x1], upbar[x2], dnbar[x4], dn[x3]}, hubbard, 3], points, {Gup, Gdn}], points, {Gup, Gdn}];
+transverse = IrreducibleDiagrams[flip, {{x1, x4}, {x3, x2}}, 2, {Gup, Gdn}] /. {Gup -> G, Gdn -> G};
+SimplifyDiagrams[magnetic + (transverse /. {x2 -> x4, x4 -> x2})]        (* 0 *)
+DiagramPlot[OrderPart[#, U, {1, 2}], points, "Couplings" -> {U}] & /@ {density, magnetic}'''
+check = "Length[result] === 2 && SimplifyDiagrams[magnetic + (transverse /. {x2 -> x4, x4 -> x2})] === 0 && Length[DiagramTerms[OrderPart[density, U, 2]]] === 2"
+
+[[examples]]
 title = "Random-phase approximation"
 formula = '\chi=\bubble+\twobubbles+\cdots=\frac{\chi_0}{1+v_q\,\chi_0}'
 code = """
@@ -281,6 +314,33 @@ GammaPP = 2 FunctionalDerivative[Delta, F[x2, x4]] /. {F[__] -> 0, Fbar[__] -> 0
 {DiagramPlot[Phi], DiagramPlot[Delta, {x1, x3}], DiagramPlot[GammaPP, {x1, x2, x3, x4}]}'''
 check = "OrderPart[Delta, V, 1] === F[x1, x3] V[x1, x3] && (Length[DiagramTerms[#]] & /@ {Phi, Delta, GammaPP}) == {10, 7, 10}"
 
+[[examples]]
+title = "Superconducting fluctuations"
+formula = '\Omega_{\rm fl}=\mathrm{Tr}\ln\bigl(g^{-1}-G_\uparrow G_\downarrow\bigr)\,,\qquad\chi_{\rm density,\,spin}=\frac{\delta^2\Omega_{\rm fl}}{\delta A_\uparrow\,\delta A_\uparrow}\pm\frac{\delta^2\Omega_{\rm fl}}{\delta A_\uparrow\,\delta A_\downarrow}'
+code = '''
+first = -IntegralOver[L[y, x] FunctionalDerivative[
+      Gup[x, y] Gdn[x, y], Aup[a]], {x, y}];
+{same, other} = FunctionalDerivative[first, #[b]] & /@ {Aup, Adn};
+SimplifyDiagrams[same + other]'''
+result = "fluctuations"
+label = "Response of the density and of the spin; the wavy line *L* is a pair"
+text = "The contribution of fluctuating Cooper pairs to the response of a normal metal, as the second derivative of one functional: the diagrams of Maki and Thompson, of the density of states and of Aslamazov and Larkin come together, with their weights, and none can be forgotten. In the spin response the last ones cancel and the first changes sign ([Randeria and Varlamov, 1994](https://doi.org/10.1103/PhysRevB.50.10401)). The derivative of the pair propagator *L* = 1/(*g*^−1^ − *G*~↑~*G*~↓~) is declared once."
+whole = '''
+Needs["FunctionalDiagrams`"]
+(* the electrons in the fields Aup and Adn that act on the two spins, and the propagator L of a pair *)
+DeclareDirectedPropagator[Gup, Gdn, G]; DeclareLineStyle[L, "Wavy"]; DeclareSource[Aup, Adn];
+DeclareFunctionalDerivative[Gup[x_, y_], Aup[z_], Gup[x, z] Gup[z, y]];
+DeclareFunctionalDerivative[Gdn[x_, y_], Adn[z_], Gdn[x, z] Gdn[z, y]];
+(* L = 1/(1/g - Gup Gdn): its derivative is L (derivative of Gup Gdn) L *)
+DeclareFunctionalDerivative[L[x_, y_], Aup[z_], IntegralOver[L[x, u] Gup[u, z] Gup[z, v] Gdn[u, v] L[v, y], {u, v}]];
+DeclareFunctionalDerivative[L[x_, y_], Adn[z_], IntegralOver[L[x, u] Gup[u, v] Gdn[u, z] Gdn[z, v] L[v, y], {u, v}]];
+
+first = -IntegralOver[L[y, x] FunctionalDerivative[Gup[x, y] Gdn[x, y], Aup[a]], {x, y}];
+{same, other} = FunctionalDerivative[first, #[b]] & /@ {Aup, Adn};
+DiagramPlot[SimplifyDiagrams[# /. {Gup -> G, Gdn -> G}], {a, b}] & /@ {same + other, same - other}'''
+check = '''With[{f = Function[{h, k}, Log[1/c - 1/((m - h) (m - k))]], point = {Gup -> 1/m, Gdn -> 1/m, L -> 1/(1/c - 1/m^2)}}, Length[result] === 2 &&
+  Simplify[{ZeroDimensionalValue[same, point] - Derivative[2, 0][f][0, 0], ZeroDimensionalValue[other, point] - Derivative[1, 1][f][0, 0]}] === {0, 0}]'''
+
 [[sections]]
 kind = "terms"
 title = "What it does"
@@ -291,7 +351,7 @@ rows = [
   ["Full vertex and channels", "`PerturbativeFullVertex`, `ParquetDecomposition`, `BetheSalpeterLadder`."],
   ["Response and vertices", "The density response with its vertex corrections, and the vertex of a one-body operator, as derivatives with respect to a source."],
   ["Exact equations", "Dyson, Bethe–Salpeter, Schwinger–Dyson, parquet and Hedin, written and drawn by `ExactEquation`, tested order by order by `CheckEquation`."],
-  ["Matsubara sums", "`EvaluateMatsubara` does the sums over the frequencies of low-order diagrams in closed form; analytic continuation, imaginary part, zero temperature. The sums over the momenta are left."],
+  ["Matsubara sums", "`EvaluateMatsubara` does the sums over the frequencies of low-order diagrams in closed form, for fermions, phonons, complex bosons and static disorder; analytic continuation, imaginary part, zero temperature. The sums over the momenta are left."],
   ["Pictures and formulas", "`DiagramPlot` in a notebook, `DiagramToTikZ` for a paper, with weights and signs from the same expression; `ExpressionToLaTeX`."],
   ["Field theory", "φ^4^ theory to two loops in dimensional regularisation, up to the critical exponents, and QED at one loop are worked out in the showcase."],
 ]
@@ -330,7 +390,7 @@ paragraphs = [
 @software{africani_functionaldiagrams,
   author  = {Africani, Nazzareno},
   title   = {{FunctionalDiagrams}: functional derivatives and {Feynman} diagrams in {Mathematica}},
-  version = {2.6.1},
+  version = {2.7.0},
   year    = {2026},
   url     = {https://github.com/n4sd4q/FunctionalDiagrams}
 }"""],
@@ -373,10 +433,10 @@ kernels = ["FunctionalDiagrams.wl"]
 manual = "Documentation/FunctionalDiagrams_Manual.tex"
 
 [install]
-facts = "Version 2.6.1, 10 November 2026."
+facts = "Version 2.7.0, 10 November 2026."
 note = "Mathematica 12.1 or later. Free software (GPL-3)."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FunctionalDiagrams/releases/download/v2.6.1/FunctionalDiagrams-2.6.1.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FunctionalDiagrams/releases/download/v2.7.0/FunctionalDiagrams-2.7.0.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["FunctionalDiagrams`"]' },
 ]
 
@@ -403,3 +463,5 @@ channels = "Four rows of diagrams: the two of the bare vertex, four reducible in
 screened = "Three rows of two diagrams each: the functional of G and W, the self-energy and the polarisation"
 phonons = "The functional of G and D and the self-energy, two diagrams each with dashed phonon lines, and the formula of the first one"
 pairing = "Three rows of diagrams with normal and anomalous lines: ten of the functional, seven of the gap function, ten of the pairing vertex"
+spin_channels = "The irreducible vertex of the Hubbard model in the density channel, three diagrams, and in the magnetic channel, two"
+fluctuations = "The response of the density to fluctuating pairs: one Maki-Thompson diagram, two of the density of states, one of Aslamazov-Larkin with weight two; that of the spin, without the last and with the first of opposite sign"

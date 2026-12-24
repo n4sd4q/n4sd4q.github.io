@@ -1,5 +1,5 @@
 """The figures of the page of FunctionalDiagrams:  python3 make_figures.py
-The diagrams are computed by data/diagrams.wl and written as TikZ in data/diagrams.json; here they are set side by side, in one ink.
+The diagrams are computed by data/diagrams.wl and data/channels.wl, and written as TikZ in data/diagrams.json and data/channels.json; here they are set side by side, in one ink.
 The numbers of the loss function are in data/plasmon.json, written by data/plasmon.wl: the complete input of the page."""
 import json
 import sys
@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from typeset import drawing, picture  # noqa: E402
 
-SUMS = json.loads((HERE / "data" / "diagrams.json").read_text(encoding="utf-8"))
+SUMS = {**json.loads((HERE / "data" / "diagrams.json").read_text(encoding="utf-8")), **json.loads((HERE / "data" / "channels.json").read_text(encoding="utf-8"))}
 PREAMBLE = (r"\usepackage{array}\newcommand{\diagramgap}{\hskip 0.95em\relax}"                      # the space between two diagrams
             r"\newcolumntype{P}[1]{>{\raggedright\arraybackslash\lineskip=7pt\lineskiplimit=7pt}p{#1}}")
 
@@ -42,6 +42,8 @@ rows("channels", [(r"\Gamma_{\rm irr}", ["irreducible"]), (r"R_{\rm ph}", ["ph"]
 rows("screened", [(r"\Phi[G,W]", ["phiGW1", "phiGW2"]), (r"\Sigma", ["sigmaGW1", "sigmaGW2"]), ("P", ["pGW1", "pGW2"])], 4.6)
 rows("phonons", [(r"\Phi[G,D]", ["phiGD1", "phiGD2"]), (r"\Sigma", ["sigmaGD1", "sigmaGD2"]),
                  (r"\Sigma^{(1)}", r"$\displaystyle g^2\sum_p\biggl[\frac{1+n_{\rm B}(\Omega_{k-p})-n_{\rm F}(\xi_p)}{i\omega-\Omega_{k-p}-\xi_p}+\frac{n_{\rm B}(\Omega_{k-p})+n_{\rm F}(\xi_p)}{i\omega+\Omega_{k-p}-\xi_p}\biggr]$")], 9.2)
+rows("spin_channels", [(r"\Gamma_{\rm d}", ["density1", "density2"]), (r"\Gamma_{\rm m}", ["magnetic1", "magnetic2"])], 6.6)
+rows("fluctuations", [(r"\chi_{\rm density}", ["densityResponse"]), (r"\chi_{\rm spin}", ["spinResponse"])], 8.4)
 rows("pairing", [(r"\Phi", ["phiN1", "phiN2"]), (r"\Delta", ["gap1", "gap2"]), (r"\Gamma_{\rm pp}", ["pairing1", "pairing2"])], 10.4)
 
 
