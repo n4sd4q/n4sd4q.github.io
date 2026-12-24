@@ -5,6 +5,7 @@
 
 The words of the page are in the .toml; name, claim, colours and first example of each package come from its own content, so that nothing is written twice."""
 import argparse
+import base64
 import tomllib
 from pathlib import Path
 
@@ -40,6 +41,7 @@ def build(file, letters="exhibition", site=False):
     family, weight, fallback = LETTERS[letters]
     style = '%s\n%s\n:root{--titles:"%s",%s;--weight:%d}\n%s' % (kit.faces("%s %d" % (family, weight), "Text 400", "Text 400i", *(["Mono 500"] + ["Code 500"])), "", family, fallback, weight,
                                                               (kit.HERE / "hub.css").read_text(encoding="utf-8"))
+    icon = base64.b64encode((kit.HERE.parents[1] / "logos" / "Hub_badge.svg").read_bytes()).decode()
     return """<!doctype html>
 <html lang="en">
 <head>
@@ -47,6 +49,8 @@ def build(file, letters="exhibition", site=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <meta name="description" content="%s">
+%s
+<link rel="icon" href="data:image/svg+xml;base64,%s">
 <style>
 %s
 </style>
@@ -59,7 +63,7 @@ def build(file, letters="exhibition", site=False):
 <footer><p>%s</p><a href="%s">GitHub</a></footer>
 </body>
 </html>
-""" % (kit.bare(hub.title), kit.bare(hub.lead), style, kit.prose(hub.title), kit.prose(hub.lead), "\n".join(band(p, near) for p in packages), kit.prose(hub.about), hub.repository)
+""" % (kit.bare(hub.title), kit.bare(hub.lead), kit.shared(hub, kit.bare(hub.title), kit.bare(hub.lead)), icon, style, kit.prose(hub.title), kit.prose(hub.lead), "\n".join(band(p, near) for p in packages), kit.prose(hub.about), hub.repository)
 
 
 def main():

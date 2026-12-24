@@ -25,18 +25,22 @@ from typeset import one_ink, own_names, svg_from_latex
 FONTS = ("Text 400", "Text 400i", "Text 700", "Code 400")
 
 SEARCH = """
-// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words
+// the search: every section of the guides and every function is an entry of PAGES (search.js); an entry must have all the words.
+// A dash is a hyphen, and the British and the American spelling are the same
 (function () {
   var field = document.getElementById('query'), list = document.getElementById('results');
   if (!field || !window.PAGES) return;
   field.parentNode.hidden = false;
+  var fold = function (t) { return t.toLowerCase().replace(/[\\u2010-\\u2013]/g, '-').replace(/iz/g, 'is').replace(/colour/g, 'color'); };
+  PAGES.forEach(function (e) { e.title = fold(e.t); e.words = fold(e.k); });
   function show() {
-    var words = field.value.toLowerCase().split(/\\s+/).filter(Boolean);
+    var whole = fold(field.value.trim()), words = whole.split(/\\s+/).filter(Boolean);
     list.textContent = '';
     if (!words.length) return;
-    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.k.indexOf(w) >= 0; }); });
-    // those with the first word in the title come first
-    found.sort(function (a, b) { return (b.t.toLowerCase().indexOf(words[0]) >= 0) - (a.t.toLowerCase().indexOf(words[0]) >= 0); });
+    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0; }); });
+    // the title that is what was typed comes first, then those that have its first word
+    var rank = function (e) { return e.title === whole ? 2 : +(e.title.indexOf(words[0]) >= 0); };
+    found.sort(function (a, b) { return rank(b) - rank(a); });
     found.slice(0, 12).forEach(function (e) {
       var item = list.appendChild(document.createElement('li')), link = item.appendChild(document.createElement('a'));
       link.href = e.u; link.textContent = e.t;
@@ -84,6 +88,7 @@ class Site:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <meta name="description" content="%s">
+%s
 <link rel="icon" href="data:image/svg+xml;base64,%s">
 <link rel="stylesheet" href="docs.css">
 </head>
@@ -101,7 +106,19 @@ class Site:
 </script>
 </body>
 </html>
-""" % (html.escape(title), html.escape(description, quote=True), icon, self.bar(here), side, body, kit.COPY, SEARCH), encoding="utf-8")
+""" % (html.escape(title), html.escape(description, quote=True), kit.shared(self.page, title, description, "guides/" + ("" if out.name == "index.html" else out.name)), icon, self.bar(here), side, body, kit.COPY, SEARCH), encoding="utf-8")
+
+
+def cut(text, most=155):
+    """The beginning of a text, up to the end of a word."""
+    return text if len(text) <= most else text[:most + 1].rsplit(" ", 1)[0].rstrip(",;:(–-") + " …"
+
+
+def descriptions(wiki):
+    """What each guide is about, {file: words}: the line that Home.md gives to it."""
+    lines = re.findall(r"^\s*- \[[^\]]*\]\(([\w-]+)\):[ \n]+(.*(?:\n[ ]{4,}(?!- ).*)*)", (wiki / "Home.md").read_text(encoding="utf-8"), re.M)
+    plain = lambda text: re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", " ".join(text.split())).replace("`", "").replace("*", "").replace("$", "")
+    return {name: plain(text)[0].upper() + plain(text)[1:] for name, text in lines}
 
 
 def guides(page, wiki, out):
@@ -146,6 +163,7 @@ def guides(page, wiki, out):
         if source == "Home":                                        # it begins with the name of the package, as a wiki does
             text = re.sub(r"\A# .*\n", "", text)
         pages.append((name, source, Page(text, link, picture, formulas)))
+    about = descriptions(wiki)
     for k, (name, source, text) in enumerate(pages):
         target = file_of(source)
         near = '<nav class="near" aria-label="Previous and next guide">%s%s</nav>' % tuple(
@@ -153,7 +171,7 @@ def guides(page, wiki, out):
             for side, word, j in (("back", "Previous", k - 1), ("on", "Next", k + 1)))
         title = "Guides" if source == "Home" else name
         body = formulas.fill("<h1>%s</h1>\n%s\n%s" % (title, text.html, near))
-        site.write(out / "guides" / target, "%s: %s" % (page.name, title), words(text.texts[0][1])[:155] or title, "Guides", site.side(target, text.headings), body)
+        site.write(out / "guides" / target, "%s: %s" % (page.name, title), cut(about.get(source) or words(text.texts[0][1]) or title), "Guides", site.side(target, text.headings), body)
         entries += [{"u": target + ("#" + a if a else ""), "t": words(next(t for _, t, b in text.headings if b == a)) if a else title, "p": title if a else "Guide",
                      "k": (title + " " + said).lower()} for a, said in text.texts]
     if not any((out / "guides" / "images").iterdir()):
@@ -177,10 +195,10 @@ def by_task(wiki, names):
 
 
 def example(page, manual, name, formulas, out):
-    """The first example of a function in the manual, with what it needs from those before it, and what it gave."""
-    if not manual or name not in manual.of:
+    """The example of a function in the manual, with what it needs from those before it, and what it gave."""
+    title = manual and manual.first(name)
+    if not title:
         return ""
-    title = manual.of[name][0]
     kind, file = manual.output(title) or (None, None)
     shown = ""
     if kind == "formula":

@@ -2,16 +2,16 @@
 
 # Packages for theoretical physics
 
-Three packages for quantum field theory and many-body physics, in the Wolfram Language. Each one is a paclet, installed with one
+Three packages for theoretical physics, in the Wolfram Language. Each one is a paclet, installed with one
 line; its showcase goes through the physics, its manual describes every function, a guided tour is a notebook to run. They are
 written by Nazzareno Africani (SISSA, Trieste) and are free software. The [website](https://n4sd4q.github.io/) shows a result of
 each.
 
 ## FunctionalDiagrams
 
-Feynman diagrams from functional derivatives: perturbation theory and effective actions as one does them on paper. The
-Luttinger–Ward functional and its derivatives, the parquet and Hedin's equations, Matsubara sums, dimensional regularization and
-one-loop QED, with every diagram drawn.
+Feynman diagrams for condensed-matter theory, from functional derivatives: the Luttinger–Ward functional, the self-energy and the
+irreducible vertex; the Bethe–Salpeter, parquet and Hedin equations, Matsubara sums, and the pictures of the diagrams. φ⁴ theory
+and QED at one loop are treated too.
 
 [Website](https://n4sd4q.github.io/FunctionalDiagrams/) ·
 [Showcase](https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf) ·
@@ -47,7 +47,7 @@ doing each are chosen for you, an index may be shared by any number of tensors, 
 It holds the website, <https://n4sd4q.github.io/>, and the look that the packages share.
 
 The sites are made in [`design/layouts/`](design/layouts): the words and the examples of each front page, five layouts in which they can be set, the pages of the
-documentation. `python3 design/layouts/publish.py --publish` writes `index.html` here, and `index.html` and `guides/` in the repositories of the packages, which it looks
+documentation. `python3 design/layouts/publish.py --publish` writes `index.html` and `404.html` here, and with them `guides/` in the repositories of the packages, which it looks
 for next to this one. The same layouts serve for other projects: see their [README](design/layouts/README.md).
 
 The other files of [`design/`](design) are for the documents and the pictures; each package keeps a copy of those that it uses, so that a change here never breaks a package:
@@ -63,5 +63,5 @@ The other files of [`design/`](design) are for the documents and the pictures; e
 
 ## License
 
-The website and the design files are free software, under the [GNU General Public License, version 3 or later](LICENSE), as the
+The website and the design files are free software, under the [GNU General Public License, version 3 or later](LICENSE), like the
 packages. To cite a package, see its `CITATION.cff`.

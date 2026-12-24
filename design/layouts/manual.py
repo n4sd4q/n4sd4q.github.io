@@ -56,6 +56,10 @@ class Manual:
                 current = [n.strip().replace("\\$", "$") for n in entry.split(",") if n.strip()]
         self.code = {x: (self.folder / (x + ".wl")).read_text(encoding="utf-8").strip("\n") for x in self.order if (self.folder / (x + ".wl")).exists()}
 
+    def first(self, name):
+        """The example of a function: the first of its entry that uses it, otherwise the first of the manual that does; None if there is none."""
+        return next((x for x in self.of.get(name, []) + self.order if name in used(self.code.get(x, ""))), None)
+
     def alone(self, example):
         """The code of an example with what it needs from those before it, each definition once and in its order."""
         before = [s for x in self.order[:self.order.index(example)] for s in statements(self.code.get(x, ""))]

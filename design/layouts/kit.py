@@ -256,6 +256,44 @@ document.querySelectorAll('[data-copy]').forEach(function (button) {
 });"""
 
 
+def shared(page, title, description, part=""):
+    """What a chat or a mail shows of a link to a page: title, description, address, and the picture of the package if it has one."""
+    said = [("title", title), ("description", description), ("url", option(page, "url") + part), ("type", "website")]
+    if option(page, "image"):
+        said.append(("image", page.url + page.image))
+    return "\n".join('<meta property="og:%s" content="%s">' % (name, html.escape(value, quote=True)) for name, value in said)
+
+
+def missing(name, colour, links):
+    """404.html, what GitHub shows at an address that does not exist: it can appear at any depth, so its links are whole addresses and it loads nothing."""
+    return """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>%s: page not found</title>
+<style>
+body { margin: 0; font: 19px/1.6 "Palatino Linotype", Palatino, Georgia, serif; color: #1c1c22; background: #fff; }
+main { max-width: 34rem; margin: 18vh auto; padding: 0 24px; }
+h1 { font-size: 1.7rem; font-weight: 400; }
+a { color: %s; }
+li { margin: 0.3rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>%s</h1>
+<p>This page does not exist. You may be looking for:</p>
+<ul>
+%s
+</ul>
+</main>
+</body>
+</html>
+""" % (name, colour, name, "\n".join('<li><a href="%s">%s</a></li>' % (url, words) for words, url in links))
+
+
 def document(page, stylesheet, fonts, body, script="", classes=""):
     """The whole HTML file: one file, nothing loaded from elsewhere."""
     icon = base64.b64encode((page.folder / "logo.svg").read_bytes()).decode()
@@ -266,8 +304,7 @@ def document(page, stylesheet, fonts, body, script="", classes=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s: %s</title>
 <meta name="description" content="%s">
-<meta property="og:title" content="%s">
-<meta property="og:url" content="%s">
+%s
 <link rel="icon" href="data:image/svg+xml;base64,%s">
 <style>
 %s
@@ -281,5 +318,5 @@ def document(page, stylesheet, fonts, body, script="", classes=""):
 </script>
 </body>
 </html>
-""" % (page.name, bare(page.title), html.escape(bare(page.lead), quote=True), html.escape("%s: %s" % (page.name, bare(page.title)), quote=True), option(page, "url"), icon, faces(*fonts), variables(page.colours),
+""" % (page.name, bare(page.title), html.escape(bare(page.lead), quote=True), shared(page, "%s: %s" % (page.name, bare(page.title)), bare(page.lead)), icon, faces(*fonts), variables(page.colours),
        (HERE / stylesheet).read_text(encoding="utf-8"), classes, body, COPY, script)

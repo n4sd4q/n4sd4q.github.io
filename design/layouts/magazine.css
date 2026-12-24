@@ -206,7 +206,7 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
   .above h2 { --title: 0.62rem; grid-area: 1 / 1; padding-right: 0.34rem; }
   .above .formula { grid-area: 1 / 2; align-self: end; margin-bottom: 0.34rem; }
   .above .typed { grid-area: 2 / 2; }
-  .above .comment { grid-area: 2 / 1 / 4 / 2; }
+  .above .comment { grid-area: 2 / 1 / 4 / 2; padding-top: 0.2rem; }     /* the tails of the letters of the title */
 
   /* ---------- pair: two halves that share their five rows, so that titles, formulas, lines, results and comments are level ---------- */
   .pair { display: grid; grid-template-columns: calc(var(--edge) + var(--first) * var(--column) - 0.1rem) minmax(0, 1fr); grid-template-rows: repeat(3, auto) 1fr auto; }

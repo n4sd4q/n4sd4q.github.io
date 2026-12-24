@@ -15,7 +15,8 @@ Phi = LuttingerWardFunctional[Z0, hubbard, 3, {Gup -> Gup, Gdn -> Gdn}];
 Sigma = FunctionalDerivative[Phi, Gup[x2, x1]];
 {parallel, opposite} = FunctionalDerivative[Sigma, #[x4, x3]] & /@ {Gup, Gdn} /. {Gup -> G, Gdn -> G};
 {density, magnetic} = SimplifyDiagrams /@ {parallel + opposite, parallel - opposite}; points = {x1, x2, x3, x4};
-Do[save["density" <> ToString[k], OrderPart[density, U, k], points, "Couplings" -> {U}]; save["magnetic" <> ToString[k], OrderPart[magnetic, U, k], points, "Couplings" -> {U}], {k, 2}];
+Do[save["density" <> ToString[k], OrderPart[density, U, k], points, "Couplings" -> {U}, "ExternalOrder" -> "Uncrossed"];
+  save["magnetic" <> ToString[k], OrderPart[magnetic, U, k], points, "Couplings" -> {U}, "ExternalOrder" -> "Uncrossed"], {k, 2}];
 (* the rotation of the spin: the magnetic vertex is that of a spin flip *)
 flip = AmputateExternalLegs[SkeletonDiagrams[ConnectedCorrelationFunction[Z0, {up[x1], upbar[x2], dnbar[x4], dn[x3]}, hubbard, 3], points, {Gup, Gdn}], points, {Gup, Gdn}];
 transverse = IrreducibleDiagrams[flip, {{x1, x4}, {x3, x2}}, 2, {Gup, Gdn}] /. {Gup -> G, Gdn -> G};

@@ -1,8 +1,8 @@
 """Writes the sites: for each package of content/ its front page, its guides and the list of its functions; and the page that gathers the packages.
 
     python3 publish.py                         everything in site/, to be looked at: open site/index.html
-    python3 publish.py --publish               where the sites are served from, the repositories next to this one: index.html and guides/ in that of each package,
-                                               index.html in this one
+    python3 publish.py --publish               where the sites are served from, the repositories next to this one: index.html, 404.html (the page of an address that does
+                                               not exist) and guides/ in that of each package, index.html and 404.html in this one
     python3 publish.py --check                 are the pages in the repositories what their sources give? exits with 1 if they are not
     python3 publish.py --publish fermiwick     one package only
     options: --layout magazine (see build.py), --into FOLDER instead of site/
@@ -24,6 +24,7 @@ import hub
 import kit
 
 LAYOUT = "magazine"                                 # the layout of the published pages
+HUB = "https://n4sd4q.github.io/"                    # the page that gathers the packages
 HERE = Path(__file__).resolve().parent
 OWN = HERE.parents[1]                                 # this repository: design/layouts is in it
 REPOSITORIES = OWN.parent                             # the folder where the repositories are side by side
@@ -43,6 +44,9 @@ def package(name, out, layout):
         raise SystemExit("%s: %s" % (name, done.stdout + done.stderr))
     site.mkdir(parents=True, exist_ok=True)
     (site / "index.html").write_text(build.page_of(layout, folder, site), encoding="utf-8")
+    page = kit.load(folder)
+    (site / "404.html").write_text(kit.missing(page.name, page.colours.main, [("The front page", page.url), ("The guides", page.url + "guides/"), ("The functions", page.url + "guides/functions.html")]
+                                               + [("The manual (PDF)", d.url) for d in page.documents if d.name == "Manual"] + [("The other packages", HUB)]), encoding="utf-8")
     return done.stdout.strip().replace(str(out) + "/", "")
 
 
@@ -51,14 +55,16 @@ def everything(names, out, layout):
         for line in pool.map(lambda name: package(name, out, layout), names):
             print(line)
     (out / "index.html").write_text(hub.build(HERE / "content" / "hub.toml", layout, True), encoding="utf-8")
+    pages = [kit.load(HERE / "content" / name) for name in sorted(p.parent.name for p in (HERE / "content").glob("*/content.toml"))]
+    (out / "404.html").write_text(kit.missing("Packages for theoretical physics", "#1c1c22", [("The page of the packages", HUB)] + [(p.name, p.url) for p in pages]), encoding="utf-8")
 
 
 def places(names, out, gathering):
     """What was made and where it is published: (file or folder, its place). `gathering`: also the page that gathers the packages."""
-    pairs = [(out / "index.html", OWN / "index.html")] if gathering else []
+    pairs = [(out / part, OWN / part) for part in ("index.html", "404.html")] if gathering else []
     for name in names:
         repository = kit.load(HERE / "content" / name).sources.repository
-        pairs += [(out / repository / part, REPOSITORIES / repository / part) for part in ("index.html", "guides")]
+        pairs += [(out / repository / part, REPOSITORIES / repository / part) for part in ("index.html", "404.html", "guides")]
     return pairs
 
 
