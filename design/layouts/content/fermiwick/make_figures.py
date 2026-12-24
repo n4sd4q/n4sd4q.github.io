@@ -69,5 +69,20 @@ def dimer():
             + r"\node at (%s,-0.85) {$U/t$}; \node[rotate=90] at (-0.98,%s) {$E/t$};\end{tikzpicture}" % (wide / 2, high / 2), FIGURES)
 
 
+# ---------- the energies of a superconducting wire against the magnetic field: the mode of zero energy in the colour of what matters
+def wire():
+    levels = np.array(json.loads((DATA / "wire.json").read_text()))
+    wide, high, last, top = 9.4, 5.4, 1.2, 0.72
+    x, y = (lambda b: wide * b / last), (lambda e: high * (e + 0.03) / (top + 0.03))
+    curve = lambda column: " -- ".join("(%.3f,%.3f)" % (x(0.02 * k), y(e)) for k, e in enumerate(levels[:, column]) if e <= top)
+    ticks = "".join(r"\draw[dim] (%.3f,0) -- +(0,-0.1); \node[below] at (%.3f,-0.12) {$%s$};" % (x(v), x(v), s) for v, s in ((0, "0"), (0.5, "0.5"), (1, "1")))
+    ticks += "".join(r"\draw[dim] (0,%.3f) -- +(-0.1,0); \node[left] at (-0.12,%.3f) {$%s$};" % (y(v), y(v), s) for v, s in ((0, "0"), (0.3, "0.3"), (0.6, "0.6")))
+    picture("wire", r"\begin{tikzpicture}[line width=0.8pt]" + r"\draw[dim, dashed, line width=0.5pt] (%.3f,0) -- (%.3f,%s);" % (x(0.5), x(0.5), high)
+            + "".join(r"\draw[ink!55!paper] %s;" % curve(k) for k in range(1, levels.shape[1])) + r"\draw[hot, line width=1.5pt] %s;" % curve(0)
+            + r"\draw[dim, line width=0.5pt] (0,0) rectangle (%s,%s);" % (wide, high) + ticks + r"\node[right] at (%.3f,%.3f) {$B^2=\mu^2+\Delta^2$};" % (x(0.51), high - 0.35)
+            + r"\node[hot] at (%.3f,%.3f) {\small Majorana modes};" % (x(0.87), y(0.07)) + r"\node at (%s,-0.85) {$B/t$}; \node[rotate=90] at (-1.1,%s) {$E/t$};\end{tikzpicture}" % (wide / 2, high / 2), FIGURES)
+
+
 bands("bands", "bands.json", 9)
 dimer()
+wire()
