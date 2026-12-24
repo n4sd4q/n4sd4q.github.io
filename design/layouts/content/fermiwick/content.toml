@@ -329,7 +329,7 @@ paragraphs = [
   title   = {{FermiWick}: {Wick}'s theorem, mean field,
         {Gutzwiller} projectors and exact diagonalisation
         for fermions in the {Wolfram} {Language}},
-  version = {0.7.0},
+  version = {0.7.1},
   year    = {2026},
   url     = {https://github.com/n4sd4q/FermiWick}
 }"""],
@@ -374,10 +374,10 @@ manual = "Documentation/FermiWick_Manual.tex"
 [install]
 loading = 'Needs["FermiWick`"]; Needs["FermiWick`Fock`"]; Needs["FermiWick`Gutzwiller`"]'
 # the version that is released together with this page
-facts = "Version 0.7.0."
+facts = "Version 0.7.1."
 note = "Mathematica 13.0 or later; no dependencies. Free software (GPL-3)."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.0/FermiWick-0.7.0.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.1/FermiWick-0.7.1.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["FermiWick`"]' },
 ]
 

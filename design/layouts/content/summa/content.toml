@@ -246,7 +246,7 @@ paragraphs = [
 @software{africani_summa,
   author  = {Africani, Nazzareno},
   title   = {{Summa}: {Einstein} summation (einsum) for the {Wolfram} {Language}},
-  version = {1.1.0},
+  version = {1.1.1},
   year    = {2026},
   url     = {https://github.com/n4sd4q/Summa}
 }"""],
@@ -290,10 +290,10 @@ manual = "Documentation/Summa_Manual.tex"
 
 [install]
 # the version that is released together with this page
-facts = "Version 1.1.0."
+facts = "Version 1.1.1."
 note = "Mathematica 12.1 or later; no dependencies. Free software (GPL-3). For a single matrix product `Dot` is all one needs."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/Summa/releases/download/v1.1.0/Summa-1.1.0.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/Summa/releases/download/v1.1.1/Summa-1.1.1.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["Summa`"]' },
 ]
 
