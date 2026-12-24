@@ -97,6 +97,50 @@ Graphics[{Transpose[{Blend[{Red, Blue, Orange}, #] & /@ r, Point /@ x}], Thick,
 check = "Head[result] === Graphics && Max[Abs[Σ - Table[Sum[r[[n, k]] KroneckerProduct[d[[n, k]], d[[n, k]]], {n, Length[x]}]/Total[r[[All, k]]], {k, 3}]]] < 10^-12"
 
 [[examples]]
+title = "Stiffness matrix of a finite element"
+formula = 'K_{ia,\,jb}=\sum_{q}w_q\sum_{kl}\partial_kN_i(x_q)\,C_{akbl}\,\partial_lN_j(x_q)'
+code = '''
+Einsum["q,qik,akbl,qjl->(ia)(jb)",
+  weights, grad, c, grad]'''
+result = '$K_{1\cdot}=\Bigl(\tfrac12-\tfrac\nu6,\;\tfrac{1+\nu}8,\;-\tfrac14-\tfrac\nu{12},\;\tfrac{3\nu-1}8,\;-\tfrac14+\tfrac\nu{12},\;-\tfrac{1+\nu}8,\;\tfrac\nu6,\;\tfrac{1-3\nu}8\Bigr)$'
+label = "First row of the 8 × 8 matrix, in units of *E*/(1 − ν²)"
+text = "The bilinear square element in plane stress, exact in Poisson’s ratio ν: the four indices of the elastic tensor are used as they are, without the Voigt notation, and the parentheses join the node and the component into one index of the matrix. These are the numbers written in the code of [Sigmund (2001)](https://doi.org/10.1007/s001580050176) for topology optimisation."
+whole = '''
+Needs["Summa`"]
+(* the four shape functions on the unit square, their gradients at the 2 x 2 points of Gauss *)
+shape = {(1 - x) (1 - y), x (1 - y), x y, (1 - x) y};
+gauss = Tuples[{1 - 1/Sqrt[3], 1 + 1/Sqrt[3]}/2, 2]; weights = {1, 1, 1, 1}/4;
+grad = Table[D[shape, {{x, y}}] /. Thread[{x, y} -> point], {point, gauss}];
+(* the elastic tensor of plane stress, in units of E/(1 - ν^2) *)
+id = IdentityMatrix[2];
+c = Einsum["ak,bl->akbl", ν id, id] + (1 - ν)/2 (Einsum["ab,kl->akbl", id, id] + Einsum["al,kb->akbl", id, id]);
+K = Expand[Einsum["q,qik,akbl,qjl->(ia)(jb)", weights, grad, c, grad]];
+K[[1]]'''
+check = "Dimensions[K] === {8, 8} && K === Transpose[K] && Expand[result - {1/2 - ν/6, (1 + ν)/8, -1/4 - ν/12, (3 ν - 1)/8, -1/4 + ν/12, -(1 + ν)/8, ν/6, (1 - 3 ν)/8}] === ConstantArray[0, 8]"
+
+[[examples]]
+title = "Exact inference in a Bayesian network"
+formula = 'P(t,l,b\,|\,\text{evidence})\propto\sum_{a\,s\,e\,x\,d}P(a)\,P(s)\,P(t|a)\,P(l|s)\,P(b|s)\,P(e|t,l)\,P(x|e)\,P(d|e,b)\;v_a\,w_d'
+code = '''
+Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb",
+  Sequence @@ tables, {1, 0}, {1, 0}]'''
+result = '$P(\text{tuberculosis})=\tfrac{3160}{36011}\,,\quad P(\text{lung cancer})=\tfrac{3584}{36011}\,,\quad P(\text{bronchitis})=\tfrac{146097}{180055}$'
+text = "The network of the chest clinic of [Lauritzen and Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x): a visit to Asia, smoking, three diseases, an X-ray, a shortness of breath. Every conditional probability is a tensor, what is known of a patient is one more vector for each observation, and the elimination order is the order of the contractions. The answer is exact, as a fraction. With `\"Operations\" -> {Max, Times}` the same line gives the most probable explanation."
+whole = '''
+Needs["Summa`"]
+(* the tables of the probabilities; the first value of each variable is "yes" *)
+yes[p_] := Transpose[{p, 1 - p}] /; VectorQ[p];
+yes[p_] := Map[{#, 1 - #} &, p, {2}];
+tables = {{1, 99}/100, {1, 1}/2,                                  (* visit to Asia, smoking *)
+   yes[{5, 1}/100], yes[{10, 1}/100], yes[{60, 30}/100],          (* tuberculosis, lung cancer, bronchitis *)
+   yes[{{1, 1}, {1, 0}}],                                         (* one of the first two *)
+   yes[{98, 5}/100], yes[{{90, 70}, {80, 10}}/100]};              (* X-ray, shortness of breath *)
+(* a patient who has been in Asia and is short of breath *)
+joint = Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb", Sequence @@ tables, {1, 0}, {1, 0}];
+{Total[joint[[1]], 2], Total[joint[[All, 1]], 2], Total[joint[[All, All, 1]], 2]}/Total[joint, 3]'''
+check = "result === {3160/36011, 3584/36011, 146097/180055}"
+
+[[examples]]
 title = "The order of the contractions"
 formula = 'T_{il}=\sum_{jk}X_{ij}\,Y_{jk}\,Z_{kl}'
 code = """
@@ -189,7 +233,7 @@ paragraphs = [
 kind = "prose"
 title = "Scope and related software"
 paragraphs = [
-  "Summa is made for contractions of moderate size with numerical, exact or symbolic entries: the search for the order is exact up to eight tensors, fourteen on request, and greedy beyond. It does not run on graphics cards and does not differentiate. For simulations with tensor networks there are [ITensor](https://itensor.org/) and [TeNPy](https://tenpy.readthedocs.io/), for large networks [quimb](https://quimb.readthedocs.io/) and [cotengra](https://github.com/jcmgray/cotengra).",
+  "Summa is made for contractions of moderate size with numerical, exact or symbolic entries: the search for the order is exact up to eight tensors, fourteen on request, and greedy beyond. It does not run on graphics cards. `EinsumGradient` gives the derivative of a contraction with respect to a tensor. For simulations with tensor networks there are [ITensor](https://itensor.org/) and [TeNPy](https://tenpy.readthedocs.io/), for large networks [quimb](https://quimb.readthedocs.io/) and [cotengra](https://github.com/jcmgray/cotengra).",
   "`numpy.einsum` defines the syntax, and [opt_einsum](https://github.com/dgasmith/opt_einsum) the search for the order. In Mathematica, the paclet [Wolfram/TensorNetworks](https://resources.wolframcloud.com/PacletRepository/resources/Wolfram/TensorNetworks/) (14.3 or later) reads the same strings and searches for the order of a network; `TensorContract` sums over slots given by their positions, and `ResourceFunction[\"EinsteinSummation\"]` takes names, for pairs of indices.",
 ]
 
