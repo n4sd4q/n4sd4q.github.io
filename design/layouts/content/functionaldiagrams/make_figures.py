@@ -30,7 +30,7 @@ def sum_of(names):
 
 def rows(name, lines, width, after=""):
     """One row for each quantity: its symbol, and its sum of diagrams in a column `width` centimetres wide. A row can also be LaTeX between dollars."""
-    row = lambda symbol, what: r"$%s=$ & %s" % (symbol, what if isinstance(what, str) else sum_of(what))
+    row = lambda symbol, what: r"$%s=$ & %s" % (symbol, what if isinstance(what, str) else sum_of(what) + r"\rule[-17pt]{0pt}{17pt}")          # the strut keeps the next row away from the last line
     drawing(name, r"\small\begin{tabular}{@{}r@{\hskip 5pt}P{%scm}@{}}" % width + r"\\[15pt] ".join(row(*line) for line in lines) + r"\end{tabular}" + after,
             HERE / "figures", preamble=PREAMBLE)
 
