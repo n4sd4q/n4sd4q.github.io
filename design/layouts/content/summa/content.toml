@@ -1,7 +1,7 @@
 # The page of Summa: texts, formulas in LaTeX, lines of code, names of the figures. Used by every layout.
 name = "Summa"
 title = "Einstein summation for the Wolfram Language"
-lead = "Write the indices as on the blackboard. Summa contracts the tensors, with numerical, exact or symbolic entries, in the cheapest order it finds, and draws the network."
+lead = "A Mathematica package that evaluates contractions written in the syntax of `numpy.einsum`: the strings can be copied from Python. The entries can be machine numbers, exact numbers or symbols, an index can be shared by any number of tensors, the order of the contractions is chosen to reduce the cost, and the network can be drawn."
 about = "Summa is written by Nazzareno Africani (SISSA, Trieste), who is also the author of FermiWick and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/Summa/"
 repository = "https://github.com/n4sd4q/Summa"
@@ -24,7 +24,7 @@ Einsum["awc,asb,wstv,bvd->ctd", L, A, W, R]
 EinsumDiagram["awc,asb,wstv,bvd->ctd", L, A, W, R]"""
 result = "network"
 label = "Network"
-caption = "The same string contracts four tensors and draws their network"
+caption = "The effective Hamiltonian of DMRG applied to the tensor *A* of one site: four tensors, five summed indices, three that are left. The same string gives the result and the drawing"
 whole = """
 Needs["Summa`"]
 (* four tensors with the dimensions a, b = 4, w, v = 3, s, t = 2, c, d = 4 *)
@@ -36,61 +36,13 @@ check = """Head[result] === Graphics && Max[Abs[T - Table[Sum[L[[a, w, c]] A[[a,
   {a, 4}, {b, 4}, {s, 2}, {v, 3}, {w, 3}], {c, 4}, {t, 2}, {d, 4}]]] < 10^-12"""
 
 [[examples]]
-title = "Batched matrix products"
-formula = 'C_{bik}=\sum_jA_{bij}\,B_{bjk}'
-code = 'Einsum["bij,bjk->bik", A, B]'
-result = "batch"
-label = "Contraction"
-text = "One matrix product for every value of *b*, such as Bloch Hamiltonians at every momentum or the samples of a data set: one line in place of `MapThread[Dot, {A, B}]`."
-whole = """
-Needs["Summa`"]
-A = RandomReal[{-1, 1}, {100, 3, 4}];       (* a hundred 3 x 4 matrices *)
-B = RandomReal[{-1, 1}, {100, 4, 5}];
-Einsum["bij,bjk->bik", A, B]"""
-check = "Max[Abs[result - MapThread[Dot, {A, B}]]] < 10^-12"
-
-[[examples]]
-title = "An index in three tensors"
-formula = 'T_{abc}=\sum_iu_{ai}\,v_{bi}\,w_{ci}'
-code = """
-Einsum["ai,bi,ci->abc", u, v, w]
-EinsumDiagram["ai,bi,ci->abc", u, v, w]"""
-result = "three"
-label = "Network"
-text = "The index *i* joins three matrices, as in a sum over states or in a canonical polyadic decomposition. `Dot` contracts two tensors at a time; `TensorContract` can join three slots, but it first builds the whole outer product of the three matrices."
-whole = """
-Needs["Summa`"]
-{u, v, w} = RandomReal[{-1, 1}, {3, 4, 6}];       (* three matrices with a column for each of the six terms *)
-T = Einsum["ai,bi,ci->abc", u, v, w];
-EinsumDiagram["ai,bi,ci->abc", "TensorNames" -> {"u", "v", "w"}, "Colors" -> "Indices"]"""
-check = """Head[result] === Graphics && Max[Abs[T - Sum[TensorProduct[u[[All, i]], v[[All, i]], w[[All, i]]], {i, 6}]]] < 10^-12"""
-
-[[examples]]
-title = "The order of the contractions"
-formula = 'T_{il}=\sum_{jk}X_{ij}\,Y_{jk}\,Z_{kl}'
-code = """
-EinsumTree["ij,jk,kl->il", X, Y, Z, "Path" -> #] & /@
-  {"Sequential", Automatic}"""
-result = "order"
-label = "The two trees"
-text = "The result does not depend on the order; the cost does. `Einsum` looks for the cheapest order before computing: exactly up to eight tensors, and beyond with the cheaper of a greedy order and of the order as written. `EinsumPath` gives the order and its cost."
-number = "1/200"
-unit = "of the multiplications from left to right"
-whole = """
-Needs["Summa`"]
-X = RandomReal[1, {2000, 10}]; Y = RandomReal[1, {10, 2000}]; Z = RandomReal[1, {2000, 10}];
-EinsumTree["ij,jk,kl->il", X, Y, Z, "Path" -> #] & /@ {"Sequential", Automatic}"""
-check = """Head /@ result === {Graphics, Graphics} &&
-  (EinsumPath["ij,jk,kl->il", Dimensions /@ {X, Y, Z}, "Path" -> #]["Flops"] & /@ {"Sequential", Automatic}) == {8*^7, 4*^5}"""
-
-[[examples]]
-title = "Symbolic entries"
+title = "The Kretschmann scalar"
 formula = 'K=R_{abcd}\,g^{ai}g^{bj}g^{ck}g^{dl}\,R_{ijkl}'
 code = """
 Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->",
   R, g, g, g, g, R]]"""
 result = '$K=\frac{12\,r_s^2}{r^6}$'
-text = "The entries can be exact or symbolic. Here *K* is the square of the Riemann tensor *R* of the Schwarzschild metric, with the Schwarzschild radius *r*~s~; the four *g* are the inverse metric, which raises the indices."
+text = "The entries can be symbols. This is the full contraction of the Riemann tensor of the Schwarzschild metric with itself, with the Schwarzschild radius *r*~s~; the four *g* are the inverse metric, which raises the indices. The complete input builds the Riemann tensor from the metric, with `Einsum` as well."
 whole = """
 Needs["Summa`"]
 (* the Schwarzschild metric and its inverse g; the Christoffel symbols; the Riemann tensor with all its indices down *)
@@ -105,21 +57,99 @@ Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->", R, g, g, g, g, R]]"""
 check = "Simplify[result - 12 rs^2/r^6] === 0"
 
 [[examples]]
-title = "A quadratic form for each row"
-formula = 'd_n^2=\sum_{ij}x_{ni}\,M_{ij}\,x_{nj}'
-code = 'Einsum["ni,ij,nj->n", x, M, x]'
-result = "rows"
-label = "The points, coloured by *d*"
-text = "One value for each row *n* of a table. Here the rows of *x* are points measured from their mean and *M* is the inverse of their covariance, so that *d* is their distance in units of the standard deviation. With `Conjugate[x]` in the first place the same line gives an expectation value for each of many states."
+title = "Rotation of an elastic tensor"
+formula = 'C^{\prime}_{ijkl}=\sum_{abcd}R_{ia}\,R_{jb}\,R_{kc}\,R_{ld}\,C_{abcd}'
+code = '''
+Simplify[Einsum["ia,jb,kc,ld,abcd->ijkl",
+  R, R, R, R, c]]'''
+result = '$C^{\prime}_{1111}=C_{11}-\tfrac12\,(C_{11}-C_{12}-2\,C_{44})\,\sin^2 2\theta$'
+text = "The stiffness of a cubic crystal turned by the angle θ about a cube axis, in closed form: the line is the formula, with the rotation matrix four times, and there are no 6 × 6 Voigt matrices to go through. The combination in brackets measures the anisotropy."
+whole = '''
+Needs["Summa`"]
+(* the elastic tensor of a cubic crystal, with its three constants, and the rotation about a cube axis *)
+δ = KroneckerDelta;
+c = Table[C12 δ[i, j] δ[k, l] + C44 (δ[i, k] δ[j, l] + δ[i, l] δ[j, k]) +
+    (C11 - C12 - 2 C44) Boole[i == j == k == l], {i, 3}, {j, 3}, {k, 3}, {l, 3}];
+R = RotationMatrix[θ, {0, 0, 1}];
+rotated = Simplify[Einsum["ia,jb,kc,ld,abcd->ijkl", R, R, R, R, c]];
+rotated[[1, 1, 1, 1]]'''
+check = "Simplify[result - (C11 - (C11 - C12 - 2 C44)/2 Sin[2 θ]^2)] === 0"
+
+[[examples]]
+title = "Covariances of a Gaussian mixture"
+formula = '\Sigma_{kij}=\frac1{N_k}\sum_n r_{nk}\,d_{nki}\,d_{nkj}\,,\qquad d_{nki}=x_{ni}-\mu_{ki}\,,\qquad N_k=\sum_nr_{nk}'
+code = 'Einsum["nk,nki,nkj->kij", r, d, d]/Total[r]'
+result = "mixture"
+label = "Points and covariances, at two standard deviations"
+text = "One covariance matrix for each component *k*, with every point *n* weighed by the probability *r* that it belongs to it: the step of expectation maximisation that one usually writes as a loop. The indices *n* and *k* are in three tensors. `Dot` contracts two tensors at a time; `TensorContract` can join three slots, but it first builds the whole outer product, and it cannot keep a shared index."
+whole = '''
+Needs["Summa`"]
+(* points drawn from three Gaussians, and the probability r that each point belongs to each of them *)
+SeedRandom[3];
+μ = {{0., 0.}, {3.2, 1.2}, {0.8, 3.4}};
+gauss = MapThread[MultinormalDistribution, {μ, {{{1., .5}, {.5, .6}}, {{.5, -.3}, {-.3, .8}}, {{.9, 0.}, {0., .2}}}}];
+x = Join @@ (RandomVariate[#, 900] & /@ gauss);
+r = Table[PDF[g, p], {p, x}, {g, gauss}]; r = r/Total[r, {2}];
+d = Table[p - m, {p, x}, {m, μ}];
+Σ = Einsum["nk,nki,nkj->kij", r, d, d]/Total[r];
+Graphics[{Transpose[{Blend[{Red, Blue, Orange}, #] & /@ r, Point /@ x}], Thick,
+  MapThread[Circle[#1, 2 Sqrt[Eigenvalues[#2]]] &, {μ, Σ}]}]'''
+check = "Head[result] === Graphics && Max[Abs[Σ - Table[Sum[r[[n, k]] KroneckerProduct[d[[n, k]], d[[n, k]]], {n, Length[x]}]/Total[r[[All, k]]], {k, 3}]]] < 10^-12"
+
+[[examples]]
+title = "The order of the contractions"
+formula = 'T_{il}=\sum_{jk}X_{ij}\,Y_{jk}\,Z_{kl}'
+code = """
+EinsumTree["ij,jk,kl->il", X, Y, Z, "Path" -> #] & /@
+  {"Sequential", Automatic}"""
+result = "order"
+label = "The two trees"
+text = "The result does not depend on the order; the cost does, here by a factor of two hundred. `Einsum` looks for the cheapest order before computing: up to eight tensors the search is exact, for larger networks it takes the cheaper of a greedy order and the order as written. `EinsumPath` gives the order and its cost, `\"Path\"` imposes one."
 whole = """
 Needs["Summa`"]
-(* six thousand points with a covariance; M is the inverse of the measured one *)
-SeedRandom[4];
-x = RandomVariate[MultinormalDistribution[{0, 0}, {{2.2, 1.5}, {1.5, 1.6}}], 6000];
-x = (# - Mean[x]) & /@ x; M = Inverse[Covariance[x]];
-d2 = Einsum["ni,ij,nj->n", x, M, x];
-Graphics[{PointSize[0.006], Transpose[{ColorData["SunsetColors"] /@ (0.15 + 0.15 Sqrt[d2]), Point /@ x}]}]"""
-check = "Head[result] === Graphics && Max[Abs[d2 - Table[y . M . y, {y, x}]]] < 10^-12"
+X = RandomReal[1, {2000, 10}]; Y = RandomReal[1, {10, 2000}]; Z = RandomReal[1, {2000, 10}];
+EinsumTree["ij,jk,kl->il", X, Y, Z, "Path" -> #] & /@ {"Sequential", Automatic}"""
+check = """Head /@ result === {Graphics, Graphics} &&
+  (EinsumPath["ij,jk,kl->il", Dimensions /@ {X, Y, Z}, "Path" -> #]["Flops"] & /@ {"Sequential", Automatic}) == {8*^7, 4*^5}"""
+
+[[examples]]
+title = "The Ising model on a torus"
+formula = 'Z(\beta)=\sum_{\{s\}}\prod_{\langle xy\rangle}e^{\beta s_xs_y}'
+code = '''
+Z[L_] := Einsum[torus[L] -> {β},
+  Sequence @@ ConstantArray[bond, 2 L^2]]'''
+result = "ising"
+label = "The specific heat, from 3 × 3 to 6 × 6 spins"
+text = "One matrix for each bond, a sum over every spin: seventy-two matrices for the largest torus, contracted exactly, with the temperature as an index that all of them share. A label can be any expression: here the coordinates of a site. The dashed line is the critical temperature of the infinite lattice."
+whole = '''
+Needs["Summa`"]
+βs = Range[0.2, 0.8, 0.005];
+bond = Table[Exp[β {{1, -1}, {-1, 1}}], {β, βs}];       (* two neighbouring spins, at every temperature *)
+torus[L_] := Flatten[Table[{{β, s[x, y], s[Mod[x + 1, L], y]}, {β, s[x, y], s[x, Mod[y + 1, L]]}},
+    {x, 0, L - 1}, {y, 0, L - 1}], 2];
+Z[L_] := Einsum[torus[L] -> {β}, Sequence @@ ConstantArray[bond, 2 L^2]];
+heat[L_] := Transpose[{1/βs[[2 ;; -2]], βs[[2 ;; -2]]^2 Differences[Log[Z[L]], 2]/(0.005 L)^2}];
+ListLinePlot[heat /@ {6, 5, 4, 3}, AxesLabel -> {"T/J", "C/N"}]'''
+check = "Head[result] === Graphics && Abs[Z[3][[1]]/Total[Exp[βs[[1]] Total[Flatten[{# RotateLeft[#], # Transpose[RotateLeft[Transpose[#]]]}]]] & /@ (Partition[#, 3] & /@ Tuples[{1, -1}, 9])] - 1] < 10^-10"
+
+[[examples]]
+title = "The Yang–Baxter equation"
+formula = 'R_{12}(u-v)\,R_{13}(u)\,R_{23}(v)=R_{23}(v)\,R_{13}(u)\,R_{12}(u-v)\,,\qquad R(u)=u+\eta\,P'
+code = '''
+Expand[Einsum["ijab,aklc,bcmn->ijklmn",
+    R[u - v], R[u], R[v]]] ===
+  Expand[Einsum["jkbc,ican,ablm->ijklmn",
+    R[v], R[u], R[u - v]]]'''
+result = "yang_baxter"
+label = "True: the two networks are equal"
+text = "Two contractions of three tensors with symbolic entries, equal for every value of the spectral parameters: the condition of integrability, for the *R* matrix of the Heisenberg chain; *P* exchanges two spins. A numerical einsum can only test it at some points."
+whole = '''
+Needs["Summa`"]
+id = IdentityMatrix[2];
+R[u_] := u Einsum["ik,jl->ijkl", id, id] + η Einsum["il,jk->ijkl", id, id]
+Expand[Einsum["ijab,aklc,bcmn->ijklmn", R[u - v], R[u], R[v]]] ===
+  Expand[Einsum["jkbc,ican,ablm->ijklmn", R[v], R[u], R[u - v]]]'''
+check = "result === True"
 
 [[sections]]
 kind = "columns"
@@ -135,28 +165,32 @@ columns = [
 kind = "table"
 title = "Common contractions"
 rows = [
-  ['"ii->"', "trace"],
-  ['"ij->ji"', "transpose"],
+  ['"ij,jk->ik"', "matrix product; `\"ii->\"` is a trace, `\"ij->ji\"` a transpose"],
+  ['"kna,kab,kmb->knm"', "a change of basis at every *k*"],
+  ['"abc,ABc->abAB"', "reduced density matrix of two of three spins, from ψ and ψ*"],
+  ['"abcb->ac"', "partial trace"],
+  ['"ni,ij,nj->n"', "a quadratic form for each row, such as a squared Mahalanobis distance"],
   ['"bij,bjk->bik"', "batched matrix products, one for every *b*"],
   ['"ni,nj,n->ij"', "weighted covariance, for centred rows and weights of sum 1"],
   ['"bhqd,bhkd->bhqk"', "attention scores, for every head *h*"],
-  ['"ai,bi,ci->abc"', "canonical polyadic decomposition, *i* in three factors"],
+  ['"ai,bi,ci->abc"', "reconstruction from a canonical polyadic decomposition"],
+  ['"abc,bi,ci->ai"', "the update of one of its factors (MTTKRP)"],
+  ['"abc,ai,bj,ck->ijk"', "core of a Tucker decomposition"],
 ]
 
 [[sections]]
 kind = "prose"
 title = "Checks"
 paragraphs = [
-  "The tests compare `Einsum` with `numpy.einsum` on 213 contractions in exact integer arithmetic: 63 chosen to cover every kind of step, each in the optimal, the greedy and the written order and with both methods for batches, and 150 random ones. Another 21 are compared with the sum written out, in machine precision, real and complex. On 40 networks the cost of the optimal order equals the lowest one found by an exhaustive search of all the orders.",
-  "The script `Development/check_docs.sh` runs the code of the manual, of the showcase, of the guides and of the README again, and compares the results with the printed ones.",
+  "The results are compared with `numpy.einsum` on 213 contractions in exact integer arithmetic. On 40 networks the cost of the optimal order equals the lowest one found by an exhaustive search of all the orders.",
 ]
 
 [[sections]]
 kind = "prose"
-title = "Related software"
+title = "Scope and related software"
 paragraphs = [
-  "`numpy.einsum` defines the syntax, and [opt_einsum](https://github.com/dgasmith/opt_einsum) the search for the contraction order, which [cotengra](https://github.com/jcmgray/cotengra) extends to large networks (all in Python). In Julia, [TensorOperations.jl](https://github.com/QuantumKitHub/TensorOperations.jl) contracts indices that appear once or twice.",
-  "In Mathematica, the paclet [Wolfram/TensorNetworks](https://resources.wolframcloud.com/PacletRepository/resources/Wolfram/TensorNetworks/) (14.3 or later) reads the same strings and searches for the order of a network; `TensorContract` sums over slots given by their positions, and `ResourceFunction[\"EinsteinSummation\"]` takes names, for pairs of indices.",
+  "Summa is made for contractions of moderate size with numerical, exact or symbolic entries: the search for the order is exact up to eight tensors, fourteen on request, and greedy beyond. It does not run on graphics cards and does not differentiate. For simulations with tensor networks there are [ITensor](https://itensor.org/) and [TeNPy](https://tenpy.readthedocs.io/), for large networks [quimb](https://quimb.readthedocs.io/) and [cotengra](https://github.com/jcmgray/cotengra).",
+  "`numpy.einsum` defines the syntax, and [opt_einsum](https://github.com/dgasmith/opt_einsum) the search for the order. In Mathematica, the paclet [Wolfram/TensorNetworks](https://resources.wolframcloud.com/PacletRepository/resources/Wolfram/TensorNetworks/) (14.3 or later) reads the same strings and searches for the order of a network; `TensorContract` sums over slots given by their positions, and `ResourceFunction[\"EinsteinSummation\"]` takes names, for pairs of indices.",
 ]
 
 [[sections]]
@@ -166,7 +200,7 @@ paragraphs = [
   ["""
 @software{africani_summa,
   author  = {Africani, Nazzareno},
-  title   = {{Summa}: fast {Einstein} summation (einsum) for the {Wolfram} {Language}},
+  title   = {{Summa}: {Einstein} summation (einsum) for the {Wolfram} {Language}},
   version = {1.1.0},
   year    = {2026},
   url     = {https://github.com/n4sd4q/Summa}
@@ -211,7 +245,7 @@ manual = "Documentation/Summa_Manual.tex"
 
 [install]
 # the version that is released together with this page
-facts = "Version 1.1.0; 738 tests pass."
+facts = "Version 1.1.0."
 note = "Mathematica 12.1 or later; no dependencies. Free software (GPL-3). For a single matrix product `Dot` is all one needs."
 steps = [
   { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/Summa/releases/download/v1.1.0/Summa-1.1.0.paclet"]' },
@@ -234,10 +268,10 @@ logo = "functionaldiagrams/logo.svg"
 
 [alt]                            # what a figure shows, for those who do not see it
 network = "The network of the four tensors L, A, W, R, with a line for each index"
-batch = "Two stacks of matrices, multiplied sheet by sheet, give a third stack"
-three = "Three tensors joined at one point, the index i, each with a free index"
 order = "Two orders: XY first takes 8 times 10 to the 7 multiplications, YZ first takes 4 times 10 to the 5"
-rows = "A cloud of points, coloured by the distance from its centre"
 grid_ij = "Three rows and five columns"
 grid_jk = "Five rows and four columns"
 grid_ik = "Three rows and four columns"
+mixture = "Three clouds of points in three colours, each with the ellipse of its covariance"
+ising = "The specific heat against the temperature for four sizes: a peak near the critical temperature that grows with the size"
+yang_baxter = "Three lines that cross in pairs, in two arrangements: one line has been moved across the crossing of the other two"

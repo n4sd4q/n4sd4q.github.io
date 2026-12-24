@@ -1,12 +1,16 @@
 """The figures of the page of Summa:  python3 make_figures.py
-The networks and the trees are those that EinsumDiagram and EinsumTree draw, set in the typeface of the page; the cloud of points, rows.png, is
-computed by data/cloud.wl."""
+The networks and the trees are those that EinsumDiagram and EinsumTree draw, set in the typeface of the page; the numbers of the mixture and of the
+Ising model are computed by data/mixture_ising.wl."""
+import json
 import sys
 from pathlib import Path
 
+import numpy as np
+from PIL import Image, ImageDraw
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from typeset import picture  # noqa: E402
+from typeset import drawing, picture  # noqa: E402
 
 FIGURES = HERE / "figures"
 
@@ -56,3 +60,56 @@ def grid(name, rows, columns, colour, side=26):
 grid("grid_ij", 3, 5, "#8E2B2F")
 grid("grid_jk", 5, 4, "#E8743B")
 grid("grid_ik", 3, 4, "#1F6F8B")
+
+
+# ---------- a Gaussian mixture: the points in the colours of the components to which they belong, and the ellipses of the three covariances ----------
+def mixture():
+    data = json.loads((HERE / "data" / "mixture.json").read_text())
+    x, r = np.array(data["x"]), np.array(data["r"])
+    colours = {"light": np.array([(192, 57, 43), (31, 111, 139), (201, 122, 20)]), "dark": np.array([(255, 133, 115), (110, 190, 220), (255, 196, 107)])}
+    left, bottom, right, top = -3.6, -2.7, 5.8, 5.2
+    unit, dots = 0.86, 260                                         # centimetres for a unit of the data; pixels for a unit
+    for tone, base in colours.items():
+        image = Image.new("RGBA", (int((right - left) * dots), int((top - bottom) * dots)), (255, 255, 255, 0))
+        pen = ImageDraw.Draw(image)
+        for (a, b), weight in zip(x, r):
+            c, d, s = (a - left) * dots, (top - b) * dots, 7
+            pen.ellipse((c - s, d - s, c + s, d + s), fill=tuple(int(v) for v in weight @ base) + (190,))
+        image.resize((image.width // 2, image.height // 2), Image.LANCZOS).save(HERE / "data" / ("mixture_%s.png" % tone), optimize=True)
+    ellipses = ""
+    for (a, b), s in zip(data["mean"], np.array(data["covariance"])):
+        values, vectors = np.linalg.eigh(s)
+        turn = np.degrees(np.arctan2(vectors[1, 1], vectors[0, 1]))
+        ellipses += r"\draw[ink, line width=1.1pt, rotate around={%.2f:(%.3f,%.3f)}] (%.3f,%.3f) ellipse (%.3f and %.3f);" % (
+            turn, a * unit, b * unit, a * unit, b * unit, 2 * unit * values[1] ** 0.5, 2 * unit * values[0] ** 0.5)
+    picture("mixture", lambda tone: r"\begin{tikzpicture}\node[anchor=south west, inner sep=0pt] at (%.3f,%.3f) {\includegraphics[width=%.3fcm]{mixture_%s.png}};" % (
+        left * unit, bottom * unit, (right - left) * unit, tone) + ellipses + r"\end{tikzpicture}", FIGURES, graphics=HERE / "data")
+
+
+# ---------- the specific heat of the Ising model on tori, from 3 x 3 to 6 x 6 spins ----------
+def ising():
+    data = json.loads((HERE / "data" / "ising.json").read_text())
+    wide, high, first, last, top = 9.0, 5.6, 1.25, 5.0, 1.2
+    x, y = (lambda v: wide * (v - first) / (last - first)), (lambda c: high * (c + 0.05) / (top + 0.05))
+    curves = "".join(r"\draw[hot!%d!paper, line width=1.2pt] %s;" % (share, " -- ".join("(%.3f,%.3f)" % (x(a), y(c)) for a, c in data[size] if first <= a <= last))
+                     for size, share in (("3", 40), ("4", 60), ("5", 80), ("6", 100)))
+    ticks = "".join(r"\draw[dim] (%.3f,0) -- +(0,-0.1); \node[below] at (%.3f,-0.12) {$%d$};" % (x(v), x(v), v) for v in (2, 3, 4, 5))
+    ticks += "".join(r"\draw[dim] (0,%.3f) -- +(-0.1,0); \node[left] at (-0.12,%.3f) {$%d$};" % (y(v), y(v), v) for v in (0, 1))
+    critical = 2 / np.log(1 + 2 ** 0.5)
+    picture("ising", r"\begin{tikzpicture}[line width=0.5pt]" + r"\draw[dim, dashed] (%.3f,0) -- (%.3f,%s);" % (x(critical), x(critical), high) + curves
+            + r"\draw[dim] (0,0) rectangle (%s,%s);" % (wide, high) + ticks + r"\node[right] at (%.3f,%.3f) {$T_{\rm c}$};" % (x(critical), high - 0.35)
+            + r"\node[right, hot] at (%.3f,%.3f) {\small $6\times6$}; \node[hot!40!paper] at (%.3f,%.3f) {\small $3\times3$};" % (x(2.5), y(1.09), x(2.5), y(0.52))
+            + r"\node at (%s,-0.85) {$T/J$}; \node[rotate=90] at (-0.75,%s) {$C/N$};\end{tikzpicture}" % (wide / 2, high / 2), FIGURES)
+
+
+# ---------- the Yang-Baxter equation: a line moved across the crossing of two others ----------
+def yang_baxter():
+    side = lambda x: (r"\begin{tikzpicture}[line width=0.7pt, baseline=0.82cm]\draw (0,0) -- (3,1.8); \draw (0,1.8) -- (3,0); \draw (%s,-0.35) -- (%s,2.15);" % (x, x)
+                      + "".join(r"\fill (%.2f,%.2f) circle (0.055);" % c for c in ((1.5, 0.9), (x, 0.6 * x), (x, 1.8 - 0.6 * x)))
+                      + r"\node[left, inner sep=2pt] at (0,0) {\small 1}; \node[left, inner sep=2pt] at (0,1.8) {\small 2}; \node[below, inner sep=3pt] at (%s,-0.35) {\small 3};\end{tikzpicture}" % x)
+    drawing("yang_baxter", side(0.75) + r"\quad$=$\quad " + side(2.25), FIGURES)
+
+
+mixture()
+ising()
+yang_baxter()
