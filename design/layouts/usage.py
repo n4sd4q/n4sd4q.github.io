@@ -11,7 +11,7 @@ USAGE = re.compile(r'^(?:\w+`)*(%s)::usage\s*=\s*"((?:[^"\\]|\\.)*)"|^\(\* -{10,
 GREEK = dict(zip("Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Kappa Lambda Mu Nu Xi Pi Rho Sigma Tau Phi CurlyPhi Chi Psi Omega".split(), "αβγδϵζηθκλμνξπρστϕφχψω"))
 CHARACTERS = dict(GREEK, CapitalGamma="Γ", CapitalDelta="Δ", CapitalTheta="Θ", CapitalLambda="Λ", CapitalSigma="Σ", CapitalPhi="Φ", CapitalPsi="Ψ", CapitalOmega="Ω",
                   ADoubleDot="ä", EAcute="é", CenterDot="·", Conjugate="*", Dagger="†", Dash="–", DownArrow="↓", UpArrow="↑", Ellipsis="…", Integral="∫", PartialD="∂",
-                  PlusMinus="±", Rule="->", Times="×", SmallCircle="∘", ScriptCapitalF="ℱ", ScriptCapitalG="𝒢", ScriptL="ℓ")
+                  PlusMinus="±", HBar="ħ", Rule="->", Times="×", SmallCircle="∘", ScriptCapitalF="ℱ", ScriptCapitalG="𝒢", ScriptL="ℓ")
 ATOM = re.compile(r"\$?[^\W\d_][^\W_]*(?:`[^\W\d_][^\W_]*)*`?|\d+(?:\.\d+)?")          # a name, perhaps with its context, or a number
 JOINED = re.compile(r"\s*(?:->|:>|/\.|\*\*|==|<>)\s*")                                    # what holds two pieces of code together
 

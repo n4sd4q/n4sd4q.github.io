@@ -1,7 +1,7 @@
 # The page that gathers the packages: its own words; the rest comes from the content of each package.
 name = "n4sd4q"
 title = "Packages for theoretical physics"
-lead = "Three packages for the Wolfram Language. One writes as on the blackboard, a sum over indices, a Hamiltonian, an interaction, and gets the result in the same form."
+lead = "Three packages for Mathematica: Feynman diagrams for condensed-matter theory, fermion operators, Einstein summation. A line of input is close to the formula, and the result can be exact and symbolic."
 about = "Written by Nazzareno Africani, SISSA, Trieste. Free software (GPL-3): each package is installed with one line, and its site has guides, a list of the functions and the manual."
 url = "https://n4sd4q.github.io/"
 repository = "https://github.com/n4sd4q"

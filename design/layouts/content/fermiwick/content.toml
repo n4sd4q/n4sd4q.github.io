@@ -335,7 +335,7 @@ paragraphs = [
 
 [[documents]]
 name = "Guides"
-what = "Writing operators, declaring a state, mean field, exact diagonalisation, effective Hamiltonians; questions and answers"
+what = "Writing operators, declaring a state, mean field, superconductors, effective Hamiltonians, open systems, exact diagonalisation; questions and answers"
 kind = "Web pages"
 url = "https://n4sd4q.github.io/FermiWick/guides/index.html"
 
@@ -347,14 +347,14 @@ url = "https://n4sd4q.github.io/FermiWick/guides/functions.html"
 
 [[documents]]
 name = "Showcase"
-what = "From the anticommutation relations to Hubbard clusters solved exactly"
+what = "Worked examples: Wick’s theorem, mean field, Gutzwiller projectors, strong coupling, small clusters"
 kind = "PDF, 18 pages"
 url = "https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf"
 
 [[documents]]
 name = "Manual"
 what = "Every function, option and convention, with examples"
-kind = "PDF, 16 pages"
+kind = "PDF, 17 pages"
 url = "https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf"
 
 [[documents]]
