@@ -93,7 +93,7 @@ r = Table[PDF[g, p], {p, x}, {g, gauss}]; r = r/Total[r, {2}];
 d = Table[p - m, {p, x}, {m, μ}];
 Σ = Einsum["nk,nki,nkj->kij", r, d, d]/Total[r];
 Graphics[{Transpose[{Blend[{Red, Blue, Orange}, #] & /@ r, Point /@ x}], Thick,
-  MapThread[Circle[#1, 2 Sqrt[Eigenvalues[#2]]] &, {μ, Σ}]}]'''
+  EdgeForm[Thick], FaceForm[None], MapThread[Ellipsoid[#1, 4 #2] &, {μ, Σ}]}]'''
 check = "Head[result] === Graphics && Max[Abs[Σ - Table[Sum[r[[n, k]] KroneckerProduct[d[[n, k]], d[[n, k]]], {n, Length[x]}]/Total[r[[All, k]]], {k, 3}]]] < 10^-12"
 
 [[examples]]
