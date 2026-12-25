@@ -32,6 +32,7 @@ label = "Network"
 caption = "The effective Hamiltonian applied to the tensor *A* of one site, which the eigensolver of DMRG repeats at every step ([White 1992](https://doi.org/10.1103/PhysRevLett.69.2863), [Schollwöck 2011](https://doi.org/10.1016/j.aop.2010.09.012)): *L* and *R* are the parts of the chain to the left and to the right, *W* is the matrix-product operator. With bonds of dimension *D*, applying *L*, *W* and *R* to *A* one after the other costs *D*^3^; building the matrix first would cost *D*^4^"
 whole = """
 Needs["Summa`"]
+(* every complete input of this page is for a new session: the others give other meanings to the same names, as L, A, W, R *)
 (* four tensors with the dimensions a, b = 4, w, v = 3, s, t = 2, c, d = 4 *)
 {L, A, W, R} = RandomReal[{-1, 1}, #] & /@ {{4, 3, 4}, {4, 2, 4}, {3, 2, 2, 3}, {4, 3, 4}};
 T = Einsum["awc,asb,wstv,bvd->ctd", L, A, W, R];
@@ -52,7 +53,7 @@ x = ground[Einsum["awc,asxb,wstv,vxyz,bzd->ctyd",
     Einsum["asxb->(as)(xb)", x], UpTo[24]];'''
 result = "entropy"
 label = "Entanglement entropy"
-text = "The density-matrix renormalisation group with two sites: the effective Hamiltonian is applied to the tensor of two neighbouring spins until it gives the lowest state, a singular value decomposition separates them, and the procedure moves along the chain and back. At the critical field the entropy of a part of an open chain grows with the logarithm of its length, with the coefficient *c*/6 ([Calabrese and Cardy 2004](https://doi.org/10.1088/1742-5468/2004/06/P06002)); the central charge of the Ising model is *c* = 1/2, that of the curve. For another chain with nearest-neighbour couplings one changes the matrix-product operator `W` and the vectors at the two ends."
+text = "The density-matrix renormalisation group with two sites: the effective Hamiltonian is applied to the tensor of two neighbouring spins until it gives the lowest state (`ground`, a few lines of the complete input), a singular value decomposition separates them, and the procedure moves along the chain and back. At the critical field the entropy of the first *l* spins of an open chain grows with the logarithm of *l*, with the coefficient *c*/6 ([Calabrese and Cardy 2004](https://doi.org/10.1088/1742-5468/2004/06/P06002)); the central charge of the Ising model is *c* = 1/2, that of the curve. For another chain of spins ½ with nearest-neighbour couplings one changes the matrix-product operator `W`, the vectors at the two ends and the starting state: for the Heisenberg antiferromagnet the Néel state, since the state with all the spins up is an eigenstate."
 whole = '''
 Needs["Summa`"]
 (* the Ising chain H = -Σ XX - Σ Z at its critical field, with open ends; the matrix-product operator W has the indices w, s, t, v *)
@@ -92,7 +93,7 @@ vb = Einsum["kna,kab,kmb->knm", Conjugate[u], v, u];
 σ = 8/(L^2 area) Re[Einsum["knm,kmn,knmw->w", vb, vb, W]]'''
 result = "conductivity"
 label = "The conductivity (real part), in units of π*e*^2^/2*h*"
-text = "The Kubo formula for the two bands of the honeycomb lattice: the velocity between the Bloch states at every momentum, then the sum over the transitions. *N* is the number of momenta and *A* the area of the unit cell; the array `W` contains the occupations and π*δ*/*ω*, with the delta function broadened into a Lorentzian. At low frequency the conductivity is π*e*^2^/2*h*, without any parameter of the material, which makes one layer of carbon absorb 2.3% of white light ([Nair et al. 2008](https://doi.org/10.1126/science.1156965)). The peak at *ħω* = 2*t* is the van Hove singularity; in the visible the constant is changed by a few percent only ([Stauber, Peres and Geim 2008](https://doi.org/10.1103/PhysRevB.78.085432))."
+text = "The Kubo formula for the two bands of the honeycomb lattice: the velocity between the Bloch states at every momentum, then the sum over the transitions. *N* is the number of momenta and *A* the area of the unit cell, the prefactor contains the two spins, and *ħ* = 1; the array `W` contains the occupations and π*δ*/*ω*, with the delta function broadened into a Lorentzian. At low frequency the conductivity is π*e*^2^/2*h*, without any parameter of the material, which makes one layer of carbon absorb 2.3% of white light ([Nair et al. 2008](https://doi.org/10.1126/science.1156965)). The peak at *ħω* = 2*t* is the van Hove singularity ([Stauber, Peres and Geim 2008](https://doi.org/10.1103/PhysRevB.78.085432)); it raises the conductivity already in the visible, by a few percent in the red and by more than ten in the violet."
 whole = '''
 Needs["Summa`"]
 (* graphene: hopping t = 1, bonds of length 1; L^2 momenta, the matrix element f of H(k), its derivative in kx *)
@@ -191,7 +192,7 @@ code = '''
 Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb",
   Sequence @@ tables, {1, 0}, {1, 0}]'''
 result = '$P(\text{tuberculosis})=0.09\,,\quad P(\text{lung cancer})=0.10\,,\quad P(\text{bronchitis})=0.81$'
-text = "The network of [Lauritzen and Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x): a visit to Asia, smoking, three diseases, an X-ray, shortness of breath. Every conditional probability is a tensor, and each observation is one more vector, here for a patient who has been in Asia and is short of breath. Summing the other variables one at a time is variable elimination, and its order is the order of the contractions. With the maximum in place of the sum the same network gives the most probable state of all the variables together: a smoker with bronchitis, without tuberculosis or cancer, and with a negative X-ray."
+text = "The network of [Lauritzen and Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x): a visit to Asia, smoking, three diseases, an X-ray, shortness of breath; *e* says whether there is tuberculosis or lung cancer. Every conditional probability is a tensor, and each observation is one more vector, here for a patient who has been in Asia and is short of breath. Summing the other variables one at a time is variable elimination, and its order is the order of the contractions. With the maximum in place of the sum the same network gives the most probable state of all the variables together: a smoker with bronchitis, without tuberculosis or cancer, and with a negative X-ray."
 whole = '''
 Needs["Summa`"]
 (* the tables, from the probabilities of "yes": the first value of each variable is "yes", the second "no" *)
@@ -219,7 +220,7 @@ code = '''
 Einsum["adm,ban,cbo,dcp->mnop", rd, dl, lu, ur]'''
 result = "ising"
 label = "The specific heat of 2^20^ spins (points) and of the infinite lattice (line)"
-text = "The tensor of each spin is cut into two by a singular value decomposition, along one diagonal or the other on the two sublattices, and the four halves around a square make the tensor of a lattice with half the sites ([Levin and Nave 2007](https://doi.org/10.1103/PhysRevLett.99.120601)). Twenty steps, with twelve singular values kept, contract the partition function of 2^20^ spins. The truncation is seen only next to the critical temperature of [Onsager (1944)](https://doi.org/10.1103/PhysRev.65.117), where correlations extend over all lengths."
+text = "The tensor of each spin is cut into two by a singular value decomposition, along one diagonal or the other on the two sublattices, and the four halves around a square make the tensor of a lattice with half the sites ([Levin and Nave 2007](https://doi.org/10.1103/PhysRevLett.99.120601)). Twenty steps, with twelve singular values kept, contract the partition function of 2^20^ spins. The points leave the curve only next to the critical temperature of [Onsager (1944)](https://doi.org/10.1103/PhysRev.65.117): there the second difference in *β*, from which they are computed, rounds the peak, and the truncation, largest where correlations extend over all lengths, adds a smaller error."
 whole = '''
 Needs["Summa`"]
 (* a tensor with the indices up, right, down, left is cut into two, with the 12 largest singular values *)
@@ -305,7 +306,7 @@ rows = [
   ["Grouped indices", "Parentheses in the result join indices into one, and an index written twice puts the result on a diagonal.", "The Ising model by tensor renormalisation"],
   ["[Drawings](https://n4sd4q.github.io/Summa/guides/diagrams.html)", "`EinsumDiagram` draws the network, `EinsumTree` the tree of the contractions with the cost of every step.", "The effective Hamiltonian of DMRG"],
   ["[Gradients](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#the-factors-of-a-tensor)", "`EinsumGradient` is the derivative with respect to a tensor, that is the network without it: its environment in a tensor network, or the right-hand side of the linear equations of a least-squares fit."],
-  ["[Other sums and products](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#shortest-paths)", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and the ground-state energy of a classical model, such as the Ising model, with `{Max, Times}` the most probable state of a Bayesian network.", "The chest clinic: inference in a Bayesian network"],
+  ["[Other sums and products](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#shortest-paths)", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and the ground-state energy of a classical model, such as the Ising model, with `{Max, Times}` the probability of the most probable state of a Bayesian network.", "The chest clinic: inference in a Bayesian network"],
 ]
 
 [[sections]]
@@ -332,7 +333,7 @@ rows = [
   ['"bhqd,bhkd->bhqk"', "attention scores, for every head *h*"],
   ['"ai,bi,ci->abc"', "reconstruction from a canonical polyadic decomposition"],
   ['"abc,bi,ci->ai"', "right-hand side of the least-squares update of one of its factors (MTTKRP)"],
-  ['"abc,ai,bj,ck->ijk"', "core of a Tucker decomposition"],
+  ['"abc,ai,bj,ck->ijk"', "core of a Tucker decomposition, for factors with orthonormal columns"],
 ]
 
 [[sections]]
