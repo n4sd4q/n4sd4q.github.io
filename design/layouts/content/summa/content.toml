@@ -53,14 +53,14 @@ x = ground[Einsum["awc,asxb,wstv,vxyz,bzd->ctyd",
     Einsum["asxb->(as)(xb)", x], UpTo[24]];'''
 result = "entropy"
 label = "Entanglement entropy"
-text = "The density-matrix renormalisation group with two sites: the effective Hamiltonian is applied to the tensor of two neighbouring spins until it gives the lowest state (`ground`, a few lines of the complete input), a singular value decomposition separates them, and the procedure moves along the chain and back. At the critical field the entropy of the first *l* spins of an open chain grows with the logarithm of *l*, with the coefficient *c*/6 ([Calabrese and Cardy 2004](https://doi.org/10.1088/1742-5468/2004/06/P06002)); the central charge of the Ising model is *c* = 1/2, that of the curve. For another chain of spins ½ with nearest-neighbour couplings one changes the matrix-product operator `W`, the vectors at the two ends and the starting state: for the Heisenberg antiferromagnet the Néel state, since the state with all the spins up is an eigenstate."
+text = "The density-matrix renormalisation group with two sites: the effective Hamiltonian is applied to the tensor of two neighbouring spins until it gives the lowest state (`ground`, a few lines of the complete input), a singular value decomposition separates them, and the procedure moves along the chain and back. At the critical field the entropy of the first *l* spins of an open chain grows with the logarithm of *l*, with the coefficient *c*/6 ([Calabrese and Cardy 2004](https://doi.org/10.1088/1742-5468/2004/06/P06002)); the central charge of the Ising model is *c* = 1/2, that of the curve. For another chain of spins ½ with couplings between neighbours one changes the matrix-product operator `W` and the vectors at the two ends; the matrix of its Hamiltonian must be real, as for the XYZ chain."
 whole = '''
 Needs["Summa`"]
 (* the Ising chain H = -Σ XX - Σ Z at its critical field, with open ends; the matrix-product operator W has the indices w, s, t, v *)
 n = 64; bond = 24; {one, X, Z} = N[PauliMatrix[{0, 1, 3}]]; o = 0. one;
 W = Transpose[{{one, o, o}, {X, o, o}, {-Z, -X, one}}, {1, 4, 2, 3}];
 (* the lowest state in the space of x, H x, ..., H^4 x *)
-ground[h_, x_] := Module[{V = Orthogonalize[Flatten /@ NestList[h[#]/Norm[Flatten[#]] &, x, 4]], e, c},
+ground[h_, x_] := Module[{V = Select[Orthogonalize[Flatten /@ NestList[h[#]/Norm[Flatten[#]] &, x, 4]], Norm[#] > 0.5 &], e, c},
    {e, c} = Eigensystem[V . Transpose[Flatten[h[ArrayReshape[#, Dimensions[x]]]] & /@ V]];
    energy = Min[e]; ArrayReshape[Normalize[c[[First[Ordering[e]]]] . V], Dimensions[x]]];
 (* two neighbouring tensors are optimised together, then separated by a singular value decomposition *)
@@ -74,12 +74,12 @@ update[i_, right_] := Module[{x, u, s, v},
    If[right,
     A[i] = u; A[i + 1] = Einsum["a,asb->asb", s, v]; L[i + 1] = Einsum["awc,asb,wstv,ctd->bvd", L[i], u, W, u],
     A[i] = Einsum["asb,b->asb", u, s]; A[i + 1] = v; R[i + 1] = Einsum["asb,wstv,bvd,ctd->awc", v, W, R[i + 2], v]]];
-(* from the state with all the spins up: five sweeps to the right and back *)
-Do[A[i] = {{{1.}, {0.}}}, {i, n}]; L[1] = {{{0.}, {0.}, {1.}}}; R[n + 1] = {{{1.}, {0.}, {0.}}};
+(* from spins turned in different directions, a state without symmetries: five sweeps to the right and back *)
+Do[A[i] = {{{Cos[1. i]}, {Sin[1. i]}}}, {i, n}]; L[1] = {{{0.}, {0.}, {1.}}}; R[n + 1] = {{{1.}, {0.}, {0.}}};
 Do[R[i] = Einsum["asb,wstv,bvd,ctd->awc", A[i], W, R[i + 1], A[i]], {i, n, 3, -1}];
 Do[Do[update[i, True], {i, n - 1}]; Do[update[i, False], {i, n - 1, 1, -1}], 5];
 (* the entropy of the first l spins, and the law of a critical chain with c = 1/2 *)
-Show[ListPlot[Table[{l, entropy[l]}, {l, n - 1}], PlotRange -> {0, 0.6}, AxesLabel -> {"l", "S(l)"}],
+Show[ListPlot[Table[{l, entropy[l]}, {l, n - 1}], PlotRange -> {0, All}, AxesLabel -> {"l", "S(l)"}],
   Plot[entropy[n/2] + Log[Sin[π l/n]]/12, {l, 0.5, n - 0.5}]]'''
 check = '''Head[result] === Graphics && Abs[energy - (1 - 1/Sin[π/(4 n + 2)])] < 10^-6 && Abs[entropy[n/2] - 0.545827] < 10^-5'''
 
@@ -360,7 +360,7 @@ paragraphs = [
   author  = {Africani, Nazzareno},
   title   = {{Summa}: {Einstein} summation (einsum)
         for the {Wolfram} {Language}},
-  version = {1.1.2},
+  version = {1.1.3},
   year    = {2026},
   url     = {https://github.com/n4sd4q/Summa}
 }"""],
@@ -418,10 +418,10 @@ Under each input is the output of the package."""
 
 [install]
 # the version that is released together with this page
-facts = "Version 1.1.2."
+facts = "Version 1.1.3."
 note = "Mathematica 12.1 or later; no dependencies. Free software (GPL-3). For a single matrix product `Dot` is all one needs."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/Summa/releases/download/v1.1.2/Summa-1.1.2.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/Summa/releases/download/v1.1.3/Summa-1.1.3.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["Summa`"]' },
 ]
 
