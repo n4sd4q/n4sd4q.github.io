@@ -53,13 +53,13 @@ x = ground[Einsum["awc,asxb,wstv,vxyz,bzd->ctyd",
     Einsum["asxb->(as)(xb)", x], UpTo[24]];'''
 result = "entropy"
 label = "Entanglement entropy"
-text = "The density-matrix renormalisation group with two sites: the effective Hamiltonian is applied to the tensor of two neighbouring spins until it gives the lowest state (`ground`, a few lines of the complete input), a singular value decomposition separates them, and the procedure moves along the chain and back. At the critical field the entropy of the first *l* spins of an open chain grows with the logarithm of *l*, with the coefficient *c*/6 ([Calabrese and Cardy 2004](https://doi.org/10.1088/1742-5468/2004/06/P06002)); the central charge of the Ising model is *c* = 1/2, that of the curve. For another chain of spins ½ with couplings between neighbours one changes the matrix-product operator `W` and the vectors at the two ends; the matrix of its Hamiltonian must be real, as for the XYZ chain."
+text = "The density-matrix renormalisation group with two sites: the effective Hamiltonian is applied to the tensor of two neighbouring spins until it gives the lowest state (`ground`, a few lines of the complete input), a singular value decomposition separates them, and the procedure moves along the chain and back. At the critical field the entropy of the first *l* spins of an open chain grows with the logarithm of *l*, with the coefficient *c*/6 ([Calabrese and Cardy 2004](https://doi.org/10.1088/1742-5468/2004/06/P06002)); the central charge of the Ising model is *c* = 1/2, that of the curve. For another uniform chain of spins ½ with couplings between neighbours one changes the matrix-product operator `W` and the vectors at the two ends; the matrix of its Hamiltonian must be real, as for the XYZ chain, and a small gap needs more than five sweeps."
 whole = '''
 Needs["Summa`"]
 (* the Ising chain H = -Σ XX - Σ Z at its critical field, with open ends; the matrix-product operator W has the indices w, s, t, v *)
 n = 64; bond = 24; {one, X, Z} = N[PauliMatrix[{0, 1, 3}]]; o = 0. one;
 W = Transpose[{{one, o, o}, {X, o, o}, {-Z, -X, one}}, {1, 4, 2, 3}];
-(* the lowest state in the space of x, H x, ..., H^4 x *)
+(* the lowest state in the space of x, H x, ..., H^4 x; Select drops the zeros that Orthogonalize gives for dependent vectors *)
 ground[h_, x_] := Module[{V = Select[Orthogonalize[Flatten /@ NestList[h[#]/Norm[Flatten[#]] &, x, 4]], Norm[#] > 0.5 &], e, c},
    {e, c} = Eigensystem[V . Transpose[Flatten[h[ArrayReshape[#, Dimensions[x]]]] & /@ V]];
    energy = Min[e]; ArrayReshape[Normalize[c[[First[Ordering[e]]]] . V], Dimensions[x]]];
