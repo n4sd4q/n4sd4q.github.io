@@ -157,7 +157,7 @@ Lookup[levels, {"HeatCapacity", "Entropy"}]/6'''
 result = "heat"
 narrow = "heat_narrow"
 label = "Specific heat and entropy of a ring of six sites, per site"
-text = "The Hubbard model on a ring at half filling, at any temperature, from all its levels. At strong coupling the specific heat has two maxima, as [Shiba and Pincus (1972)](https://doi.org/10.1103/PhysRevB.5.1966) found on rings of up to six atoms: the charges freeze at a temperature proportional to *U*, where the entropy falls from log 4 towards log 2, that of free spins, and the spins at one proportional to the exchange 4*t*^2^/*U*. At small *U* the two maxima merge. `Thermodynamics` gives also the energy, the compressibility and the spin susceptibility, from the thermal fluctuations of the energy, of *N* and, if it is conserved, of *S*^z^, for any Hamiltonian that conserves the number of electrons; with symbols, on two or three sites, in closed form."
+text = "The Hubbard model on a ring at half filling, at any temperature, from all its levels. At strong coupling the specific heat has two maxima, as [Shiba and Pincus (1972)](https://doi.org/10.1103/PhysRevB.5.1966) found on rings of up to six atoms: the charges freeze at a temperature proportional to *U*, where the entropy falls from log 4 towards log 2, that of free spins, and the spins at one proportional to the exchange 4*t*^2^/*U*. At small *U* the two maxima merge. `Thermodynamics` gives also the energy, the compressibility and, if *S*^z^ is conserved, the spin susceptibility, from the thermal averages and fluctuations, for any Hamiltonian that conserves the number of electrons; with symbols, on two or three sites, in closed form."
 whole = '''
 Needs["FermiWick`"]
 ring[L_, U_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
