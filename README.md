@@ -2,16 +2,16 @@
 
 # Packages for theoretical physics
 
-Three packages for theoretical physics, in the Wolfram Language. Each one is a paclet, installed with one
-line; its showcase goes through the physics, its manual describes every function, a guided tour is a notebook to run. They are
-written by Nazzareno Africani (SISSA, Trieste) and are free software. The [website](https://n4sd4q.github.io/) shows a result of
-each.
+Three packages for theoretical physics, in the Wolfram Language. Each one is a paclet, installed with one line. Its site opens with a list
+of what one gets, with an example for each entry, and has guides that take one task at a time; the showcase goes through the physics, the
+manual describes every function, a guided tour is a notebook to run. They are written by Nazzareno Africani (SISSA, Trieste) and are free
+software. The [website](https://n4sd4q.github.io/) shows a result of each.
 
 ## FunctionalDiagrams
 
-Feynman diagrams for condensed-matter theory, from functional derivatives: the Luttinger–Ward functional, the self-energy and the
-irreducible vertex; the Bethe–Salpeter, parquet and Hedin equations, Matsubara sums, and the pictures of the diagrams. φ⁴ theory
-and QED at one loop are treated too.
+Feynman diagrams for condensed-matter theory, from functional derivatives: the self-energy, the irreducible vertex and the response
+functions of a model, *GW* and the kernel of the Bethe–Salpeter equation, the channels of the vertex, phonons, pairing, disorder; the sums
+over the Matsubara frequencies, and the pictures for a paper. φ⁴ theory and QED at one loop are treated too.
 
 [Website](https://n4sd4q.github.io/FunctionalDiagrams/) ·
 [Showcase](https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf) ·
@@ -33,8 +33,8 @@ the same expression, to solve a small cluster.
 
 ## Summa
 
-Einstein summation: tensor contractions with the syntax of `numpy.einsum`. The order of the contractions and the way of
-doing each are chosen for you, an index may be shared by any number of tensors, and the tensor network is drawn.
+Einstein summation: a sum over indices as it stands in a formula, typed as a string in the syntax of `numpy.einsum`. An index may be
+shared by any number of tensors, the entries can be symbols, the order of the contractions is chosen for you, and the network can be drawn.
 
 [Website](https://n4sd4q.github.io/Summa/) ·
 [Showcase](https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf) ·
