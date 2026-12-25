@@ -256,5 +256,10 @@ def build(page):
     examples = [COMPOSITIONS[name](page, together, ground) for (name, together), ground in zip(blocks, choose_grounds(page, blocks))]
     body = "\n".join([bar(page), opening(page), '<main>\n<div id="examples">', *examples, "</div>",
                       kit.sections(page), kit.install(page), kit.documents(page), "</main>", kit.family(page)])
+    return document(page, body)
+
+
+def document(page, body, stylesheets=("magazine.css",), script=""):
+    """The page, with the Greek letters of the typed lines only if there are some."""
     typed = "".join(re.findall(r"<code>(.*?)</code>", body, re.S))
-    return kit.document(page, "magazine.css", FONTS if typed.isascii() else FONTS + (GREEK,), body)
+    return kit.document(page, stylesheets, FONTS if typed.isascii() else FONTS + (GREEK,), body, script)

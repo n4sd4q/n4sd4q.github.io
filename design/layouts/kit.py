@@ -319,4 +319,4 @@ def document(page, stylesheet, fonts, body, script="", classes=""):
 </body>
 </html>
 """ % (page.name, bare(page.title), html.escape(bare(page.lead), quote=True), shared(page, "%s: %s" % (page.name, bare(page.title)), bare(page.lead)), icon, faces(*fonts), variables(page.colours),
-       (HERE / stylesheet).read_text(encoding="utf-8"), classes, body, COPY, script)
+       "\n".join((HERE / s).read_text(encoding="utf-8") for s in ([stylesheet] if isinstance(stylesheet, str) else stylesheet)), classes, body, COPY, script)

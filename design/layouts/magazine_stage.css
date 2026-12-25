@@ -1,0 +1,79 @@
+/* magazine_stage.css -- one example at a time on the plate beside the cover (magazine_stage.py); it comes after magazine.css.
+   Without JavaScript, and on paper, the examples are all there, one under the other. */
+.stage .over { margin-top: 30px; font: italic 400 var(--small)/1 Text, Palatino, serif; opacity: 0.86; }
+.stage .cover ul { margin-top: 10px; }
+.stage .contents a { margin-inline: -8px; padding-inline: 8px; }
+.stage .contents a[aria-selected="true"] { background: #fff; border-color: #fff; color: var(--main); text-decoration: none; }
+.stage .plate + .plate { border-top: 1px solid var(--line); }
+.stage .plate h2 { --title: 32px; margin-bottom: 22px; }
+.stage .plate .comment { margin-top: 24px; }
+.turns { display: flex; justify-content: space-between; gap: 24px; margin-top: 30px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); font: 500 17px/1.25 Titling, Georgia, serif; }
+.turn { max-width: 46%; text-decoration: none; }
+.turn:hover { text-decoration: underline; }
+.turn span { display: block; margin-bottom: 4px; font: italic 400 var(--small)/1 Text, Palatino, serif; opacity: 0.86; }
+.turn.on { margin-left: auto; text-align: right; }
+
+/* the examples not chosen: closed, but the search of the browser finds the words that they have (hidden="until-found") */
+.stage.one .plate { border-top: 0; }
+.stage.one .plate[hidden] { display: none; }
+@supports (content-visibility: hidden) { .stage.one .plate[hidden="until-found"] { display: block; padding-block: 0; content-visibility: hidden; } }
+.stage:not(.one) .turns { display: none; }
+
+@media (min-width: 960px) {
+  .stage .cover { display: block; padding-block: 0.44rem 0.5rem; }
+  .stage .stays { height: 100%; }
+  .stage nav { position: sticky; top: 0.24rem; padding-top: 0.3rem; }                       /* the contents stay in sight beside a long example */
+  .stage .over { margin: 0; }
+  .stage .cover ul { margin-top: 0.12rem; }
+  .stage .contents a { margin-inline: -0.09rem; padding-inline: 0.09rem; }
+  .stage .plate { grid-template-rows: repeat(4, auto) 1fr auto; padding-top: 0.42rem; }
+  .stage .plate h2 { --title: 0.42rem; --room: 7.4rem; margin-bottom: 0.26rem; }
+  .stage .plate .comment { margin-top: 0.26rem; }
+  .stage .plate .result > .drawn { max-height: none; }
+  .stage.one .plate:not([hidden]) { min-height: 100%; }
+  /* what the package does, in two columns: the installation is one turn of the wheel away */
+  .terms .wrap { display: block; }
+  .terms header { display: grid; grid-template-columns: calc(6 * var(--column)) minmax(0, 1fr); align-items: end; padding: 0; margin-bottom: 0.36rem; }
+  .terms .lead { margin: 0; }
+  .terms dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.4rem; }
+  .terms dl > div { display: block; padding: 0.12rem 0 0.16rem; }
+  .terms dt { margin-bottom: 0.03rem; font-size: max(19px, 0.23rem); }
+  .turns { align-self: end; margin-top: 0.3rem; padding-top: 0.12rem; font-size: max(16px, 0.19rem); }
+}
+
+@media print {
+  .stage .plate[hidden], .stage .plate[hidden="until-found"] { display: block; padding-block: 20px; content-visibility: visible; }
+  .turns { display: none; }
+}
+
+/* ---------- the panel of magazine_below.py ---------- */
+.below { border-top: 1px solid var(--line); }
+.below .cover h2 { --title: 40px; }
+.below .contents a { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.below .contents a[aria-selected="true"] { background: var(--main); border-color: var(--main); color: #fff; }
+
+/* ---------- the cards of magazine_cards.py ---------- */
+.ways { display: flex; gap: 24px; margin-top: 26px; font: 500 20px/1.2 Titling, Georgia, serif; }
+.cards { padding: 48px var(--edge) 56px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 22px; margin-top: 26px; }
+.card { display: grid; grid-template-rows: auto 1fr; gap: 14px; min-height: 230px; padding: 12px 10px 22px; border-top: 1px solid var(--ink); text-decoration: none; }
+.card:hover { background: var(--tint); }
+.card h3 { margin: 0; font: 800 20px/1.15 Titling, Georgia, serif; }
+.card .small { display: grid; align-items: center; justify-items: center; min-width: 0; }
+.card .drawn { margin: 0; }
+.sheet { width: min(100vw, 900px); max-width: none; max-height: 92vh; padding: 0; border: 0; color: var(--ink); }
+.sheet::backdrop { background: rgba(10, 5, 12, 0.62); }
+.sheet .plate { min-height: 0; }
+.shut { position: sticky; top: 0; z-index: 1; float: right; height: 40px; padding: 0 18px 2px; border: 0; background: var(--ink); color: #fff; font: 500 18px/1 Titling, Georgia, serif; cursor: pointer; }
+@media (min-width: 960px) {
+  .below { display: grid; grid-template-columns: calc(var(--edge) + 4 * var(--column)) minmax(0, 1fr); min-height: 0; }
+  .below .cover { padding: 0.6rem 0.2rem 0.5rem var(--edge); }
+  .below .cover ul { columns: 1; }
+  .below .plate { padding-top: 0.6rem; }
+  .cards { padding-block: 0.76rem; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.3rem; margin-top: 0.4rem; }
+  .card { min-height: 2.6rem; padding: 0.12rem 0.1rem 0.24rem; }
+  .card h3 { font-size: max(19px, 0.23rem); }
+  .sheet { width: 9rem; }
+  .sheet .plate { display: grid; --reach-right: 0.36rem; padding-right: 0.36rem; }
+}
