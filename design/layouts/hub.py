@@ -41,7 +41,9 @@ def build(file, letters="exhibition", site=False):
     family, weight, fallback = LETTERS[letters.split("_")[0]]               # magazine_stage has the letters of magazine
     style = '%s\n%s\n:root{--titles:"%s",%s;--weight:%d}\n%s' % (kit.faces("%s %d" % (family, weight), "Text 400", "Text 400i", *(["Mono 500"] + ["Code 500"])), "", family, fallback, weight,
                                                               (kit.HERE / "hub.css").read_text(encoding="utf-8"))
-    icon = base64.b64encode((kit.HERE.parents[1] / "logos" / "Hub_badge.svg").read_bytes()).decode()
+    # the icon of the tab is the page itself: a band for each package, in its colour
+    bands = "".join('<rect y="%d" width="30" height="10" fill="%s"/>' % (10 * k, page.colours.main) for k, page in enumerate(packages))
+    icon = base64.b64encode(('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30">%s</svg>' % bands).encode()).decode()
     return """<!doctype html>
 <html lang="en">
 <head>

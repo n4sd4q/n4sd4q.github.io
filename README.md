@@ -1,5 +1,3 @@
-<img src="logos/Hub_badge.svg" align="right" width="88" alt="The mark of the packages: a plaquette of four sites, hoppings along the sides and an interaction along a diagonal">
-
 # Packages for theoretical physics
 
 Three packages for theoretical physics, in the Wolfram Language. Each one is a paclet, installed with one line. Its site opens with a list
