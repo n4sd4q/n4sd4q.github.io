@@ -1,5 +1,6 @@
 """The figures of the page of FermiWick:  python3 make_figures.py
-The numbers of the opening are in data/bands.json, written by data/bands.wl: the complete input of the page, in parts."""
+The numbers of the opening are in data/bands.json, written by the programs of data/bands: the levels that an added or a removed electron reaches, with their weights,
+for 69 momenta."""
 import json
 import sys
 from pathlib import Path
@@ -26,11 +27,27 @@ def coloured(values, top):
 
 
 # ---------- A(k, w) on the path Gamma - X - M - Gamma, and the density of states on the same axis of the energies ----------
-def bands(name, source, top):
-    data = json.loads((DATA / source).read_text())
-    path, dos, energy = (np.array(data[key]) for key in ("path", "dos", "energy"))
+def images(k):
+    """How many momenta of a mesh are equivalent to k by the symmetries of the square; k in units of pi/16."""
+    x, y = k
+    return len({(a % 32, b % 32) for s in (1, -1) for t in (1, -1) for a, b in ((s * x, t * y), (t * y, s * x))})
+
+
+def bands(name, source, top, broadening=0.15):
+    levels = {tuple(m["k"]): (np.array(m["poles"]), np.array(m["weights"])) for m in json.loads((DATA / source).read_text())}
+    energy = np.linspace(-top, top, 361)
+
+    def spectrum(k):                                                    # every level a Lorentzian
+        poles, weights = levels[k]
+        return (weights * broadening / np.pi / ((energy[:, None] - poles) ** 2 + broadening ** 2)).sum(1)
+
+    along = [(n, 0) for n in range(17)] + [(16, n) for n in range(1, 17)] + [(n, n) for n in range(15, -1, -1)]
+    path = np.array([spectrum(k) for k in along])
+    # the density of states: 16 x 16 momenta, 45 up to the symmetries of the square
+    wedge = [(n, m) for n in range(0, 17, 2) for m in range(0, n + 1, 2)]
+    dos = sum(images(k) * spectrum(k) for k in wedge) / sum(map(images, wedge))
     # where the computed momenta are, in units of pi along the path; each one colours the columns that are nearest to it
-    at = np.concatenate([np.arange(17) / 16, 1 + np.arange(1, 17) / 16, 2 + np.sqrt(2) * np.arange(1, 25) / 24])
+    at = np.concatenate([np.arange(17) / 16, 1 + np.arange(1, 17) / 16, 2 + np.sqrt(2) * np.arange(1, 17) / 16])
     length, columns = at[-1], 1400
     nearest = np.abs(np.linspace(0, at[-1], columns)[:, None] - at[None]).argmin(1)
     image = coloured(path, np.percentile(path, 99.7))[nearest].transpose(1, 0, 2)[::-1]

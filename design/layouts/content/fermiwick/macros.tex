@@ -1,37 +1,10 @@
-% \cluster: ten sites on a tilted square of the square lattice, numbered so that the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10;
-% around it, in grey, its copies
-\newcommand{\cluster}{\vcenter{\hbox{\begin{tikzpicture}[scale=1.06]%
-  \fill[black, opacity=0.2] (-0.138,-0.046) -- (1.242,-0.506) -- (1.702,0.874) -- (0.322,1.334) -- cycle;%
-  \node[inner sep=0pt, font=\small, black!50] at (-0.46,-0.46) {6};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.00,-0.46) {7};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.46,-0.46) {8};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.92,-0.46) {9};%
-  \node[inner sep=0pt, font=\small, black!50] at (1.38,-0.46) {0};%
-  \node[inner sep=0pt, font=\small, black!50] at (1.84,-0.46) {1};%
-  \node[inner sep=0pt, font=\small, black!50] at (-0.46,0.00) {9};%
-  \node[inner sep=0pt, font=\small] at (0.00,0.00) {0};%
-  \node[inner sep=0pt, font=\small] at (0.46,0.00) {1};%
-  \node[inner sep=0pt, font=\small] at (0.92,0.00) {2};%
-  \node[inner sep=0pt, font=\small] at (1.38,0.00) {3};%
-  \node[inner sep=0pt, font=\small, black!50] at (1.84,0.00) {4};%
-  \node[inner sep=0pt, font=\small, black!50] at (-0.46,0.46) {2};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.00,0.46) {3};%
-  \node[inner sep=0pt, font=\small] at (0.46,0.46) {4};%
-  \node[inner sep=0pt, font=\small] at (0.92,0.46) {5};%
-  \node[inner sep=0pt, font=\small] at (1.38,0.46) {6};%
-  \node[inner sep=0pt, font=\small, black!50] at (1.84,0.46) {7};%
-  \node[inner sep=0pt, font=\small, black!50] at (-0.46,0.92) {5};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.00,0.92) {6};%
-  \node[inner sep=0pt, font=\small] at (0.46,0.92) {7};%
-  \node[inner sep=0pt, font=\small] at (0.92,0.92) {8};%
-  \node[inner sep=0pt, font=\small] at (1.38,0.92) {9};%
-  \node[inner sep=0pt, font=\small, black!50] at (1.84,0.92) {0};%
-  \node[inner sep=0pt, font=\small, black!50] at (-0.46,1.38) {8};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.00,1.38) {9};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.46,1.38) {0};%
-  \node[inner sep=0pt, font=\small, black!50] at (0.92,1.38) {1};%
-  \node[inner sep=0pt, font=\small, black!50] at (1.38,1.38) {2};%
-  \node[inner sep=0pt, font=\small, black!50] at (1.84,1.38) {3};%
+% \cluster: four by four sites of the square lattice, around them, in grey, their copies; beside them the two kinds of steps, as long as in the drawing
+\newcommand{\cluster}{\vcenter{\hbox{\begin{tikzpicture}[scale=0.4, line width=0.5pt]%
+  \fill[black, opacity=0.13] (-0.5,-0.5) rectangle (3.5,3.5);%
+  \foreach \x in {-1,...,4} \foreach \y in {-1,...,4} \fill[black!35] (\x,\y) circle (0.07);%
+  \foreach \x in {0,...,3} \foreach \y in {0,...,3} \fill (\x,\y) circle (0.1);%
+  \draw[-{Stealth[length=3.5pt]}] (5.3,2.6) -- +(1,0); \node[right, inner sep=0pt, font=\small] at (6.65,2.6) {$t$};%
+  \draw[-{Stealth[length=3.5pt]}] (5.3,0.3) -- +(1,1); \node[right, inner sep=0pt, font=\small] at (6.65,0.8) {$t^{\prime}$};%
   \end{tikzpicture}}}}
 % \plaquette: four sites around a square, numbered; \triangleflux: three sites around a triangle threaded by a flux
 \newcommand{\sitesat}[1]{\foreach \x/\y/\n/\a in {#1} {\fill (\x,\y) circle (0.05); \node[inner sep=2pt, font=\small, anchor=\a] at (\x,\y) {\n};}}

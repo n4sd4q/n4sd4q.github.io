@@ -2,11 +2,11 @@
 
     python3 check_examples.py summa [TITLE ...]        (all the examples, or those whose title contains one of the words)
 
-The packages are those of the repositories next to that of this file, if they are there, otherwise the installed ones. The opening of FermiWick takes some
-minutes; name the other examples to leave it out.
+The packages are those of the repositories next to that of this file, if they are there, otherwise the installed ones.
 
 Each example runs in a context of its own, in one kernel; its field `check` is an expression that must be True, where `result` is what the last line gives.
-An example that prints a message fails."""
+An example that prints a message fails. When a complete input takes hours, `until` is the beginning of the line where the check stops, and `check` goes on from what is defined
+there; it finds the folder of the page in Environment["PAGE"]. The opening of FermiWick is one, and takes some minutes: name the other examples to leave it out."""
 import json
 import os
 import subprocess
@@ -38,9 +38,11 @@ Exit[Min[failed, 1]];
 """
 
 
-def statements(code):
+def statements(code, until=""):
     """The complete input cut where Needs has been read: the names of a package are known only after it is loaded."""
     lines = code.strip().splitlines()
+    if until:
+        lines = lines[:next(k for k, line in enumerate(lines) if line.startswith(until))]
     loading = [k for k, line in enumerate(lines) if line.startswith("Needs[")]
     cut = loading[-1] + 1 if loading else 0
     return [part for part in ("\n".join(lines[:cut]), "\n".join(lines[cut:])) if part.strip()]
@@ -57,11 +59,11 @@ def main():
         print("without a complete input:", ", ".join(missing))
     paclet = HERE.parents[3] / PACLET[name]
     data = {"paclet": str(paclet) if paclet.is_dir() else "",
-            "examples": [{"title": e["title"], "lines": statements(e["whole"]), "check": e.get("check", "")} for e in examples if "whole" in e]}
+            "examples": [{"title": e["title"], "lines": statements(e["whole"], e.get("until", "")), "check": e.get("check", "")} for e in examples if "whole" in e]}
     with tempfile.TemporaryDirectory() as work:
         Path(work, "examples.json").write_text(json.dumps(data), encoding="utf-8")
         Path(work, "run.wl").write_text(RUN, encoding="utf-8")
-        run = subprocess.run(["wolfram", "-script", "run.wl"], cwd=work, env=dict(os.environ, EXAMPLES=str(Path(work, "examples.json"))))
+        run = subprocess.run(["wolfram", "-script", "run.wl"], cwd=work, env=dict(os.environ, EXAMPLES=str(Path(work, "examples.json")), PAGE=str(HERE / name)))
     sys.exit(run.returncode or bool(missing))
 
 

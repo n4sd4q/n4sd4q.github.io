@@ -24,45 +24,52 @@ line = "#EAD5E4"
 title = "Spectral function of the Hubbard model"          # its name, where the examples are chosen from a list
 short = "Hubbard model, square lattice"
 task = "Exact diagonalisation of a cluster"
-# the Hamiltonian, and beside it the cluster: ten sites on a tilted square, numbered so that the neighbours of i are i + 1 on its right and i + 3 above it
-formula = 'H=-\sum_{i\,\delta\,\sigma}t_\delta\,\bigl(c^\dagger_{i\sigma}c_{i+\delta\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad \cluster'
+# the Hamiltonian, and beside it the cluster of 4 x 4 sites
+formula = 'H=-\sum_{r\,\delta\,\sigma}t_\delta\,\bigl(c^\dagger_{r+\delta\,\sigma}c_{r\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_r(n_r-1)^2\qquad \cluster'
 code = """
-hop[steps_] := Sum[PlusHC[cDag[i, s] ** c[Mod[i + d, 10], s]],
-    {i, 0, 9}, {d, steps}, {s, $Spins}];
-H = -t hop[{1, 3}] - t′ hop[{2, 4}] +
-    U/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
-values = {t -> 1, t′ -> -0.3, U -> 8};
-half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
-SpectralFunction[LehmannGreen[H /. values, half, {ck}], ω, 0.15]"""
+t[d_] := If[Norm[d] == 1, 1, -0.3]; U = 8;
+H = -Sum[t[d] PlusHC[cDag[Mod[r + d, 4], s] ** c[r, s]],
+      {r, sites}, {d, steps}, {s, $Spins}] +
+    U/2 Sum[(nTotOp[r] - 1)^2, {r, sites}];
+half = FockSector[FockSpace[sites], "N" -> 16, "Sz" -> 0,
+    "Symmetries" -> translations];
+SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]"""
 result = "bands"
 label = "Spectral function and density of states"
-caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions, a phase on every hopping, written in the complete input ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `ck` annihilates an electron of momentum *k*: it is the sum of the `c[i, SpinUp]`, each with its phase, divided by √10. `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
+caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the cluster of 4 × 4 sites drawn above; the momenta between those of the cluster are reached with twisted boundary conditions, a phase on every hopping, written in the complete input ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones near (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `sites` and `steps` are the pairs {*x*, *y*} of the sites and of the steps to a neighbour; `translations` keeps the states of zero total momentum, among which is the ground state; `ck` annihilates an electron of momentum *k*. `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density. A momentum takes some minutes: the 69 of the figure were computed with the same method by a compiled program ([source](https://github.com/n4sd4q/n4sd4q.github.io/tree/main/design/layouts/content/fermiwick/data/bands))"
 whole = """
 Needs["FermiWick`"]
 (* every complete input of this page is for a new session: the others give other meanings to the same names, as U *)
-(* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10; along the
-   diagonals, i + 4 and i + 2. With the phase of a momentum k on every step (twisted boundary conditions) the mode of
-   zero momentum has momentum k. t = 1, t' = -0.3, U = 8 *)
-step = <|1 -> {1, 0}, 3 -> {0, 1}, 4 -> {1, 1}, 2 -> {-1, 1}|>;
-hop[d_, k_] := Sum[PlusHC[E^(I step[d] . k) cDag[i, s] ** c[Mod[i + d, 10], s]], {i, 0, 9}, {s, $Spins}];
-twisted[k_] := -hop[1, k] - hop[3, k] + 0.3 (hop[4, k] + hop[2, k]) + 8/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
-half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
+(* Four by four sites r = {x, y}, periodic. With the phase of a twist θ on every step the electrons have the momenta q + θ, q = Pi/2 {n, m} *)
+sites = Tuples[Range[0, 3], 2]; steps = {{1, 0}, {0, 1}, {1, 1}, {1, -1}};
+t[d_] := If[Norm[d] == 1, 1, -0.3]; U = 8;
+H[θ_] := -Sum[t[d] PlusHC[E^(-I θ . d) cDag[Mod[r + d, 4], s] ** c[r, s]], {r, sites}, {d, steps}, {s, $Spins}] +
+   U/2 Sum[(nTotOp[r] - 1)^2, {r, sites}];
+(* half filling: the ground state is even under the translations *)
+translations = {(Mod[# + {1, 0}, 4] &) -> 1, (Mod[# + {0, 1}, 4] &) -> 1};
+half = FockSector[FockSpace[sites], "N" -> 16, "Sz" -> 0, "Symmetries" -> translations];
 ω = Range[-9, 9, 0.05];
-spectrum[k_, mode_] := SpectralFunction[LehmannGreen[N[twisted[k]], half, {mode}], ω, 0.15];
 
-(* A(k, ω) along Γ - X - M - Γ *)
-momentum = Sum[c[i, SpinUp], {i, 0, 9}]/Sqrt[10];
-path = Join[Table[{x, 0}, {x, 0, Pi, Pi/16}], Table[{Pi, y}, {y, Pi/16, Pi, Pi/16}],
-   Table[{x, x}, {x, 23 Pi/24, 0, -Pi/24}]];
-(* a ground state and a Green's function for each momentum; for one of them, spectrum[{Pi, 0}, momentum] *)
-A = spectrum[#, momentum] & /@ path;
+(* A(k, ω), with k = q + θ and the smallest θ: the momenta that have the same twist share the ground state *)
+twist[k_] := Mod[k, Pi/2, -Pi/4];
+spectrum[k_] := spectrum[k] = With[{q = k - twist[k]},
+    SpectralFunction[LehmannGreen[H[N[twist[k]]], half, {Sum[E^(-I q . r) c[r, SpinUp], {r, sites}]/4}, "Steps" -> 160], ω, 0.15]];
 
-(* the density of states: the function of one site, averaged over the twists *)
-twists = Flatten[Table[{kx, ky}, {kx, Pi/8, Pi, Pi/4}, {ky, Pi/8, Pi, Pi/4}], 1];
-ρ = Mean[spectrum[#, c[0, SpinUp]] & /@ twists];
+(* the path Γ - X - M - Γ; for the density of states 16 x 16 momenta, 45 up to the symmetries of the square, each with the number of its images *)
+path = Join[Table[{x, 0}, {x, 0, Pi, Pi/16}], Table[{Pi, y}, {y, Pi/16, Pi, Pi/16}], Table[{x, x}, {x, 15 Pi/16, 0, -Pi/16}]];
+mesh = Flatten[Table[{x, y}, {x, 0, Pi, Pi/8}, {y, 0, x, Pi/8}], 1];
+images[{x_, y_}] := Length[Union[Mod[Flatten[Table[{{a x, b y}, {b y, a x}}, {a, {1, -1}}, {b, {1, -1}}], 2], 2 Pi]]];
+(* the ground state has ten million components: a momentum takes minutes, all of them hours; spectrum[{Pi, 0}] is one *)
+Scan[spectrum, SortBy[Union[path, mesh], N[twist[#]] &]];
+A = spectrum /@ path; ρ = Total[images[#] spectrum[#] & /@ mesh]/256;
 
 GraphicsRow[{ArrayPlot[Reverse[Transpose[A]], ColorFunction -> "SunsetColors", AspectRatio -> 3/4],
   ListLinePlot[Transpose[{ρ, ω}], AspectRatio -> 3, Axes -> False, Frame -> True]}]"""
+# the loop over the momenta takes hours: the check stops before it, and compares one momentum, whose twist has no symmetry, with the data of the figure
+until = "Scan[spectrum"
+check = '''With[{k = {12, 2}, levels = Import[FileNameJoin[{Environment["PAGE"], "data", "bands.json"}], "RawJSON"]},
+   Sort[#["k"] & /@ levels] === Sort[16 Union[path, mesh]/Pi] && Total[images /@ mesh] === 256 &&
+    With[{m = SelectFirst[levels, #["k"] === k &]}, Max[Abs[spectrum[k Pi/16] - (Total[m["weights"] 0.15/Pi/((# - m["poles"])^2 + 0.15^2)] & /@ ω)]] < 0.01]]'''
 
 [[examples]]
 title = "Ring exchange on a plaquette"

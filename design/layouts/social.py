@@ -1,4 +1,5 @@
-"""The picture that a chat or a social network shows for a link to a package, in the look of its front page: the cover on the left, the result of the opening on the right.
+"""The picture that a chat or a social network shows for a link to a package, in the look of its front page: the cover on the left, on the right the result of the opening,
+or the figure that the content calls `preview`.
 
     python3 social.py content/fermiwick OUT.png            1280 x 640 pixels; needs Firefox
 
@@ -27,9 +28,9 @@ def picture(folder, out):
     page = kit.load(folder)
     o = page.opening
     body = '<div class="cover"><div>%s</div><h1>%s</h1><p>%s</p><p>%s</p></div><div class="result">%s</div>' % (
-        kit.logo(page), page.name, kit.prose(page.title), page.url.removeprefix("https://").rstrip("/"), kit.figure(page, o.result, "light"))
+        kit.logo(page), page.name, kit.prose(page.title), page.url.removeprefix("https://").rstrip("/"), kit.figure(page, kit.option(page, "preview", o.result), "light"))
     html = '<!doctype html><html lang="en"><meta charset="utf-8"><style>%s\n%s\n%s</style>%s</html>' % (
-        kit.faces("Titling 800", "Text 400", "Text 400i"), kit.variables(page.colours), STYLE % min(86, 1050 // len(page.name)), body)
+        kit.faces("Titling 800", "Text 400", "Text 400i"), kit.variables(page.colours), STYLE % min(86, 850 // len(page.name)), body)
     with tempfile.TemporaryDirectory() as folder_name:
         file = Path(folder_name, "social.html")
         file.write_text(html, encoding="utf-8")
