@@ -1,6 +1,8 @@
 """The figures of the page of FermiWick:  python3 make_figures.py
 The numbers of the opening are in data/bands.json, written by the programs of data/bands: the levels that an added or a removed electron reaches, with their weights,
-for 69 momenta."""
+for 69 momenta. Those of the specific heat and of the conductivity are the numbers that the showcase of the package computes with the same inputs, in the repository of FermiWick, a folder next to
+that of this one."""
+import ast
 import json
 import sys
 from pathlib import Path
@@ -85,5 +87,47 @@ def stripes():
             + r"\draw[dim, line width=0.5pt] (0,0) rectangle (%s,%s);" % (wide, high) + ticks + r"\node at (%s,-0.85) {site $x$};\end{tikzpicture}" % (wide / 2), FIGURES)
 
 
+# ---------- curves from the numbers of the showcase ----------
+SHOWCASE = HERE.parents[4] / "FermiWick/Showcase/examples"
+
+
+def frame(corner, size, x, y, xticks, yticks, xlabel, ylabel):
+    """A frame with its ticks, given as (value, label), and the function that brings a point into it."""
+    (a, b), (w, h) = corner, size
+    at = lambda u, v: (a + w * (u - x[0]) / (x[1] - x[0]), b + h * (v - y[0]) / (y[1] - y[0]))
+    code = r"\draw[dim, line width=0.5pt] (%.3f,%.3f) rectangle +(%s,%s);" % (a, b, w, h)
+    code += "".join(r"\draw[dim, line width=0.5pt] (%.3f,%.3f) -- +(0,-0.1); \node[below] at (%.3f,%.3f) {%s};" % (at(v, y[0])[0], b, at(v, y[0])[0], b - 0.12, s) for v, s in xticks)
+    code += "".join(r"\draw[dim, line width=0.5pt] (%.3f,%.3f) -- +(-0.1,0); \node[left] at (%.3f,%.3f) {%s};" % (a, at(x[0], v)[1], a - 0.12, at(x[0], v)[1], s) for v, s in yticks)
+    return code + r"\node at (%.3f,%.3f) {%s}; \node[rotate=90] at (%.3f,%.3f) {%s};" % (a + w / 2, b - 0.9, xlabel, a - 1.1, b + h / 2, ylabel), at
+
+
+def path(at, x, y, style):
+    return r"\draw[%s] %s;" % (style, " -- ".join("(%.3f,%.3f)" % at(*p) for p in zip(x, y)))
+
+
+def heat(name, stacked=False):
+    """The specific heat and the entropy of the ring for three values of U, side by side or, for a phone, one above the other."""
+    values = ast.literal_eval((SHOWCASE / "heat.dat").read_text()); x = np.arange(51) * 0.05 - 1.5; styles = ("pink, opacity=0.5", "pink", "ink")
+    ticks = [(np.log10(v), "$%s$" % v) for v in (0.1, 1, 10)]
+    one, a = frame((0, 0), (5.6, 4.4), (-1.5, 1), (-0.012, 0.72), ticks, [(v, "$%s$" % v) for v in (0, 0.2, 0.4, 0.6)], "$T/t$", "$C/L$")
+    two, b = frame((0, -6.4) if stacked else (7.6, 0), (5.6, 4.4), (-1.5, 1), (-0.03, 1.55), ticks, [(v, "$%s$" % v) for v in (0, 0.5, 1)], "$T/t$", "$S/L$")
+    curves = "".join(path(a, x, v[0], s) + path(b, x, v[1], s) for v, s in zip(values, styles))
+    levels = "".join(r"\draw[dim, line width=0.5pt, dash pattern=on 2pt off 2pt] (%.3f,%.3f) -- (%.3f,%.3f); \node[anchor=south west, inner sep=2pt] at (%.3f,%.3f) {%s};" % (*b(-1.5, v), *b(1, v), *b(-1.47, v), s)
+                     for v, s in ((np.log(2), r"$\log2$"), (np.log(4), r"$\log4$")))
+    left = 0.1 if stacked else 3.9
+    key = "".join(r"\draw[%s] (%.2f,4.85) -- +(0.5,0); \node[anchor=west, inner sep=2pt] at (%.2f,4.85) {$U=%dt$};" % (s, left + 1.95 * i, left + 1.95 * i + 0.52, u) for i, (s, u) in enumerate(zip(styles, (4, 8, 12))))
+    picture(name, r"\begin{tikzpicture}[line width=0.9pt, line join=round]" + levels + curves + one + two + key + r"\end{tikzpicture}", FIGURES)
+
+
+def light(name, wide):
+    """The conductivity of the ring of ten sites, half filled and with two holes."""
+    half, doped = ast.literal_eval((SHOWCASE / "light.dat").read_text()); w = np.arange(241) * 0.05
+    code, at = frame((0, 0), (wide, 5), (0, 12), (-0.08, 4.7), [(v, "$%d$" % v) for v in (0, 4, 8, 12)], [(v, "$%d$" % v) for v in (0, 2, 4)], r"$\omega/t$", r"$\mathrm{Re}\,\sigma(\omega)\ [e^2a/\hbar]$")
+    words = r"\node[pink, anchor=west] at (%.3f,%.3f) {two holes}; \node at (%.3f,%.3f) {half filled};" % (*at(0.45, 4.1), *at(5.95, 1.32))
+    picture(name, r"\begin{tikzpicture}[line width=0.9pt, line join=round]" + path(at, w, doped, "pink") + path(at, w, half, "ink") + code + words + r"\end{tikzpicture}", FIGURES)
+
+
 bands("bands", "bands.json", 9)
 stripes()
+heat("heat"); heat("heat_narrow", stacked=True)
+light("light", 9.4)

@@ -36,7 +36,7 @@ half = FockSector[FockSpace[sites], "N" -> 16, "Sz" -> 0,
 SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]"""
 result = "bands"
 label = "Spectral function and density of states"
-caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the cluster of 4 × 4 sites drawn above; the momenta between those of the cluster are reached with twisted boundary conditions, a phase on every hopping, written in the complete input ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones near (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `sites` and `steps` are the pairs {*x*, *y*} of the sites and of the steps to a neighbour; `translations` keeps the states of zero total momentum, among which is the ground state; `ck` annihilates an electron of momentum *k*. `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density. A momentum takes some minutes: the 69 of the figure were computed with the same method by a compiled program ([source](https://github.com/n4sd4q/n4sd4q.github.io/tree/main/design/layouts/content/fermiwick/data/bands))"
+caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the cluster of 4 × 4 sites drawn above; the momenta between those of the cluster are reached with twisted boundary conditions, a phase on every hopping, written in the complete input ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones near (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). The colours go as *A*^0.55^, so that the faint parts are seen too. `sites` and `steps` are the pairs {*x*, *y*} of the sites and of the steps to a neighbour; `translations` keeps the states of zero total momentum, among which is the ground state; `ck` annihilates an electron of momentum *k*. `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density. A momentum takes some minutes: the 69 of the figure were computed with the same method by a compiled program ([source](https://github.com/n4sd4q/n4sd4q.github.io/tree/main/design/layouts/content/fermiwick/data/bands))"
 whole = """
 Needs["FermiWick`"]
 (* every complete input of this page is for a new session: the others give other meanings to the same names, as U *)
@@ -146,22 +146,54 @@ ListLinePlot[{holes, magnetisation}, PlotMarkers -> Automatic, PlotLegends -> {"
 check = '''Head[result] =!= ListLinePlot && Abs[Total[holes] - 2] < 0.01 && magnetisation[[1]] magnetisation[[8]] < -0.05'''
 
 [[examples]]
-title = "The t–J model, with its three-site term"
-short = "t–J model with three-site term"
-task = "Schrieffer–Wolff with doping"
-formula = 'H=-t\sum_{i\sigma}\bigl(c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+U\sum_iD_i\,,\qquad P=\prod_i(1-D_i)'
+title = "Specific heat of the Hubbard model"
+short = "Specific heat of the Hubbard model"
+task = "Thermodynamics from all the levels"
+formula = 'H=-t\sum_{i\sigma}\bigl(c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\,,\qquad C=T\,\frac{\partial S}{\partial T}'
 code = '''
-hopping = -t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, 2}, {s, $Spins}];
-P = (1 - DOp[1]) ** (1 - DOp[2]) ** (1 - DOp[3]);
-SchriefferWolff[{U Sum[DOp[i], {i, 3}], hopping}, P, 2]'''
-result = '$\begin{aligned}H_{\rm eff}&=-t\sum_{i\sigma}\bigl(c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+J\sum_i\bigl(\mathbf S_i\cdot\mathbf S_{i+1}-\tfrac14\,n_in_{i+1}\bigr)\\&\quad-\frac J4\sum_{\alpha\beta}\Bigl[c^\dagger_{1\alpha}\bigl(\tfrac12\,n_2\,\delta_{\alpha\beta}-\boldsymbol\sigma_{\alpha\beta}\cdot\mathbf S_2\bigr)c_{3\beta}+\mathrm{h.c.}\Bigr]\,,\qquad J=\frac{4t^2}U\end{aligned}$'
-text = "The Hubbard model on three sites away from half filling, on the states without double occupancy, to second order in the hopping ([Chao, Spałek and Oleś, 1977](https://doi.org/10.1088/0022-3719/10/10/002)). The last term carries an electron over its neighbour, if the two form a singlet. It is of the same order as the exchange, and is often left out of the *t*–*J* model ([Ammon, Troyer and Tsunetsugu, 1995](https://doi.org/10.1103/PhysRevB.52.629))."
+six = FockSpace[Range[6]];
+levels = Thermodynamics[ring[6, 8], six, temperatures];
+Lookup[levels, {"HeatCapacity", "Entropy"}]/6'''
+result = "heat"
+narrow = "heat_narrow"
+label = "Specific heat and entropy of a ring of six sites, per site"
+text = "The Hubbard model on a ring at half filling, at any temperature, from all its levels. At strong coupling the specific heat has two maxima, as [Shiba and Pincus (1972)](https://doi.org/10.1103/PhysRevB.5.1966) found on rings of up to six atoms: the charges freeze at a temperature proportional to *U*, where the entropy falls from log 4 towards log 2, that of free spins, and the spins at one proportional to the exchange 4*t*^2^/*U*. `Thermodynamics` gives also the energy, the compressibility and the spin susceptibility, from the thermal fluctuations of the energy, of *N* and of *S*^z^, for any Hamiltonian that conserves the number of electrons; with symbols, on two or three sites, in closed form."
 whole = '''
 Needs["FermiWick`"]
-hopping = -t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, 2}, {s, $Spins}];
-P = (1 - DOp[1]) ** (1 - DOp[2]) ** (1 - DOp[3]);
-SchriefferWolff[{U Sum[DOp[i], {i, 3}], hopping}, P, 2]'''
-check = '''Head[result] === Plus && FreeQ[result, DOp]'''
+ring[L_, U_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
+   Sum[PlusHC[cDag[Mod[i, L] + 1, s] ** c[i, s]], {i, L}, {s, $Spins}];
+six = FockSpace[Range[6]]; temperatures = 10^Range[-1.5, 1., 0.05];
+curves = Table[Lookup[Thermodynamics[ring[6, U], six, temperatures], {"HeatCapacity", "Entropy"}]/6, {U, {4, 8, 12}}];
+GraphicsRow[Table[ListLogLinearPlot[Transpose[{temperatures, #}] & /@ curves[[All, q]], Joined -> True, Frame -> True,
+   PlotLegends -> {"U = 4t", "U = 8t", "U = 12t"}], {q, 2}]]'''
+check = '''Max[Abs[curves[[2, 2, -1]] - 1.362]] < 0.001 && Length[FindPeaks[curves[[2, 1]]]] === 2 && Length[FindPeaks[curves[[1, 1]]]] === 1'''
+
+[[examples]]
+title = "Conductivity of a Mott insulator"
+short = "Conductivity of a Mott insulator"
+task = "Linear response, Drude weight"
+formula = '\sigma(\omega)=\frac{ie^2}{\hbar L}\,\frac{\chi_{JJ}(\omega)+\langle\partial J/\partial A\rangle}{\omega+i0^+}\,,\qquad J=\frac{\partial H}{\partial A}'
+code = '''
+doped = Conductivity[ring[10, 8], sector[8], Identity,
+    "Period" -> 10];
+doped["DrudeWeight"]
+Pi SpectralFunction[doped, ω, 0.15]'''
+result = "light"
+label = "Real part of the conductivity, ring of ten sites, *U* = 8*t*"
+text = "The current is the derivative of the Hamiltonian with respect to a vector potential, which the package takes by itself; the ring is solved exactly, half filled and with two holes. Half filled it is an insulator: the Drude weight almost vanishes ([Kohn, 1964](https://doi.org/10.1103/PhysRev.133.A171)), and the light is absorbed above the gap. With two holes most of the weight moves to zero frequency ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `Identity` says that the coordinate of a site is its number. With two coordinates `Conductivity` gives the Hall conductivity too, and `LehmannResponse` is the response to any other field: [Thermodynamics and response](https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html)."
+whole = '''
+Needs["FermiWick`"]
+ring[L_, U_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
+   Sum[PlusHC[cDag[Mod[i, L] + 1, s] ** c[i, s]], {i, L}, {s, $Spins}];
+(* the states with zero momentum, among which are both ground states *)
+translation = (Mod[#, 10] + 1 &) -> 1;
+sector[n_] := FockSector[FockSpace[Range[10]], "N" -> n, "Sz" -> 0, "Symmetries" -> {translation}];
+light[n_] := light[n] = Conductivity[ring[10, 8], sector[n], Identity, "Period" -> 10];
+weights = {light[10]["DrudeWeight"], light[8]["DrudeWeight"]};
+ω = Range[0, 12, 0.05];
+ListLinePlot[Table[Pi SpectralFunction[light[n], ω, 0.15], {n, {10, 8}}], DataRange -> {0, 12}, PlotRange -> All,
+  PlotLegends -> {"half filled", "two holes"}]'''
+check = '''Max[Abs[weights - {0.0069, 0.6551}]] < 0.0005'''
 
 [[examples]]
 title = "Parton mean field"
@@ -275,6 +307,7 @@ rows = [
   ["[Effective Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "The Schrieffer–Wolff transformation on a degenerate low-energy subspace, to the order one asks for: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
   ["[Open systems](https://n4sd4q.github.io/FermiWick/guides/open-systems.html)", "The equations of motion of the averages under the Lindblad equation, and the steady state, with symbols for the rates.", "Current through a double quantum dot"],
   ["[Exact diagonalisation](https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html)", "Sparse matrices on the Fock space, or on its states with given *N*, *S*^z^, momentum or parity: spectra, correlations, Green’s functions, dynamical structure factors, entanglement. Without the matrix of *H*, ground states up to the Hubbard model on 4 × 4 sites at half filling. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature.", "Spectral function of the Hubbard model"],
+  ["[Thermodynamics and response](https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html)", "Entropy, specific heat, compressibility and averages at any temperature; the linear response of density, spin, current or any other operator; Drude weight, optical and Hall conductivity; the self-energy. Exact on a cluster, with numbers or symbols.", "Conductivity of a Mott insulator"],
   ["Qubits", "The Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back."],
   ["[LaTeX](https://n4sd4q.github.io/FermiWick/guides/latex-output.html)", "Any result, and Wick’s theorem written out with its contractions drawn."],
 ]
@@ -397,4 +430,6 @@ logo = "functionaldiagrams/logo.svg"
 
 [alt]
 bands = "Spectral function along Gamma, X, M, Gamma, with two Hubbard bands and a gap: the highest occupied states are halfway between M and Gamma, the lowest empty ones at X; beside it the density of states on the same energy axis"
+heat = "Specific heat and entropy per site against the temperature, on a logarithmic scale, for three values of the repulsion: at strong coupling the specific heat has two maxima, and between them the entropy is close to log 2"
+light = "Real part of the conductivity against the frequency: with two holes a peak at zero frequency, half filled three peaks above a gap"
 stripes = "The density of holes and the staggered magnetisation along sixteen sites: the holes are gathered around two of them, eight sites apart, where the magnetisation changes sign"
