@@ -271,6 +271,7 @@ GammaPP = 2 FunctionalDerivative[Delta, F[x2, x4]] /.
 EvaluateMatsubara[opposite, pair, {G -> {"Fermion", xi},
     V -> {"Instantaneous", U &}}, "SpinDegeneracy" -> 2]'''
 result = "pairing"
+narrow = "pairing_narrow"
 label = "The part for two electrons of opposite spins, and the gap on the Fermi surface"
 text = "The gap Δ and the vertex irreducible in the particle–particle channel are derivatives of Φ with respect to the anomalous propagators *F* and *F̄*; to second order, for opposite spins, Γ~pp~ has the diagrams of [Kohn and Luttinger (1965)](https://doi.org/10.1103/PhysRevLett.15.524). For a local repulsion the screening bubble cancels the two vertex corrections, and the crossed diagram leaves *U* + *U*^2^χ~0~(*k* + *k*′), with χ~0~ the susceptibility of the free electrons for one spin: a pair that scatters off spin fluctuations. On the square lattice χ~0~ is largest near (π, π), and the gap equation, solved on the Fermi surface with 0.85 electrons per site, has *d*~x²−y²~ as its leading solution ([Raghu, Kivelson and Scalapino, 2010](https://doi.org/10.1103/PhysRevB.81.224505))."
 whole = '''
@@ -538,4 +539,5 @@ screened = "The functional of G and W to third order in W, six diagrams, and its
 screened_narrow = "The functional of G and W to third order in W, six diagrams, and its derivatives: the eight diagrams of the self-energy and the eight of the polarisation"
 phonons = "Spectral function against the energy of the bare band: a sharp band that bends at the energy of the phonon, the kink, and becomes broad below it; above, the diagram of the self-energy and its formula"
 pairing = "The five diagrams of the pairing vertex to second order, and the gap on the Fermi surface of the square lattice, which changes sign across the diagonals of the Brillouin zone"
+pairing_narrow = "The five diagrams of the pairing vertex to second order, and the gap on the Fermi surface of the square lattice, which changes sign across the diagonals of the Brillouin zone"
 spin_channels = "The irreducible vertex of the Hubbard model in the density channel, three diagrams, in the magnetic channel, two, and the formula of the second"

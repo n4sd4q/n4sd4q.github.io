@@ -32,8 +32,8 @@ def sum_of(names):
 def rows(name, lines, width, after="", more=False, gap=0.95):
     """One row for each quantity: its symbol, and its sum of diagrams in a column `width` centimetres wide, followed by dots if there is more. A row can also be LaTeX between dollars."""
     dots = r"\diagramgap $+\;\cdots$" if more else ""
-    row = lambda symbol, what: r"$%s=$ & %s" % (symbol, what if isinstance(what, str) else sum_of(what) + dots + r"\rule[-17pt]{0pt}{17pt}")          # the strut keeps the next row away from the last line
-    drawing(name, r"\small\begin{tabular}{@{}r@{\hskip 5pt}P{%scm}@{}}" % width + r"\\[15pt] ".join(row(*line) for line in lines) + r"\end{tabular}" + after,
+    row = lambda symbol, what: r"$%s=$ & %s" % (symbol, what if isinstance(what, str) else sum_of(what) + dots + r"\rule[-17pt]{0pt}{17pt}")          # the strut and the space after the row keep the next one away from the last line, however deep its diagrams are
+    drawing(name, r"\small\begin{tabular}{@{}r@{\hskip 5pt}P{%scm}@{}}" % width + r"\\\noalign{\vskip 8pt}".join(row(*line) for line in lines) + r"\end{tabular}" + after,
             HERE / "figures", preamble=preamble(gap))
 
 
@@ -109,7 +109,8 @@ def phonons():
 
 
 # ---------- the pairing vertex, and the gap on the Fermi surface of the square lattice ----------
-def pairing():
+def pairing(name="pairing", formulas=r"anchor=north west, inner sep=0pt] at (-8.5,4.4)"):
+    """The diagrams of the kernel and the gap on the Fermi surface: side by side, or the diagrams above for a phone."""
     data = json.loads((HERE / "data" / "pairing.json").read_text())
     side = 4.3                                                     # centimetres: the Brillouin zone, from -pi to pi
     at = lambda k: side * (k + 1) / 2
@@ -119,8 +120,8 @@ def pairing():
         return "%d,%d,%d" % tuple((ground + (full - ground) * min(1, abs(g)) ** 0.8).round())
     dots = lambda tone: "".join(r"\definecolor{g%d}{RGB}{%s}\fill[g%d] (%.3f,%.3f) circle (0.085);" % (k, shade(tone, g), k, at(x), at(y)) for k, ((x, y), g) in enumerate(zip(data["surface"], data["gap"])))
     ticks = "".join(r"\node[below] at (%.3f,-0.05) {\small $%s$}; \node[left] at (-0.02,%.3f) {\small $%s$};" % (at(k), l, at(k), l) for k, l in ((-1, r"-\pi"), (0, "0"), (1, r"\pi")))
-    picture("pairing", lambda tone: r"\begin{tikzpicture}[line width=0.5pt]"
-            + r"\node[anchor=north west, inner sep=0pt] at (-8.5,%.3f) {\begin{tabular}{@{}r@{\hskip 5pt}P{6.2cm}@{}} $\Gamma_{\rm pp}=$ & %s\rule[-17pt]{0pt}{17pt} \\[14pt] $\Gamma_{\rm pp}=$ & $U+U^2\,\chi_0(k+k^{\prime})$ \end{tabular}};" % (side + 0.1, sum_of(["opposite"]))
+    picture(name, lambda tone: r"\begin{tikzpicture}[line width=0.5pt]"
+            + r"\node[%s {\begin{tabular}{@{}r@{\hskip 5pt}P{6.2cm}@{}} $\Gamma_{\rm pp}=$ & %s\\\noalign{\vskip 16pt} $\Gamma_{\rm pp}=$ & $U+U^2\,\chi_0(k+k^{\prime})$ \end{tabular}};" % (formulas, sum_of(["opposite"]))
             + r"\draw[dim, line width=0.3pt] (0,0) -- (%s,%s) (0,%s) -- (%s,0);" % (side, side, side, side) + dots(tone) + r"\draw[dim] (0,0) rectangle (%s,%s);" % (side, side) + ticks
             + r"\node at (%s,-0.75) {$k_x$}; \node at (-0.72,%s) {$k_y$}; \node[above] at (%s,%s) {$\Delta(\mathbf k)$};" % (side * 0.75, side * 0.75, side / 2, side)
             + "".join(r"\node at (%.3f,%.3f) {$%s$};" % (at(x), at(y), s) for x, y, s in ((0.72, 0.0, "+"), (-0.72, 0.0, "+"), (0.0, 0.72, "-"), (0.0, -0.72, "-")))
@@ -129,3 +130,4 @@ def pairing():
 
 phonons()
 pairing()
+pairing("pairing_narrow", r"anchor=south west, inner sep=0pt] at (-1.7,5.3)")
