@@ -245,7 +245,8 @@ paragraphs = [
   ["""
 @software{africani_summa,
   author  = {Africani, Nazzareno},
-  title   = {{Summa}: {Einstein} summation (einsum) for the {Wolfram} {Language}},
+  title   = {{Summa}: {Einstein} summation (einsum)
+        for the {Wolfram} {Language}},
   version = {1.1.1},
   year    = {2026},
   url     = {https://github.com/n4sd4q/Summa}
