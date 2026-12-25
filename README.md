@@ -3,7 +3,8 @@
 Three packages for theoretical physics, in the Wolfram Language. Each one is a paclet, installed with one line. Its site opens with a list
 of what one gets, with an example for each entry, and has guides that take one task at a time; the showcase goes through the physics, the
 manual describes every function, a guided tour is a notebook to run. They are written by Nazzareno Africani (SISSA, Trieste) and are free
-software. The [website](https://n4sd4q.github.io/) shows a result of each.
+software. The [website](https://n4sd4q.github.io/) shows a result of each. They work together too: [a guide](https://n4sd4q.github.io/FunctionalDiagrams/guides/from-diagrams-to-numbers.html) derives the self-energy of a
+conserving approximation with FunctionalDiagrams, sums its diagrams with Summa, and compares the result with the exact one of FermiWick.
 
 ## FunctionalDiagrams
 

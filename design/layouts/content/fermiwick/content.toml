@@ -157,16 +157,16 @@ Lookup[levels, {"HeatCapacity", "Entropy"}]/6'''
 result = "heat"
 narrow = "heat_narrow"
 label = "Specific heat and entropy of a ring of six sites, per site"
-text = "The Hubbard model on a ring at half filling, at any temperature, from all its levels. At strong coupling the specific heat has two maxima, as [Shiba and Pincus (1972)](https://doi.org/10.1103/PhysRevB.5.1966) found on rings of up to six atoms: the charges freeze at a temperature proportional to *U*, where the entropy falls from log 4 towards log 2, that of free spins, and the spins at one proportional to the exchange 4*t*^2^/*U*. `Thermodynamics` gives also the energy, the compressibility and the spin susceptibility, from the thermal fluctuations of the energy, of *N* and of *S*^z^, for any Hamiltonian that conserves the number of electrons; with symbols, on two or three sites, in closed form."
+text = "The Hubbard model on a ring at half filling, at any temperature, from all its levels. At strong coupling the specific heat has two maxima, as [Shiba and Pincus (1972)](https://doi.org/10.1103/PhysRevB.5.1966) found on rings of up to six atoms: the charges freeze at a temperature proportional to *U*, where the entropy falls from log 4 towards log 2, that of free spins, and the spins at one proportional to the exchange 4*t*^2^/*U*. At small *U* the two maxima merge. `Thermodynamics` gives also the energy, the compressibility and the spin susceptibility, from the thermal fluctuations of the energy, of *N* and, if it is conserved, of *S*^z^, for any Hamiltonian that conserves the number of electrons; with symbols, on two or three sites, in closed form."
 whole = '''
 Needs["FermiWick`"]
 ring[L_, U_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
    Sum[PlusHC[cDag[Mod[i, L] + 1, s] ** c[i, s]], {i, L}, {s, $Spins}];
 six = FockSpace[Range[6]]; temperatures = 10^Range[-1.5, 1., 0.05];
-curves = Table[Lookup[Thermodynamics[ring[6, U], six, temperatures], {"HeatCapacity", "Entropy"}]/6, {U, {4, 8, 12}}];
+curves = Table[Lookup[Thermodynamics[ring[6, U], six, temperatures], {"HeatCapacity", "Entropy"}]/6, {U, {8, 12, 16}}];
 GraphicsRow[Table[ListLogLinearPlot[Transpose[{temperatures, #}] & /@ curves[[All, q]], Joined -> True, Frame -> True,
-   PlotLegends -> {"U = 4t", "U = 8t", "U = 12t"}], {q, 2}]]'''
-check = '''Max[Abs[curves[[2, 2, -1]] - 1.362]] < 0.001 && Length[FindPeaks[curves[[2, 1]]]] === 2 && Length[FindPeaks[curves[[1, 1]]]] === 1'''
+   PlotLegends -> {"U = 8t", "U = 12t", "U = 16t"}], {q, 2}]]'''
+check = '''Max[Abs[curves[[1, 2, -1]] - 1.362]] < 0.001 && Length[FindPeaks[curves[[1, 1]]]] === 2 && Length[FindPeaks[curves[[3, 1]]]] === 2'''
 
 [[examples]]
 title = "Conductivity of a Mott insulator"
@@ -174,26 +174,25 @@ short = "Conductivity of a Mott insulator"
 task = "Linear response, Drude weight"
 formula = '\sigma(\omega)=\frac{ie^2}{\hbar L}\,\frac{\chi_{JJ}(\omega)+\langle\partial J/\partial A\rangle}{\omega+i0^+}\,,\qquad J=\frac{\partial H}{\partial A}'
 code = '''
-doped = Conductivity[ring[10, 8], sector[8], Identity,
+doped = Conductivity[ring[Pi/10], sector[8], Identity,
     "Period" -> 10];
 doped["DrudeWeight"]
 Pi SpectralFunction[doped, ω, 0.15]'''
 result = "light"
 label = "Real part of the conductivity, ring of ten sites, *U* = 8*t*"
-text = "The current is the derivative of the Hamiltonian with respect to a vector potential, which the package takes by itself; the ring is solved exactly, half filled and with two holes. Half filled it is an insulator: the Drude weight almost vanishes ([Kohn, 1964](https://doi.org/10.1103/PhysRev.133.A171)), and the light is absorbed above the gap. With two holes most of the weight moves to zero frequency ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `Identity` says that the coordinate of a site is its number. With two coordinates `Conductivity` gives the Hall conductivity too, and `LehmannResponse` is the response to any other field: [Thermodynamics and response](https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html)."
+text = "The current is the derivative of the Hamiltonian with respect to a vector potential, which the package takes by itself; the ring is solved exactly, half filled and with two holes. Half filled it is an insulator: the Drude weight almost vanishes ([Kohn, 1964](https://doi.org/10.1103/PhysRev.133.A171)), and the light is absorbed above the gap, in lines that in an infinite chain merge into a band. With two holes four fifths of the weight are at zero frequency ([Fye et al., 1991](https://doi.org/10.1103/PhysRevB.44.6909)); there the boundary conditions are antiperiodic, a phase π/10 on every hop, so that eight electrons are a closed shell. `Identity` says that the coordinate of a site is its number. With two coordinates `Conductivity` gives the Hall conductivity too, and `LehmannResponse` is the response to any other field: [Thermodynamics and response](https://n4sd4q.github.io/FermiWick/guides/thermodynamics-and-response.html)."
 whole = '''
 Needs["FermiWick`"]
-ring[L_, U_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
-   Sum[PlusHC[cDag[Mod[i, L] + 1, s] ** c[i, s]], {i, L}, {s, $Spins}];
-(* the states with zero momentum, among which are both ground states *)
-translation = (Mod[#, 10] + 1 &) -> 1;
-sector[n_] := FockSector[FockSpace[Range[10]], "N" -> n, "Sz" -> 0, "Symmetries" -> {translation}];
-light[n_] := light[n] = Conductivity[ring[10, 8], sector[n], Identity, "Period" -> 10];
-weights = {light[10]["DrudeWeight"], light[8]["DrudeWeight"]};
-ω = Range[0, 12, 0.05];
-ListLinePlot[Table[Pi SpectralFunction[light[n], ω, 0.15], {n, {10, 8}}], DataRange -> {0, 12}, PlotRange -> All,
+(* ten sites, U = 8, with a phase φ on every hop *)
+ring[φ_] := 4 Sum[(nTotOp[i] - 1)^2, {i, 10}] -
+   Sum[PlusHC[E^(-I φ) cDag[Mod[i, 10] + 1, s] ** c[i, s]], {i, 10}, {s, $Spins}];
+sector[n_] := FockSector[FockSpace[Range[10]], "N" -> n, "Sz" -> 0];
+insulator = Conductivity[ring[0], sector[10], Identity, "Period" -> 10];
+doped = Conductivity[ring[Pi/10], sector[8], Identity, "Period" -> 10];
+weights = {insulator["DrudeWeight"], doped["DrudeWeight"]};
+ListLinePlot[Pi SpectralFunction[#, Range[0, 12, 0.05], 0.15] & /@ {insulator, doped}, DataRange -> {0, 12}, PlotRange -> All,
   PlotLegends -> {"half filled", "two holes"}]'''
-check = '''Max[Abs[weights - {0.0069, 0.6551}]] < 0.0005'''
+check = '''Max[Abs[weights - {0.0069, 0.6874}]] < 0.0005'''
 
 [[examples]]
 title = "Parton mean field"

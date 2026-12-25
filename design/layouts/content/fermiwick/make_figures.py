@@ -109,13 +109,13 @@ def heat(name, stacked=False):
     """The specific heat and the entropy of the ring for three values of U, side by side or, for a phone, one above the other."""
     values = ast.literal_eval((SHOWCASE / "heat.dat").read_text()); x = np.arange(51) * 0.05 - 1.5; styles = ("pink, opacity=0.5", "pink", "ink")
     ticks = [(np.log10(v), "$%s$" % v) for v in (0.1, 1, 10)]
-    one, a = frame((0, 0), (5.6, 4.4), (-1.5, 1), (-0.012, 0.72), ticks, [(v, "$%s$" % v) for v in (0, 0.2, 0.4, 0.6)], "$T/t$", "$C/L$")
+    one, a = frame((0, 0), (5.6, 4.4), (-1.5, 1), (-0.012, 0.5), ticks, [(v, "$%s$" % v) for v in (0, 0.2, 0.4)], "$T/t$", "$C/L$")
     two, b = frame((0, -6.4) if stacked else (7.6, 0), (5.6, 4.4), (-1.5, 1), (-0.03, 1.55), ticks, [(v, "$%s$" % v) for v in (0, 0.5, 1)], "$T/t$", "$S/L$")
     curves = "".join(path(a, x, v[0], s) + path(b, x, v[1], s) for v, s in zip(values, styles))
     levels = "".join(r"\draw[dim, line width=0.5pt, dash pattern=on 2pt off 2pt] (%.3f,%.3f) -- (%.3f,%.3f); \node[anchor=south west, inner sep=2pt] at (%.3f,%.3f) {%s};" % (*b(-1.5, v), *b(1, v), *b(-1.47, v), s)
                      for v, s in ((np.log(2), r"$\log2$"), (np.log(4), r"$\log4$")))
-    left = 0.1 if stacked else 3.9
-    key = "".join(r"\draw[%s] (%.2f,4.85) -- +(0.5,0); \node[anchor=west, inner sep=2pt] at (%.2f,4.85) {$U=%dt$};" % (s, left + 1.95 * i, left + 1.95 * i + 0.52, u) for i, (s, u) in enumerate(zip(styles, (4, 8, 12))))
+    left = -0.2 if stacked else 3.7
+    key = "".join(r"\draw[%s] (%.2f,4.85) -- +(0.5,0); \node[anchor=west, inner sep=2pt] at (%.2f,4.85) {$U=%dt$};" % (s, left + 2.05 * i, left + 2.05 * i + 0.52, u) for i, (s, u) in enumerate(zip(styles, (8, 12, 16))))
     picture(name, r"\begin{tikzpicture}[line width=0.9pt, line join=round]" + levels + curves + one + two + key + r"\end{tikzpicture}", FIGURES)
 
 

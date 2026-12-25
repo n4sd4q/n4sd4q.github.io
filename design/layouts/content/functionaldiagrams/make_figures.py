@@ -1,7 +1,9 @@
 """The figures of the page of FunctionalDiagrams:  python3 make_figures.py
 The diagrams are computed by data/diagrams.wl, data/channels.wl and data/kernels.wl, and written as TikZ in the files .json of the same names; here they are set side by side, in one ink.
-The numbers of the maps are in data/plasmon.json, written by data/plasmon.wl, and in data/phonons.json and data/pairing.json, written by data/kernels.wl, as in the complete inputs of the page."""
+The numbers of the maps are in data/plasmon.json, written by data/plasmon.wl, and in data/phonons.json and data/pairing.json, written by data/kernels.wl, as in the complete inputs of the page. data/conserving.json has those of the guide "From diagrams to numbers" of FunctionalDiagrams, computed by its code for more values
+of U; its figure goes in the repository of that package, a folder next to that of this one."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -128,6 +130,29 @@ def pairing(name="pairing", formulas=r"anchor=north west, inner sep=0pt] at (-8.
             + r"\end{tikzpicture}", HERE / "figures", graphics=HERE / "data", preamble=preamble())
 
 
+# ---------- the double occupancy of the Hubbard ring in two conserving approximations, and exact: the figure of a guide, on a white card ----------
+def conserving():
+    data = json.loads((HERE / "data" / "conserving.json").read_text()); wide, high, top = 9.6, 5.6, 0.27
+    at = lambda u, d: (wide * u / 8, high * d / top)
+    curve = lambda key, style, mark: r"\draw[%s, line width=0.9pt] %s;" % (style, " -- ".join("(%.3f,%.3f)" % at(*q) for q in zip(data["U"], data[key]))) + "".join(
+        r"\fill[%s] (%.3f,%.3f) circle (0.06);" % (mark, *at(*q)) for q in zip(data["U"], data[key]))
+    ticks = "".join(r"\draw[dim] (%.3f,0) -- +(0,-0.1); \node[below] at (%.3f,-0.12) {$%d$};" % (at(u, 0)[0], at(u, 0)[0], u) for u in (0, 2, 4, 6, 8))
+    ticks += "".join(r"\draw[dim] (0,%.3f) -- +(-0.1,0); \node[left] at (-0.12,%.3f) {$%s$};" % (at(0, d)[1], at(0, d)[1], d) for d in (0, 0.1, 0.2))
+    names = "".join(r"\node[%s, anchor=%s] at (%.3f,%.3f) {%s};" % (colour, anchor, *at(u, d), words) for colour, anchor, u, d, words in (
+        ("pink", "south west", 4.6, 0.148, r"$\Phi$ to order $U^2$"), ("hot", "north west", 4.9, 0.098, r"$\Phi$ to order $U^4$"), ("ink", "north east", 4.1, 0.082, "exact")))
+    picture("conserving", r"\begin{tikzpicture}[line join=round]" + curve("second", "pink", "pink") + curve("fourth", "hot", "hot") + curve("exact", "ink", "ink")
+            + r"\draw[dim, line width=0.5pt] (0,0) rectangle (%s,%s);" % (wide, high) + ticks + names
+            + r"\node at (%s,-0.95) {$U/t$}; \node[rotate=90] at (-1.2,%s) {$\langle n_\uparrow n_\downarrow\rangle$};\end{tikzpicture}" % (wide / 2, high / 2), HERE / "figures")
+    guide = HERE.parents[4] / "FunctionalDiagrams/Documentation/guides/images"
+    svg = (HERE / "figures/light/conserving.svg").read_text(encoding="utf-8")
+    x, y, w, h = (float(v) for v in re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"', svg).groups()); m = 6
+    card = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="%d" height="%d" viewBox="%.3f %.3f %.3f %.3f"><rect x="%.3f" y="%.3f" width="%.3f" height="%.3f" fill="#ffffff"/>' % (
+        round(1.9 * (w + 2 * m)), round(1.9 * (h + 2 * m)), x - m, y - m, w + 2 * m, h + 2 * m, x - m, y - m, w + 2 * m, h + 2 * m)
+    if guide.is_dir():
+        (guide / "conserving.svg").write_text(card + svg[svg.index(">", svg.index("<svg")) + 1:], encoding="utf-8")
+
+
 phonons()
 pairing()
+conserving()
 pairing("pairing_narrow", r"anchor=south west, inner sep=0pt] at (-1.7,5.3)")
