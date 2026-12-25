@@ -95,6 +95,12 @@ def contents(page, examples):
         " ".join("<span>%s</span>" % w for w in words), " tasks" if len(words) > 1 else "", "".join(line(title, e) for title, e, _ in examples))
 
 
+def headline(page):
+    """The title; `title` among the hints of the content is its largest size, in rem, for a title that would take one line too many."""
+    most = kit.option(kit.hints(page, "magazine_stage"), "title")
+    return base.title(page.title, "h1").replace('style="', 'style="--most:%srem;' % most, 1) if most else base.title(page.title, "h1")
+
+
 def stage(page):
     """The cover with the title and the contents; beside it the plates, one for each example. The first is that of the opening."""
     o = page.opening
@@ -106,7 +112,7 @@ def stage(page):
 </div>
 </header>
 <script>%s
-</script>""" % (base.title(page.title, "h1"), kit.prose(page.lead), contents(page, examples), "\n".join(plate(page, e, title, text) for title, e, text in examples), SCRIPT)
+</script>""" % (headline(page), kit.prose(page.lead), contents(page, examples), "\n".join(plate(page, e, title, text) for title, e, text in examples), SCRIPT)
 
 
 def bar(page):

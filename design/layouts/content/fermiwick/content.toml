@@ -2,11 +2,12 @@
 contents = ["What you get", "An example"]
 name = "FermiWick"
 title = "Mean field, effective Hamiltonians and spectra of fermion models"
-lead = "A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a Hamiltonian in second quantisation it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace by the Schrieffer–Wolff transformation, to the order one asks for, and the spectrum and the Green’s functions of a cluster; averages follow from Wick’s theorem, and the coefficients can be symbols."
+lead = "A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a second-quantised Hamiltonian it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace (Schrieffer–Wolff), to any order, and the spectrum and Green’s functions of a cluster. Averages in a Gaussian state follow from Wick’s theorem. Coefficients can be symbols, except in numerical solutions."
 about = "FermiWick is written by [Nazzareno Africani](https://n4sd4q.github.io/) (SISSA, Trieste), who is also the author of Summa and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/FermiWick/"
 repository = "https://github.com/n4sd4q/FermiWick"
 image = "Logo/social_preview.png"          # what a chat shows of a link to the site: social.py
+fit.magazine_stage.title = 0.66          # the title in four lines, in place of five
 
 [colours]
 main = "#8A2880"                 # the colour of the package
@@ -30,11 +31,12 @@ hop[steps_] := Sum[PlusHC[cDag[i, s] ** c[Mod[i + d, 10], s]],
     {i, 0, 9}, {d, steps}, {s, $Spins}];
 H = -t hop[{1, 3}] - t′ hop[{2, 4}] +
     U/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
+values = {t -> 1, t′ -> -0.3, U -> 8};
 half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
-SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]"""
+SpectralFunction[LehmannGreen[H /. values, half, {ck}], ω, 0.15]"""
 result = "bands"
 label = "Spectral function and density of states"
-caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions, a phase on every hopping, written in the complete input ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `ck` annihilates an electron of momentum *k*, `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
+caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions, a phase on every hopping, written in the complete input ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `ck` annihilates an electron of momentum *k*: it is the sum of the `c[i, SpinUp]`, each with its phase. `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
 whole = """
 Needs["FermiWick`"]
 (* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10; along the
@@ -94,7 +96,7 @@ Heff[L_] := SchriefferWolff[chain[L], U, 6];
 Expand[Heff[4] - Heff[3]]'''
 result = '$\begin{aligned}H_{\rm eff}&=\sum_i\Bigl\{J_1\,\mathbf S_i\cdot\mathbf S_{i+1}+J_2\,\mathbf S_i\cdot\mathbf S_{i+2}+J_3\,\mathbf S_i\cdot\mathbf S_{i+3}\\&\quad+K\bigl[(\mathbf S_i\cdot\mathbf S_{i+3})(\mathbf S_{i+1}\cdot\mathbf S_{i+2})-(\mathbf S_i\cdot\mathbf S_{i+2})(\mathbf S_{i+1}\cdot\mathbf S_{i+3})\bigr]\Bigr\}+\mathrm{const.}\\[4pt]J_1&=\tfrac{4t^2}U-\tfrac{16t^4}{U^3}+\tfrac{116t^6}{U^5}\,,\quad J_2=\tfrac{4t^4}{U^3}-\tfrac{40t^6}{U^5}\,,\quad J_3=\tfrac{4t^6}{U^5}\,,\quad K=\tfrac{16t^6}{U^5}\end{aligned}$'
 narrow = '$\begin{aligned}H_{\rm eff}&=\sum_i\Bigl\{J_1\,\mathbf S_i\cdot\mathbf S_{i+1}+J_2\,\mathbf S_i\cdot\mathbf S_{i+2}\\&\quad+J_3\,\mathbf S_i\cdot\mathbf S_{i+3}\\&\quad+K\bigl[(\mathbf S_i\cdot\mathbf S_{i+3})(\mathbf S_{i+1}\cdot\mathbf S_{i+2})\\&\quad-(\mathbf S_i\cdot\mathbf S_{i+2})(\mathbf S_{i+1}\cdot\mathbf S_{i+3})\bigr]\Bigr\}+\mathrm{const.}\\[4pt]J_1&=\tfrac{4t^2}U-\tfrac{16t^4}{U^3}+\tfrac{116t^6}{U^5}\,,\quad J_2=\tfrac{4t^4}{U^3}-\tfrac{40t^6}{U^5}\,,\\[2pt]J_3&=\tfrac{4t^6}{U^5}\,,\quad K=\tfrac{16t^6}{U^5}\end{aligned}$'          # on a phone
-text = "The half-filled Hubbard chain as a spin chain, to sixth order in the hopping. To this order the couplings join at most four neighbouring sites, so that what an open chain of four sites has more than one of three is the Hamiltonian of the infinite chain, per site. The second order is the Heisenberg chain; the fourth adds the second neighbours, the sixth the third neighbours and products of four spins. The sixth order was worked out by hand by [Klein and Seitz, 1973](https://doi.org/10.1103/PhysRevB.8.2236), and completed by [Rej, Serban and Staudacher, 2006](https://doi.org/10.1088/1126-6708/2006/03/018), who recognised in it the dilatation operator of a supersymmetric gauge theory at three loops. The order is the last argument of `SchriefferWolff`."
+text = "The half-filled Hubbard chain as a spin chain, to sixth order in the hopping. To this order the couplings join at most four neighbouring sites, so that the difference between the effective Hamiltonians of an open chain of four sites and of one of three is the Hamiltonian of the infinite chain, per site. The second order is the Heisenberg chain; the fourth adds the second neighbours, the sixth the third neighbours and products of four spins. The sixth order was computed by [Klein and Seitz, 1973](https://doi.org/10.1103/PhysRevB.8.2236), and corrected by [Rej, Serban and Staudacher, 2006](https://doi.org/10.1088/1126-6708/2006/03/018), who recognised in it the dilatation operator of a supersymmetric gauge theory at three loops. The order is the last argument of `SchriefferWolff`."
 whole = '''
 Needs["FermiWick`"]
 chain[L_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
@@ -119,11 +121,11 @@ WickVEV[1 - nTotOp[at[x, 1]], stripes]
 WickVEV[(-1)^(x + 1) SzOp[at[x, 1]], stripes]'''
 result = "stripes"
 label = "Along a row of 16 × 4 sites, for *U* = 4*t*"
-text = "The Hubbard model on the square lattice at a doping of 1/8, in the unrestricted Hartree–Fock approximation: the holes gather on lines, across which the antiferromagnetic order changes sign ([Poilblanc and Rice, 1989](https://doi.org/10.1103/PhysRevB.39.9749); for the copper oxides [Zaanen and Gunnarsson, 1989](https://doi.org/10.1103/PhysRevB.40.7391)). The period of the spins is twice that of the charge, as neutrons find in the cuprates, where however the lines hold half as many holes ([Tranquada et al., 1995](https://doi.org/10.1038/375561a0)). For *U* = 8*t* methods beyond the mean field also find, at this doping, lines eight sites apart ([Zheng et al., 2017](https://doi.org/10.1126/science.aam7127))."
+text = "The Hubbard model on the square lattice at a doping of 1/8, in the unrestricted Hartree–Fock approximation. The iteration begins from a staggered field, `start`, that changes sign every eight sites, and ends with the holes gathered on lines, across which the antiferromagnetic order changes sign ([Poilblanc and Rice, 1989](https://doi.org/10.1103/PhysRevB.39.9749); for the copper oxides [Zaanen and Gunnarsson, 1989](https://doi.org/10.1103/PhysRevB.40.7391)). The period of the spins is twice that of the charge, as neutrons find in the cuprates, where however the lines hold half as many holes ([Tranquada et al., 1995](https://doi.org/10.1038/375561a0)). For *U* = 8*t* methods beyond the mean field also find, at this doping, lines eight sites apart ([Zheng et al., 2017](https://doi.org/10.1126/science.aam7127))."
 whole = '''
 Needs["FermiWick`"]
 (* sixteen by four sites, t = 1, U = 4; with this chemical potential the state has 56 electrons, a doping of 1/8 *)
-Lx = 16; Ly = 4; U = 4; μ = -1.2;
+Lx = 16; Ly = 4; U = 4; μ = -1.15;
 at[x_, y_] := r[Mod[x, Lx, 1], Mod[y, Ly, 1]];
 hubbard = Sum[-Sum[PlusHC[cDag[at[x, y], s] ** (c[at[x + 1, y], s] + c[at[x, y + 1], s])], {s, $Spins}] +
      U/2 (nTotOp[at[x, y]] - 1)^2 - μ nTotOp[at[x, y]], {x, Lx}, {y, Ly}];
@@ -163,7 +165,7 @@ state = SpinSingletState["Pairing" -> Δ];
 WickVEV[J SdotS[i, j], state]
 MeanField[J SdotS[i, j], state]"""
 result = """$\\begin{aligned}E&=-\\tfrac{3J}2\\bigl(|\\chi_{ij}|^2+|\\Delta_{ij}|^2\\bigr)\\\\[5pt] H_{\\rm MF}&=-\\tfrac{3J}4\\Bigl[\\chi^*_{ij}\\sum_\\sigma c^\\dagger_{i\\sigma}c_{j\\sigma}-\\Delta_{ij}\\bigl(c^\\dagger_{i\\uparrow}c^\\dagger_{j\\downarrow}-c^\\dagger_{i\\downarrow}c^\\dagger_{j\\uparrow}\\bigr)+\\mathrm{h.c.}\\Bigr]-E\\end{aligned}$"""
-text = "The exchange of a spin liquid in terms of its fermionic partons, in a spin-singlet state with one parton per site on average: the energy of a bond, and its mean field, the quadratic operator that has the same average and the same first variation in that state. Hopping and pairing have the same weight, as the SU(2) gauge symmetry requires ([Affleck, Zou, Hsu and Anderson, 1988](https://doi.org/10.1103/PhysRevB.38.745)). Without pairing the scalar chirality is the flux of χ through the triangle, ⟨**S**~i~ · (**S**~j~ × **S**~k~)⟩ = 3 Im(χ~ij~ χ~jk~ χ~ki~) ([Wen, Wilczek and Zee, 1989](https://doi.org/10.1103/PhysRevB.39.11413))."
+text = "The exchange of a spin liquid in terms of its fermionic partons, in a spin-singlet state with one parton per site on average: the energy of a bond, and its mean field, the quadratic operator that has the same average and the same first variation in that state. Hopping and pairing have the same weight, as the SU(2) gauge symmetry requires ([Affleck, Zou, Hsu and Anderson, 1988](https://doi.org/10.1103/PhysRevB.38.745)); χ~ij~ is the amplitude of each spin, not the sum over the two. Without pairing the scalar chirality measures the flux of χ through the triangle, ⟨**S**~i~ · (**S**~j~ × **S**~k~)⟩ = 3 Im(χ~ij~ χ~jk~ χ~ki~) ([Wen, Wilczek and Zee, 1989](https://doi.org/10.1103/PhysRevB.39.11413))."
 whole = """
 Needs["FermiWick`"]
 state = SpinSingletState["Pairing" -> Δ];
@@ -204,7 +206,7 @@ code = '''
 doublets = FockSector[space, "N" -> 2,
    "Counts" -> {{site[1], 1}, {site[2], 1}}];
 SchriefferWolff[{H0, V}, doublets, 3]'''
-result = '''$\begin{aligned}H_{\rm eff}&=J\,\mathbf S_1\cdot\mathbf S_2+K\,S^z_1S^z_2+\Gamma\,(S^x_1S^y_2+S^y_1S^x_2)\\[4pt] J&=\tfrac{4}{9U}(2t_1+t_3)^2+\tfrac{16J_{\rm H}}{9U^2}\,t_1(t_1+2t_3)\\[2pt] K&=\tfrac{8J_{\rm H}}{9U^2}\bigl[(t_1-t_3)^2-3t_2^2\bigr]\,,\qquad\Gamma=\tfrac{16J_{\rm H}}{9U^2}\,t_2(t_1-t_3)\end{aligned}$'''
+result = '''$\begin{aligned}H_{\rm eff}&=J\,\mathbf S_1\cdot\mathbf S_2+K\,S^z_1S^z_2+\Gamma\,(S^x_1S^y_2+S^y_1S^x_2)+\mathrm{const.}\\[4pt] J&=\tfrac{4}{9U}(2t_1+t_3)^2+\tfrac{16J_{\rm H}}{9U^2}\,t_1(t_1+2t_3)\\[2pt] K&=\tfrac{8J_{\rm H}}{9U^2}\bigl[(t_1-t_3)^2-3t_2^2\bigr]\,,\qquad\Gamma=\tfrac{16J_{\rm H}}{9U^2}\,t_2(t_1-t_3)\end{aligned}$'''
 text = "Two neighbouring ions of a honeycomb iridate or of α-RuCl~3~, on a *z* bond, each with a hole in the *t*~2g~ shell: the exchange between their *j* = 1/2 doublets, to first order in Hund’s coupling, for *t*²/*U* ≪ λ ≪ *U* and *J*~H~ ≪ *U* ([Rau, Lee and Kee, 2014](https://doi.org/10.1103/PhysRevLett.112.077204)). With the hopping through the ligands alone, *t*~1~ = *t*~3~ = 0, the Heisenberg term cancels and the Kitaev term is left, ferromagnetic ([Jackeli and Khaliullin, 2009](https://doi.org/10.1103/PhysRevLett.102.017205))."
 whole = '''
 Needs["FermiWick`"]
@@ -237,11 +239,12 @@ short = "A double quantum dot"
 task = "Steady state, Lindblad equation"
 formula = 'H=\frac\delta2(n_1-n_2)+t\,(c^\dagger_1c_2+\mathrm{h.c.})\,,\qquad L_{\rm L}=(1-n_2)\,c^\dagger_1\,,\quad L_{\rm R}=c_2'
 code = '''
+n[i_] := cDag[i] ** c[i];
 dots = δ/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]];
 jumps = {{ΓL, (1 - n[2]) ** cDag[1]}, {ΓR, c[2]}};
 LindbladVEV[ΓR n[2], dots, jumps]'''
 result = '$I=\frac{t^2\,\Gamma_{\rm R}}{t^2\,(2+\Gamma_{\rm R}/\Gamma_{\rm L})+\Gamma_{\rm R}^2/4+\delta^2}$'
-text = "Two dots in series between a source and a drain at large bias, in the Coulomb blockade, so that at most one electron is on them. The current is a Lorentzian in the detuning δ of the two levels, with a width set by the hopping and by the coupling to the drain ([Stoof and Nazarov, 1996](https://doi.org/10.1103/PhysRevB.53.1050)); for electrons with spin Γ~L~ becomes 2Γ~L~. From this line the hopping between two dots is measured ([van der Wiel et al., 2002](https://doi.org/10.1103/RevModPhys.75.1))."
+text = "Two dots in series between a source and a drain at large bias, in the Coulomb blockade, so that at most one electron is on them. The current is a Lorentzian in the detuning δ of the two levels, with a width set by the hopping and by the couplings to the source and to the drain ([Stoof and Nazarov, 1996](https://doi.org/10.1103/PhysRevB.53.1050)); for electrons with spin Γ~L~ becomes 2Γ~L~. From this line the hopping between two dots is measured ([van der Wiel et al., 2002](https://doi.org/10.1103/RevModPhys.75.1))."
 whole = '''
 Needs["FermiWick`"]
 n[i_] := cDag[i] ** c[i];
@@ -258,10 +261,10 @@ lead = "Sites can be symbols, and a formula then holds for any distinct sites. W
 rows = [
   ["Normal order", "Any product in normal order, or written with densities, spins and double occupancies; exchange, chirality and user-defined operators are recognised."],
   ["Wick’s theorem", "Expectation values of products of any length in a Gaussian state, with normal and anomalous contractions. The symmetries of the state, or explicit rules, say which amplitudes there are.", "Parton mean field"],
-  ["[Mean field](https://n4sd4q.github.io/FermiWick/guides/mean-field.html)", "The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for any number of fermions; the self-consistent state, at zero and at finite temperature.", "Stripes in the doped Hubbard model"],
+  ["[Mean field](https://n4sd4q.github.io/FermiWick/guides/mean-field.html)", "The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for products of any number of operators; the self-consistent state, at zero and at finite temperature.", "Stripes in the doped Hubbard model"],
   ["[Quadratic Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/superconductors.html)", "The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state."],
-  ["[Gutzwiller projectors](https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html)", "Local projectors of any form, with expectation values in the Gutzwiller approximation."],
-  ["[Effective Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "The Schrieffer–Wolff transformation on a low-energy subspace, to the order one asks for: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
+  ["[Gutzwiller projectors](https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html)", "Local projectors of any form, with expectation values in the Gutzwiller approximation, to first order in the contractions between sites: densities and hopping. The exchange, of second order, is given by `WickVEV` with the option `MaxOrder`."],
+  ["[Effective Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "The Schrieffer–Wolff transformation on a degenerate low-energy subspace, to the order one asks for: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
   ["[Open systems](https://n4sd4q.github.io/FermiWick/guides/open-systems.html)", "The equations of motion of the averages under the Lindblad equation, and the steady state, with symbols for the rates.", "Current through a double quantum dot"],
   ["[Exact diagonalisation](https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html)", "Sparse matrices on the Fock space, or on its states with given *N*, *S*^z^, momentum or parity: spectra, correlations, Green’s functions, dynamical structure factors, entanglement. Without the matrix of *H*, ground states up to the Hubbard model on 4 × 4 sites at half filling. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature.", "Spectral function of the Hubbard model"],
   ["Qubits", "The Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back."],
@@ -274,7 +277,7 @@ title = "Notation"
 rows = [
   ["cDag[i, s] ** c[j, s]", "creators and annihilators, multiplied in the order written: *c*^†^~iσ~ *c*~jσ~. The labels can also be orbitals, momenta, any others"],
   ["Sum[x, {s, $Spins}]", "the sum over the spin, `SpinUp` and `SpinDown`"],
-  ["PlusHC[x]", "*x* + h.c."],
+  ["PlusHC[x]", "*x* + h.c.; a symbol in a coefficient counts as real, unless it is declared complex: `PlusHC[x, \"Complex\" -> {τ}]`"],
   ["nTotOp[i], SdotS[i, j]", "the density *n*~i~, the exchange **S**~i~ · **S**~j~; also `SzOp`, `SpOp`, `DOp`, and operators defined by the user"],
   ["χ[i, j], Δ[i, j]", "the contractions of a Gaussian state, ⟨*c*^†^~iσ~*c*~jσ~⟩ and ⟨*c*~i↑~*c*~j↓~⟩"],
   ["c[1, s], c[d[i, m], s]", "a site is a number, a symbol or an expression, such as the orbital *m* of the atom *i*; two different symbols are two different sites. In `DOp` and in the projectors a list is several sites: for coordinates write `r[x, y]`"],
@@ -291,7 +294,7 @@ paragraphs = [
 kind = "prose"
 title = "Scope and related software"
 paragraphs = [
-  "FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons. The clusters are small, up to sixteen sites for the Hubbard model at half filling: for larger ones or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). In `SchriefferWolff` the large part must be diagonal in the occupations, so that Hund’s coupling enters as a perturbation. The Green’s functions are those of one particle, for a Hamiltonian that conserves the number of electrons; the dynamical correlations of spin and density are those of the ground state. For the dynamics of larger open systems there is [QuTiP](https://qutip.org/), for molecules on a quantum computer [OpenFermion](https://github.com/quantumlib/OpenFermion) (Python).",
+  "FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons. The clusters are small, up to sixteen sites for the Hubbard model at half filling: for larger ones or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). In `SchriefferWolff` the large part must be diagonal in the occupations and have the same energy on the whole low-energy subspace: Hund’s coupling, and what splits those states, such as the energies of the conduction electrons in the Kondo problem, enter as perturbations. The Green’s functions are those of one particle, for a Hamiltonian that conserves the number of electrons; the dynamical correlations of spin and density are those of the ground state. For the dynamics of larger open systems there is [QuTiP](https://qutip.org/), for molecules on a quantum computer [OpenFermion](https://github.com/quantumlib/OpenFermion) (Python).",
   "In Mathematica, [SNEG](https://github.com/rokzitko/sneg) has bosons, Majorana fermions, arbitrary spin and exact diagonalisation, with Wick contractions in the vacuum or in the Fermi sea, and [DiracQ](https://arxiv.org/abs/1301.4494) commutators of many-body operators. [Q3](https://github.com/quantum-mob/Q3) treats qubits, spins, bosons and fermions, with Gaussian states of fermions given by their covariance matrix. FermiWick adds symbolic expectation values and mean-field Hamiltonians in a Gaussian state declared by its symmetries, and strong-coupling expansions written with spin operators. In Python, [Pymablock](https://pymablock.readthedocs.io/) does the Schrieffer–Wolff transformation of matrices, numerical or symbolic, and of second-quantised operators; FermiWick writes the result with spin operators, such as **S**~i~ · **S**~j~ and the chirality. [QuantumAlgebra.jl](https://github.com/jfeist/QuantumAlgebra.jl) (Julia) handles equations of motion and cumulant expansions; [wick&d](https://github.com/fevangelista/wickd), [SeQuant](https://github.com/ValeevGroup/SeQuant), [pdaggerq](https://github.com/edeprince3/pdaggerq) and SymPy’s [secondquant](https://docs.sympy.org/latest/modules/physics/secondquant.html) are built for the equations of quantum chemistry.",
 ]
 

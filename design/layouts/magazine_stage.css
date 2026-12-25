@@ -47,7 +47,7 @@ html { overflow-anchor: none; }                          /* when a shorter examp
   .stage { min-height: min(100svh - 62px, 8.4rem); }
   .stage .cover { display: block; padding: 0.4rem 0.3rem 0.4rem var(--edge); }
   .stays { position: sticky; top: 0.2rem; }                /* and they stay there beside a long example */
-  .stage h1 { --title: clamp(0.5rem, 7.8svh, 0.78rem); }
+  .stage h1 { --title: clamp(0.5rem, 7.8svh, var(--most, 0.78rem)); }
   .stage .lead { margin-top: 0.2rem; font-size: clamp(16px, 0.182rem, 22px); line-height: 1.4; }
   .over { margin-top: 0.28rem; }
   .stage .cover ul { margin-top: 0.1rem; font-size: max(15.5px, 0.176rem); }
@@ -64,7 +64,7 @@ html { overflow-anchor: none; }                          /* when a shorter examp
   .stage .plate .comment { margin-top: 0.24rem; }
   .stage .plate .label { margin-bottom: 0.7em; }
   .stage .plate .result > .drawn { max-height: none; }
-  .stage .plate:first-child:not(.tall) .result > .drawn { max-height: max(2.7rem, 100svh - 62px - 5.3rem); }          /* the first screen holds the first example whole */
+  .stage .plate:first-child:not(.tall) .result > .drawn { max-height: max(2.7rem, 100svh - 62px - 5.5rem); }          /* the first screen holds the first example whole */
   .turns { display: none; }
 
   /* what the package does, in two columns: the installation is one turn of the wheel away */
