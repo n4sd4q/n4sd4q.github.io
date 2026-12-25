@@ -28,6 +28,8 @@ h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .shown pre { margin: 0 -56px; padding: 18px 56px 20px; overflow-x: auto; background: #fff; color: var(--ink); font-family: Mono, Code, Menlo, monospace; font-weight: 500; line-height: 1.5;
   font-size: clamp(11px, 100cqi / (0.602 * var(--characters)), var(--size)); }          /* the longest line fits in the slab */
 .shown code { font: inherit; }
+.slim { display: none !important; }                    /* a result arranged for a phone (`narrow` in the content) */
+@media (max-width: 600px) { .slim { display: block !important; } .roomy:has(+ .slim) { display: none !important; } }
 footer { align-items: start; padding: 40px 48px 56px; font-size: 18px; }
 footer p { max-width: 40em; }
 
