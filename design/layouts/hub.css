@@ -24,8 +24,9 @@ h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .links { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; margin-top: auto; padding-top: 36px; }
 .button { padding: 12px 22px 11px; background: #fff; color: var(--night); font-size: 19px; line-height: 24px; text-decoration: none; }
 .button:hover { background: var(--tint); }
-.shown { display: flex; flex-direction: column; justify-content: center; gap: 28px; min-width: 0; padding: 40px 56px; background: var(--night); }
-.shown pre { margin: 0 -56px; padding: 18px 56px 20px; overflow-x: auto; background: #fff; color: var(--ink); font-family: Mono, Code, Menlo, monospace; font-weight: 500; line-height: 1.5; }
+.shown { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; gap: 28px; min-width: 0; padding: 40px 56px; background: var(--night); }
+.shown pre { margin: 0 -56px; padding: 18px 56px 20px; overflow-x: auto; background: #fff; color: var(--ink); font-family: Mono, Code, Menlo, monospace; font-weight: 500; line-height: 1.5;
+  font-size: clamp(11px, 100cqi / (0.602 * var(--characters)), var(--size)); }          /* the longest line fits in the slab */
 .shown code { font: inherit; }
 footer { align-items: start; padding: 40px 48px 56px; font-size: 18px; }
 footer p { max-width: 40em; }
@@ -40,3 +41,5 @@ footer p { max-width: 40em; }
   .shown pre { margin: 0 -20px; padding: 14px 20px 16px; font-size: 13px !important; white-space: pre-wrap; overflow-wrap: anywhere; }
   footer { padding: 28px 20px 40px; }
 }
+/* browsers do not print the grounds by themselves, and the formulas here are white */
+@media print { .shown { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; } }

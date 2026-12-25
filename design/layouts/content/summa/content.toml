@@ -6,7 +6,7 @@ lead = "A Mathematica package that computes a sum over indices as it stands in a
 about = "Summa is written by [Nazzareno Africani](https://n4sd4q.github.io/) (SISSA, Trieste), who is also the author of FermiWick and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/Summa/"
 repository = "https://github.com/n4sd4q/Summa"
-image = "Media/demo_poster.png"          # what a chat shows of a link to the site
+image = "Logo/social_preview.png"          # what a chat shows of a link to the site
 
 [colours]
 main = "#8E3032"                 # the colour of the package
@@ -49,8 +49,8 @@ code = '''
 vb = Einsum["kna,kab,kmb->knm", Conjugate[u], v, u];
 σ = 8/(L^2 area) Re[Einsum["knm,kmn,knmw->w", vb, vb, W]]'''
 result = "conductivity"
-label = "The absorption, in units of π*e*^2^/2*h*"
-text = "The Kubo formula for the two bands of the honeycomb lattice: the velocity between the Bloch states at every momentum, then the sum over the transitions. At low frequency the conductivity is π*e*^2^/2*h*, without any parameter of the material, which makes one layer of carbon absorb 2.3% of white light ([Nair et al. 2008](https://doi.org/10.1126/science.1156965)). The peak at *ħω* = 2*t* is the van Hove singularity; in the visible the constant is changed by a few percent only ([Stauber, Peres and Geim 2008](https://doi.org/10.1103/PhysRevB.78.085432))."
+label = "The conductivity (real part), in units of π*e*^2^/2*h*"
+text = "The Kubo formula for the two bands of the honeycomb lattice: the velocity between the Bloch states at every momentum, then the sum over the transitions. *N* is the number of momenta and *A* the area of the unit cell; the array `W` contains the occupations and π*δ*/*ω*, with the delta function broadened into a Lorentzian. At low frequency the conductivity is π*e*^2^/2*h*, without any parameter of the material, which makes one layer of carbon absorb 2.3% of white light ([Nair et al. 2008](https://doi.org/10.1126/science.1156965)). The peak at *ħω* = 2*t* is the van Hove singularity; in the visible the constant is changed by a few percent only ([Stauber, Peres and Geim 2008](https://doi.org/10.1103/PhysRevB.78.085432))."
 whole = '''
 Needs["Summa`"]
 (* graphene: hopping t = 1, bonds of length 1; L^2 momenta, the matrix element f of H(k), its derivative in kx *)
@@ -82,7 +82,7 @@ q = Einsum["nki,kij,nkj->nk", d, Inverse /@ Σ, d]
 Σ = Einsum["nk,nki,nkj->kij", r, d, d]/Total[r]'''
 result = "mixture"
 label = "Duration of an eruption and time to the next one; the ellipses are at two standard deviations"
-text = "The eruptions of the geyser are of two kinds: short ones, soon followed by the next, and long ones, followed by a long wait. The EM algorithm ([Dempster, Laird and Rubin 1977](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)) finds them without being told: it alternates the probability *r* that the eruption *n* belongs to the group *k*, from the distances *q*, with the mean and the covariance of each group, weighted by *r*. The formula is the last step."
+text = "The eruptions of the geyser are of two kinds: short ones, soon followed by the next, and long ones, followed by a long wait. The EM algorithm ([Dempster, Laird and Rubin 1977](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)) finds the two groups without knowing to which one each eruption belongs: it alternates the probability *r* that the eruption *n* belongs to the group *k*, from the distances *q*, with the mean and the covariance of each group, weighted by *r*. The formula is the last step."
 whole = '''
 Needs["Summa`"]
 (* 272 eruptions of the geyser: the duration and the time to the next one, in minutes; the data are downloaded the first time *)
@@ -131,7 +131,7 @@ Einsum["μp,νq,μνρσ,ρr,σs->pqrs", c, c, g, c, c]
 EinsumTree["μp,νq,μνρσ,ρr,σs->pqrs", c, c, g, c, c]'''
 result = "integrals"
 label = "One index at a time: four steps of *N*^5^, in place of *N*^8^"
-text = "The Coulomb integrals between the orbitals of a molecule, from those between the functions centred on the atoms. As written the sum costs *N*^8^ for *N* functions; one index at a time it takes four steps of *N*^5^, those of the tree. It is the step before every calculation of the correlation energy, and [Bender (1972)](https://doi.org/10.1016/0021-9991%2872%2990010-1) called it a bottleneck already in his title."
+text = "The Coulomb integrals between the orbitals of a molecule, from those between the functions centred on the atoms. As written the sum costs *N*^8^ for *N* functions; one index at a time it takes four steps of *N*^5^, those of the tree. It is the step before a conventional calculation of the correlation energy, and [Bender (1972)](https://doi.org/10.1016/0021-9991%2872%2990010-1) called it a bottleneck already in his title."
 whole = '''
 Needs["Summa`"]
 (* a basis of n = 100 functions: the coefficients C of the orbitals, and the integrals g = (μν|ρσ) *)
@@ -207,7 +207,7 @@ code = '''
 Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->",
   R, g, g, g, g, R]]'''
 result = '$K=f^{\prime\prime\,2}+\dfrac{4f^{\prime\,2}}{r^2}+\dfrac{4(1-f)^2}{r^4}\,;\qquad f=1-\dfrac{r_s}{r}\;\Rightarrow\;K=\dfrac{12\,r_s^2}{r^6}$'
-text = "The square of the Riemann tensor does not depend on the coordinates, so it tells a true singularity from an apparent one. For the black hole of Schwarzschild it is finite at the horizon, *r* = *r*~s~, and diverges at *r* = 0. With *f* = 1 − *r*~s~/*r* + *r*~q~^2^/*r*^2^ the same input gives the charged black hole, the limit without rotation of the formula of [Henry (2000)](https://doi.org/10.1086/308819)."
+text = "The square of the Riemann tensor does not depend on the coordinates: where it diverges, the singularity is a true one. For the black hole of Schwarzschild it is finite at the horizon, *r* = *r*~s~, and diverges at *r* = 0. With *f* = 1 − *r*~s~/*r* + *r*~q~^2^/*r*^2^ the same input gives the charged black hole, the limit without rotation of the formula of [Henry (2000)](https://doi.org/10.1086/308819)."
 whole = '''
 Needs["Summa`"]
 (* a static metric with an arbitrary function f(r), and its inverse g; the Christoffel symbols; the Riemann tensor with all its indices down *)
@@ -252,14 +252,14 @@ kind = "terms"
 title = "What it does"
 lead = "The string gives the indices of every factor and those of the result. The package chooses the order of the contractions and computes each of them with BLAS or with vectorised products."
 rows = [
-  ["The syntax of numpy", "`\"ij,jk->ik\"`, with implicit output, ellipsis and broadcasting; or lists of labels of any kind, for a network built by a program, such as a molecule or a lattice.", "The Kekulé structures of C~60~"],
+  ["The syntax of numpy", "`\"ij,jk->ik\"`, with implicit output, ellipsis and broadcasting; or lists of labels of any kind, for a network built by a program, such as a molecule or a lattice. The guides list the [differences from numpy](https://n4sd4q.github.io/Summa/guides/faq.html#how-does-summa-differ-from-numpyeinsum).", "The Kekulé structures of C~60~"],
   ["Indices in any number of tensors", "Diagonals, traces and sums, and indices shared by three tensors or more, such as the momentum and the bands in a Kubo formula.", "The optical conductivity of graphene"],
   ["[Order of the contractions](https://n4sd4q.github.io/Summa/guides/orders-and-costs.html)", "The cheapest order up to eight tensors, fourteen on request; a greedy one beyond. `EinsumPath` gives the order and its cost.", "The four-index transformation"],
   ["Exact and symbolic entries", "Machine numbers, exact numbers, symbols, complex numbers, `SparseArray`.", "Rotation of an elastic tensor"],
   ["Grouped indices", "Parentheses in the result join indices into one, and an index written twice puts the result on a diagonal.", "The Ising model by tensor renormalisation"],
   ["[Drawings](https://n4sd4q.github.io/Summa/guides/diagrams.html)", "`EinsumDiagram` draws the network, `EinsumTree` the tree of the contractions with the cost of every step.", "The effective Hamiltonian of DMRG"],
-  ["Gradients", "`EinsumGradient` is the derivative with respect to a tensor, that is the network without it: its environment, or one step of a least-squares fit."],
-  ["Other sums and products", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and ground-state energies, with `{Max, Times}` the largest probability.", "The chest clinic: inference in a Bayesian network"],
+  ["[Gradients](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#the-factors-of-a-tensor)", "`EinsumGradient` is the derivative with respect to a tensor, that is the network without it: its environment in a tensor network, or the right-hand side of the linear equations of a least-squares fit."],
+  ["[Other sums and products](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#shortest-paths)", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and the ground-state energy of a classical model, such as the Ising model, with `{Max, Times}` the largest probability."],
 ]
 
 [[sections]]
@@ -277,7 +277,7 @@ kind = "table"
 title = "Common contractions"
 rows = [
   ['"ij,jk->ik"', "matrix product; `\"ii->\"` is a trace, `\"ij->ji\"` a transpose"],
-  ['"kna,kab,kmb->knm"', "a change of basis at every *k*"],
+  ['"kna,kab,kmb->knm"', "matrix elements between eigenvectors at every *k*; the first tensor is the complex conjugate of the last"],
   ['"abc,ABc->abAB"', "reduced density matrix of two of three spins, from ψ and ψ*"],
   ['"abcb->ac"', "partial trace"],
   ['"ni,ij,nj->n"', "a quadratic form for each row, such as a squared Mahalanobis distance"],
@@ -313,7 +313,7 @@ paragraphs = [
   author  = {Africani, Nazzareno},
   title   = {{Summa}: {Einstein} summation (einsum)
         for the {Wolfram} {Language}},
-  version = {1.1.1},
+  version = {1.1.2},
   year    = {2026},
   url     = {https://github.com/n4sd4q/Summa}
 }"""],
@@ -357,10 +357,10 @@ manual = "Documentation/Summa_Manual.tex"
 
 [install]
 # the version that is released together with this page
-facts = "Version 1.1.1."
+facts = "Version 1.1.2."
 note = "Mathematica 12.1 or later; no dependencies. Free software (GPL-3). For a single matrix product `Dot` is all one needs."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/Summa/releases/download/v1.1.1/Summa-1.1.1.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/Summa/releases/download/v1.1.2/Summa-1.1.2.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["Summa`"]' },
 ]
 

@@ -84,6 +84,7 @@ in the manual, and a search. The Markdown stays the only source: the wiki and th
 | `night.py`, `night.css`, ... | one module and one stylesheet for each layout; `bench.py` is the night one with other colours |
 | `docs.py`, `docs.css`, `markdown.py`, `usage.py`, `manual.py` | the documentation pages: the guides, the usage messages, the examples of the manual |
 | `hub.py`, `hub.css`, `content/hub.toml` | the page that gathers several packages: a band for each, in its colours, with its first example |
+| `social.py` | the picture shown for a link to a package, made from its content |
 | `publish.py`, `check_links.py` | the whole sites, and whether every link leads somewhere |
 | `typeset.py` | LaTeX to SVG |
 | `content/` | the three examples, and `check_examples.py` |

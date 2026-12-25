@@ -6,6 +6,7 @@ lead = "A Mathematica package for models of interacting fermions. One types a Ha
 about = "FermiWick is written by [Nazzareno Africani](https://n4sd4q.github.io/) (SISSA, Trieste), who is also the author of Summa and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/FermiWick/"
 repository = "https://github.com/n4sd4q/FermiWick"
+image = "Logo/social_preview.png"          # what a chat shows of a link to the site: social.py
 
 [colours]
 main = "#8A2880"                 # the colour of the package
@@ -33,7 +34,7 @@ half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
 SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]"""
 result = "bands"
 label = "Spectral function and density of states"
-caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
+caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions, a phase on every hopping, written in the complete input ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `ck` annihilates an electron of momentum *k*, `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
 whole = """
 Needs["FermiWick`"]
 (* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10; along the
@@ -72,7 +73,7 @@ square = U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}] - t Sum[
 SchriefferWolff[square, U, 4]"""
 result = """$\\begin{aligned}H_{\\rm eff}&=\\Bigl(\\frac{4t^2}{U}-\\frac{20t^4}{U^3}\\Bigr)\\bigl(\\spin12+\\spin23+\\spin34+\\spin14\\bigr)+\\frac{4t^4}{U^3}\\bigl(\\spin13+\\spin24\\bigr)\\\\[4pt]
 &\\quad+\\frac{80t^4}{U^3}\\bigl[(\\spin12)(\\spin34)+(\\spin14)(\\spin23)-(\\spin13)(\\spin24)\\bigr]-\\frac{4t^2}{U}+\\frac{13t^4}{U^3}\\end{aligned}$"""
-text = "The half-filled Hubbard model on a plaquette, reduced to its spins by a canonical transformation, to fourth order in *t*/*U*. On the square lattice each bond belongs to two plaquettes, and the coupling of nearest neighbours becomes 4*t*^2^/*U* − 24*t*^4^/*U*^3^, while those along the diagonals and the ring exchange stay as they are here ([MacDonald, Girvin and Yoshioka, 1988](https://doi.org/10.1103/PhysRevB.37.9753)). In La~2~CuO~4~ the ring exchange is seen in the dispersion of the spin waves along the zone boundary ([Coldea et al., 2001](https://doi.org/10.1103/PhysRevLett.86.5377))."
+text = "The half-filled Hubbard model on a plaquette, reduced to its spins by a canonical transformation, to fourth order in *t*/*U*. On the square lattice each bond belongs to two plaquettes, and the coupling of nearest neighbours becomes 4*t*^2^/*U* − 24*t*^4^/*U*^3^, while those along the diagonals and the ring exchange stay as they are here, and third neighbours, two bonds apart along a line, are also coupled by 4*t*^4^/*U*^3^ ([MacDonald, Girvin and Yoshioka, 1988](https://doi.org/10.1103/PhysRevB.37.9753)). In La~2~CuO~4~ the ring exchange is seen in the dispersion of the spin waves along the zone boundary ([Coldea et al., 2001](https://doi.org/10.1103/PhysRevLett.86.5377))."
 whole = """
 Needs["FermiWick`"]
 square = U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}] - t Sum[
@@ -92,7 +93,7 @@ WickVEV[1 - nTotOp[at[x, 1]], stripes]
 WickVEV[(-1)^(x + 1) SzOp[at[x, 1]], stripes]'''
 result = "stripes"
 label = "Along a row of 16 × 4 sites, for *U* = 4*t*"
-text = "The Hubbard model on the square lattice at a doping of 1/8, in the unrestricted Hartree–Fock approximation: the holes gather on lines, across which the antiferromagnetic order changes sign ([Zaanen and Gunnarsson, 1989](https://doi.org/10.1103/PhysRevB.40.7391)). The period of the spins is twice that of the charge, as neutrons find in the cuprates, where however the lines hold half as many holes ([Tranquada et al., 1995](https://doi.org/10.1038/375561a0)). For *U* = 8*t* methods beyond the mean field also find, at this doping, lines eight sites apart ([Zheng et al., 2017](https://doi.org/10.1126/science.aam7127))."
+text = "The Hubbard model on the square lattice at a doping of 1/8, in the unrestricted Hartree–Fock approximation: the holes gather on lines, across which the antiferromagnetic order changes sign ([Poilblanc and Rice, 1989](https://doi.org/10.1103/PhysRevB.39.9749); for the copper oxides [Zaanen and Gunnarsson, 1989](https://doi.org/10.1103/PhysRevB.40.7391)). The period of the spins is twice that of the charge, as neutrons find in the cuprates, where however the lines hold half as many holes ([Tranquada et al., 1995](https://doi.org/10.1038/375561a0)). For *U* = 8*t* methods beyond the mean field also find, at this doping, lines eight sites apart ([Zheng et al., 2017](https://doi.org/10.1126/science.aam7127))."
 whole = '''
 Needs["FermiWick`"]
 (* sixteen by four sites, t = 1, U = 4; with this chemical potential the state has 56 electrons, a doping of 1/8 *)
@@ -172,7 +173,7 @@ check = '''Simplify[result[[2]] + 2 t] === 0 && Abs[(U /. First[result[[3]]] /. 
 title = "Kitaev exchange from spin–orbit coupling"
 short = "Kitaev exchange"
 task = "The exchange of real ions"
-formula = 'H_0=\sum_i\Bigl[\frac U2N_i(N_i-1)+\lambda\,N_{i,\,j=3/2}\Bigr]\,,\quad V=\sum_{ab\sigma}\bigl(T_{ab}\,d^\dagger_{1a\sigma}d_{2b\sigma}+{\rm h.c.}\bigr)+H_{\rm Hund}\,,\quad T=\begin{pmatrix}t_1&t_2&0\\t_2&t_1&0\\0&0&t_3\end{pmatrix}'
+formula = '\begin{aligned}H_0&=\sum_i\Bigl[\frac U2N_i(N_i-1)+\lambda\,N_{i,\,j=3/2}\Bigr]\,,\\ V&=\sum_{ab\sigma}\bigl(T_{ab}\,d^\dagger_{1a\sigma}d_{2b\sigma}+{\rm h.c.}\bigr)+H_{\rm Hund}\,,\end{aligned}\qquad T=\begin{pmatrix}t_1&t_2&0\\t_2&t_1&0\\0&0&t_3\end{pmatrix}'
 code = '''
 doublets = FockSector[space, "N" -> 2,
    "Counts" -> {{site[1], 1}, {site[2], 1}}];

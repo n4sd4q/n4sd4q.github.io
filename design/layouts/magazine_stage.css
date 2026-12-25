@@ -26,7 +26,7 @@ html { overflow-anchor: none; }                          /* when a shorter examp
 /* the way to the example before and to the next one, on a phone, where the contents are above the window */
 .turns { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; padding: 0 var(--edge) 34px; font: 500 17px/1.25 Titling, Georgia, serif; }
 .turn { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); text-decoration: none; }
-.turn b { font-weight: 500; }
+.turn b { font-weight: 500; font-feature-settings: "lnum"; }
 .turn:hover b { text-decoration: underline; }
 .turn small { display: block; margin-bottom: 4px; font: italic 400 var(--small)/1 Text, Palatino, serif; opacity: 0.86; }
 .turn.on { text-align: right; }
@@ -74,6 +74,11 @@ html { overflow-anchor: none; }                          /* when a shorter examp
   .terms dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.4rem; }
   .terms dl > div { display: block; padding: 0.12rem 0 0.16rem; }
   .terms dt { margin-bottom: 0.03rem; font-size: max(19px, 0.23rem); }
+}
+@media (min-width: 960px) and (max-width: 1279px) {
+  /* no room for two columns: only what one gets; the name of the example is the title beside */
+  .stage .tasks a, .over:has(+ .tasks) { grid-template-columns: minmax(0, 1fr); }
+  .tasks span, .over span + span { display: none; }
 }
 @media (min-width: 960px) and (max-height: 800px) {
   .stage .cover, .stage .plate { padding-top: 0.32rem; }

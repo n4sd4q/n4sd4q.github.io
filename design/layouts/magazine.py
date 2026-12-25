@@ -104,7 +104,7 @@ def parts(page, thing, tone, size, caption=""):
 <div class="typed" style="--size:%.1f;--characters:%d">%s<pre><code>%s</code></pre>%s</div>
 <figure class="result %s">%s%s%s</figure>""" % (
         label("Formula" if first else ""), scaled(page, "$" + thing.formula + "$", tone, size.formula),
-        size.letters, kit.longest_line(thing.code), label("Input"), kit.plain(thing.code.strip()), kit.whole_input(thing),
+        size.letters, kit.longest_line(thing.code), label("Input"), kit.plain(thing.code.strip()).replace("-&gt;", '<span class="arrow">-&gt;</span>'), kit.whole_input(thing),
         nature(page, thing.result), label(kit.option(thing, "label", "Result" if first else "")), scaled(page, thing.result, tone, size.result), caption)
 
 

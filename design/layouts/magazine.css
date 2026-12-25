@@ -24,7 +24,8 @@ sup { font-size: 0.62em; line-height: 0; vertical-align: 0.52em; }
 /* a title has the size that its composition wants (--title), unless its longest word would not fit in the width that it has (--room): a letter is about 0.54 of the size.
    magazine.py counts the letters of that word (--longest); the titles that it does not write are taken to have one of 14 */
 h1, h2 { --longest: 14; --room: calc(100vw - 2 * var(--edge)); font: 800 min(var(--title), var(--room) / (0.54 * var(--longest)))/0.96 Titling, Georgia, serif;
-  letter-spacing: -0.012em; text-wrap: balance; overflow-wrap: break-word; }
+  letter-spacing: -0.012em; text-wrap: balance; overflow-wrap: break-word; font-feature-settings: "lnum"; }          /* the shorthand font resets the figures */
+.arrow { white-space: nowrap; }
 h1 { --title: clamp(44px, 13.4vw, 88px); line-height: 0.92; letter-spacing: -0.018em; }
 h2 { --title: 40px; }
 
@@ -90,7 +91,7 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
 .typed > pre { font-size: clamp(11px, 100cqi / (0.602 * var(--characters)), 17px); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }      /* 100cqi: the width of the slab */
 
 /* the complete input: closed, two words at the end of the label; open, the code under the line */
-.whole summary { position: absolute; top: 17px; right: var(--right); list-style: none; font: italic 400 var(--small)/1 Text, Palatino, serif; cursor: pointer; }
+.whole summary { position: absolute; top: 17px; right: var(--right); list-style: none; font: italic 400 var(--small)/1 Text, Palatino, serif; cursor: pointer; margin-block: -10px; padding-block: 10px; }
 .whole summary::-webkit-details-marker { display: none; }
 .whole summary::before { content: ""; display: inline-block; margin-right: 8px; border: solid transparent; border-width: 4px 0 4px 7px; border-left-color: currentColor; }
 .whole[open] summary::before { transform: rotate(90deg); }

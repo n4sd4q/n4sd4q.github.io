@@ -24,9 +24,9 @@ def band(page, near):
     links = [("Guides", address("guides/index.html")), ("Functions", address("guides/functions.html")), ("GitHub", page.repository)]
     return """<section class="band" style="%s">
 <div class="who">%s<h2><a href="%s">%s</a></h2><p class="claim">%s</p><p>%s</p><p class="links"><a class="button" href="%s">Open the site</a>%s</p></div>
-<div class="shown">%s<pre style="font-size:%.1fpx"><code>%s</code></pre>%s</div>
+<div class="shown">%s<pre style="--size:%.1fpx;--characters:%d"><code>%s</code></pre>%s</div>
 </section>""" % ("".join("--%s:%s;" % c for c in vars(page.colours).items()), kit.logo(page), address("index.html"), page.name, kit.prose(page.title), kit.prose(page.lead), address("index.html"),
-                 "".join('<a href="%s">%s</a>' % (url, words) for words, url in links), kit.figure(page, formula, "dark", sized(formula, 700, 110, 3)), kit.code_size(o.code, 700, 18), kit.plain(o.code.strip()),
+                 "".join('<a href="%s">%s</a>' % (url, words) for words, url in links), kit.figure(page, formula, "dark", sized(formula, 700, 110, 3)), kit.code_size(o.code, 700, 18), kit.longest_line(o.code), kit.plain(o.code.strip()),
                  kit.figure(page, o.result, "dark", sized(o.result, 700, 350, 3.6)))
 
 
