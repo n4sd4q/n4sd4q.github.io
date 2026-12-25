@@ -95,7 +95,7 @@ EvaluateMatsubara[bubble, {b -> {q, I nu}, a -> {-q, -I nu}},
   {G0 -> {"Fermion", xi}}, "SpinDegeneracy" -> 2]'''
 result = "plasmon"
 label = "The bubble, and the loss function"
-text = "With the sum over the frequencies done, the bubble *P* is the Lindhard function. The chain of bubbles is a geometric series, which screens the Coulomb repulsion *v*~q~, and the zeros of ε are the plasmons. The map is the loss function −Im 1/ε of the electron gas in three dimensions at zero temperature, for *r*~s~ = 3: the particle–hole continuum and, above it, the plasmon, which decays where it enters the continuum. The integral over the momentum is in the complete input."
+text = "With the sum over the frequencies done, the bubble *P* is the Lindhard function. The chain of bubbles is a geometric series, which screens the Coulomb repulsion *v*~q~: at zero frequency and small *q* the screening is that of Thomas and Fermi, and the zeros of ε are the plasmons. The map is the loss function −Im 1/ε of the electron gas in three dimensions at zero temperature, for *r*~s~ = 3: the particle–hole continuum and, above it, the plasmon, which decays where it enters the continuum. The integral over the momentum is in the complete input. The formula for χ is exact when *P* is the whole proper part of the response: its diagrams of second order, 39, are derived and summed over the frequencies in the same way ([beyond the bubble](https://n4sd4q.github.io/FunctionalDiagrams/guides/evaluating-diagrams.html#beyond-the-bubble))."
 whole = '''
 Needs["FunctionalDiagrams`"]
 (* fermions with a two-body interaction V between their densities *)
