@@ -39,7 +39,8 @@ SEARCH = """
     var whole = fold(field.value.trim()), words = whole.split(/\\s+/).filter(Boolean);
     list.textContent = '';
     if (!words.length) return;
-    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0; }); });
+    var found = PAGES.filter(function (e) { return words.every(function (w) { return e.words.indexOf(w) >= 0 || e.words.indexOf(w.replace(/-/g, '') || w) >= 0
+      || (/^[a-z]{3,}(-[a-z]{3,})+$/.test(w) && w.split('-').every(function (p) { return e.words.indexOf(p) >= 0; })); }); });     // third-order: third, order
     // the title that is what was typed comes first, then those that have its first word
     var rank = function (e) { return e.title === whole ? 2 : +(e.title.indexOf(words[0]) >= 0); };
     found.sort(function (a, b) { return rank(b) - rank(a); });
@@ -51,6 +52,9 @@ SEARCH = """
     if (!found.length) list.appendChild(document.createElement('li')).textContent = 'Nothing found';
     if (found.length > 12) list.appendChild(document.createElement('li')).textContent = 'and ' + (found.length - 12) + ' more';
   }
+  // the index on the side shows the page that is open
+  var here = document.querySelector('aside nav [aria-current]'), aside = document.querySelector('aside');
+  if (here && here.offsetTop > aside.clientHeight / 2) aside.scrollTop = here.offsetTop - 120;
   field.addEventListener('input', show);
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); field.focus(); }
@@ -68,7 +72,9 @@ class Site:
         self.pdfs, self.chapters = [d for d in page.documents if d.url.endswith(".pdf")], option(page.sources, "showcase")
 
     def bar(self, here):
-        links = [("Guides", "../guides/index.html"), ("Manual", "../manual/index.html"), ("Functions", "../guides/functions.html"), ("GitHub", self.page.repository)]
+        showcase = ["../guides/showcase.html"] if self.chapters else [self.near(d.url) for d in self.pdfs if d.short == "Showcase"]
+        links = [("Guides", "../guides/index.html"), ("Manual", "../manual/index.html"), ("Functions", "../guides/functions.html"), *(("Showcase", url) for url in showcase),
+                 ("GitHub", self.page.repository)]
         return '<div class="bar"><nav aria-label="Main"><a class="name" href="../index.html">%s<span>%s</span></a>%s</nav></div>' % (kit.logo(self.page), self.page.name, "".join(
             '<a href="%s"%s>%s</a>' % (url, ' aria-current="page"' if name == here else "", name) for name, url in links))
 
@@ -85,7 +91,7 @@ class Site:
         pdfs = "".join('<li><a href="%s">%s</a>, %s%s</li>' % (self.near(d.url), d.short, d.kind.partition(", ")[2], ', <a href="../guides/showcase.html">by chapter</a>' if d.short == "Showcase" and self.chapters else "")
                        for d in self.pdfs)
         return """<aside><div class="search" hidden><input type="search" id="query" placeholder="Search" aria-label="Search the guides, the manual and the functions" autocomplete="off" spellcheck="false"><ul id="results" aria-live="polite"></ul></div>
-<nav%s aria-label="%s">%s</nav>%s</aside>""" % (' class="names"' if title == "Functions" else "", title, index, '<nav class="pdfs" aria-label="PDF"><h2>PDF</h2><ul>%s</ul></nav>' % pdfs if pdfs else "")
+<nav%s aria-label="%s">%s</nav>%s</aside>""" % (' class="names"' if title == "Functions" else ' class="whole"' if title == "Manual" and option(self.page.manual, "whole", False) else "", title, index, '<nav class="pdfs" aria-label="PDF"><h2>PDF</h2><ul>%s</ul></nav>' % pdfs if pdfs else "")
 
     def write(self, file, title, description, here, side, body):
         """A page: `file` is its place in OUT, guides/NAME.html or manual/NAME.html; `here` is the name in the bar of the part that it belongs to."""
@@ -258,7 +264,7 @@ def functions(site, folder, kernels, manual, document):
     names = {name for items in groups.values() for name, _ in items}
     index = "".join('<h2><a href="#%s">%s</a></h2><ul>%s</ul>' % (anchor(g), html.escape(g), "".join('<li><a href="#%s">%s</a></li>' % (n, n) for n, _ in items)) for g, items in groups.items())
     loading = option(page.install, "loading") or " ".join(dict.fromkeys(step.code.split("\n")[0] for step in page.install.steps if step.code.startswith("Needs")))
-    body = "<h1>Functions</h1>\n<p>The %d functions and variables of %s: the text that <code>?</code> prints in Mathematica, as in <code>?%s</code>. %s</p>\n" % (
+    body = "<h1>Functions</h1>\n<p>What each of the %d functions and variables of %s does, by task and by name, with an example. The text is the one that <code>?</code> prints in Mathematica, as in <code>?%s</code>. %s</p>\n" % (
         len(names), page.name, next(iter(groups.values()))[0][0], kit.prose("The options and the details are in the [manual](../manual/index.html). The examples run after ``%s``." % loading))
     body += by_task(folder, names)
 
@@ -277,6 +283,12 @@ def manual_pages(site, document, addresses):
     title = lambda p: ("%s. " % p.number if p.number else "") + p.plain
     listed = [("Contents", "index.html")] * (not document.whole) + [(title(p), p.file) for p in document.pages if not document.whole]
 
+    def in_parts(items, before):
+        """The sections in the parts of the manual, [manual] parts: [title, number of its first section]. `before`: how many of the items come before the first section."""
+        starts = [("", 0)] + [(name, k - 1 + before) for name, k in option(page.manual, "parts", [])]
+        ends = [k for _, k in starts[1:]] + [len(items)]
+        return [(name, items[k:end]) for (name, k), end in zip(starts, ends) if items[k:end]]
+
     def under(p):
         """The sections of a page, and the functions that each one describes."""
         return "".join("%s%s" % ('<li><a href="#%s">%s</a>' % (heading[2], html.escape(heading[1])) if heading else "<li>", (
@@ -285,12 +297,13 @@ def manual_pages(site, document, addresses):
     def index(current):
         if document.whole:
             return "<ul>%s</ul>" % under(document.pages[0])
-        return "<ul>%s</ul>" % "".join('<li><a href="%s"%s>%s</a>%s</li>' % (file, ' aria-current="page"' if file == current else "", html.escape(name), "".join(
-            "<ul>%s</ul>" % under(p) for p in document.pages if p.file == file == current and p.under)) for name, file in listed)
+        return "".join("%s<ul>%s</ul>" % ("<h2>%s</h2>" % part if part else "", "".join('<li><a href="%s"%s>%s</a>%s</li>' % (file, ' aria-current="page"' if file == current else "", html.escape(name), "".join(
+            "<ul>%s</ul>" % under(p) for p in document.pages if p.file == file == current and p.under)) for name, file in items)) for part, items in in_parts(listed, 1))
     if not document.whole:
         inside = lambda p: ['<a href="%s#%s">%s</a>' % (p.file, h[2], html.escape(h[1])) for h, _ in p.under if h] or ['<a href="%s#%s"><code>%s</code></a>' % (p.file, n, humps(n)) for _, names in p.under for n in names]
-        contents = "".join('<li><a href="%s">%s</a>%s</li>' % (p.file, html.escape(title(p)), "<span>%s</span>" % " · ".join(inside(p)) if p.under else "") for p in document.pages)
-        first = "<h1>Manual</h1>\n<p>%s</p>\n<ul class=\"contents\">%s</ul>\n%s" % (kit.prose(page.manual.lead), contents, neighbours(listed, 0))
+        contents = "\n".join('%s<ul class="contents">%s</ul>' % ("<h2>%s</h2>\n" % part if part else "", "".join('<li><a href="%s">%s</a>%s</li>' % (
+            p.file, html.escape(title(p)), "<span>%s</span>" % " · ".join(inside(p)) if p.under else "") for p in items)) for part, items in in_parts(document.pages, 0))
+        first = "<h1>Manual</h1>\n<p>%s</p>\n%s\n%s" % (kit.prose(page.manual.lead), contents, neighbours(listed, 0))
         site.write("manual/index.html", "%s: manual" % page.name, kit.bare(page.manual.lead), "Manual", site.side("Manual", index("index.html")), first)
     for k, p in enumerate(document.pages):
         head = "<h1>Manual</h1>\n<p>%s</p>" % kit.prose(page.manual.lead) if document.whole else '<h1>%s%s</h1>' % ('<span class="number">%s</span>' % p.number if p.number else "", document.inline(p.title))
@@ -330,7 +343,7 @@ def showcase(site, document, source):
         leads("%d. %s" % (n, document.inline(title)), at), at, "<span>%s</span>" % " · ".join(leads(document.inline(t), a) for t, a in inside) if inside else "") for n, title, at, inside in items))
         for name, items in parts)
     lead = kit.prose(page.showcase.lead.replace("{pages}", re.search(r"\d+", pdf.kind).group(0)).replace("{pdf}", site.near(pdf.url)))
-    site.write("guides/showcase.html", "%s: the chapters of the showcase" % page.name, kit.bare(lead), "Guides", site.side("Guides", site.index),
+    site.write("guides/showcase.html", "%s: the chapters of the showcase" % page.name, kit.bare(lead), "Showcase", site.side("Guides", site.index),
                document.formulas.fill("<h1>Showcase</h1>\n<p>%s</p>\n%s" % (lead, chapters)))
     return [entry("guides/showcase.html", anchor(name), document.words(title), "Showcase", " ".join([document.words(title)] + [document.words(t) for t, _ in inside]))
             for name, items in parts for _, title, _, inside in items]

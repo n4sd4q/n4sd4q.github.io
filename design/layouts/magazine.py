@@ -84,9 +84,15 @@ def measure(page, thing, room):
 
 # ---------- the HTML of an example, the same in every composition ----------
 
-def scaled(page, source, tone, scale):
+def scaled(page, source, tone, scale, classes=""):
     """A figure that carries its own width and its scale: the stylesheet makes of them the width on the window."""
-    return kit.figure(page, source, tone, "--w:%.1f;--k:%.2f" % (kit.natural_size(page, source)[0], scale), 'class="drawn"')
+    return kit.figure(page, source, tone, "--w:%.1f;--k:%.2f" % (kit.natural_size(page, source)[0], scale), 'class="drawn%s"' % classes)
+
+
+def result(page, thing, tone, scale):
+    """The figure of a result; with `narrow` in the content also the same result arranged for a phone, and the stylesheet shows one of the two."""
+    slim = kit.option(thing, "narrow")
+    return scaled(page, thing.result, tone, scale, " roomy" if slim else "") + (scaled(page, slim, tone, scale, " slim") if slim else "")
 
 
 def title(text, tag="h2"):
@@ -105,7 +111,7 @@ def parts(page, thing, tone, size, caption=""):
 <figure class="result %s">%s%s%s</figure>""" % (
         label("Formula" if first else ""), scaled(page, "$" + thing.formula + "$", tone, size.formula),
         size.letters, kit.longest_line(thing.code), label("Input"), kit.plain(thing.code.strip()).replace("-&gt;", '<span class="arrow">-&gt;</span>'), kit.whole_input(thing),
-        nature(page, thing.result), label(kit.option(thing, "label", "Result" if first else "")), scaled(page, thing.result, tone, size.result), caption)
+        nature(page, thing.result), label(kit.option(thing, "label", "Result" if first else "")), result(page, thing, tone, size.result), caption)
 
 
 def example(page, e, classes, ground, size):
@@ -230,8 +236,10 @@ def bar(page):
     """The name, the links to the parts of the page, to its documentation and to the repository, the relatives, the button."""
     link = '<a%s href="%s">%s</a>'
     links = [link % ("", "#examples", "Examples")]
-    links += [link % (' class="more"', file, name) for name, file in (("Guides", "guides/index.html"), ("Manual", "manual/index.html"), ("Functions", "guides/functions.html"))]    # not on a phone
-    links += [link % ("", "#documentation", "Documentation"), link % ("", page.repository, "GitHub")]
+    showcase = "guides/showcase.html" if kit.option(page.sources, "showcase") else next((d.url for d in page.documents if kit.option(d, "short") == "Showcase"), "#documentation")
+    documents = [("Guides", "guides/index.html"), ("Manual", "manual/index.html"), ("Functions", "guides/functions.html"), ("Showcase", showcase)]
+    links += [link % (' class="more"', file, name) for name, file in documents]                       # on a phone the list of the documents, at the end of the page, is enough
+    links += [link % (' class="less"', "#documentation", "Documentation"), link % ("", page.repository, "GitHub")]
     relatives = [link % ("", r.url, r.name) for r in kit.option(page, "family", [])]
     return """<nav class="bar on-white" aria-label="Main"><a class="name" href="#">%s%s</a>
 <div class="links">%s</div><div class="relatives"><div>%s</div></div><a class="button" href="#install">Install</a></nav>""" % (kit.logo(page), page.name, "".join(links), "".join(relatives))

@@ -73,6 +73,9 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
 .formula .drawn { --scale: calc(min(var(--k), 2.9) * 1px); }
 .formula .drawn, .ink .drawn { margin-left: max(-3 * var(--scale), -300% / var(--w)); }      /* LaTeX leaves 3 points around it: the first letter goes in line with the text */
 .picture .drawn { margin-inline: auto; }
+/* a result arranged in two ways, one for a phone (`narrow` in the content) */
+.drawn.slim { display: none; }
+@media (max-width: 600px) { .drawn.slim { display: block; } .drawn.roomy { display: none; } }
 
 /* the comment, and in some examples a large number with its unit */
 .comment p { max-width: 34em; }
@@ -150,7 +153,7 @@ figcaption { padding-top: 14px; font-size: var(--small); line-height: 1.4; }
 .family .wrap > a:focus-visible { outline-offset: -9px; }
 .who span { display: block; margin-top: 7px; font-size: var(--small); line-height: 1.35; }
 
-@media (min-width: 600px) { .more { display: block; } }
+@media (min-width: 600px) { .more { display: block; } .less { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ==================== the page of a magazine, on windows of 960 pixels or more ==================== */

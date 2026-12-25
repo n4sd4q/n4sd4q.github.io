@@ -18,6 +18,11 @@ Phi = LuttingerWardFunctional[Z0, interaction, 2, G0 -> G];
 Sigma = FunctionalDerivative[Phi, G[y, x]];
 Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]] /. {x -> x1, y -> x2}; points = {x1, x2, x3, x4};
 byOrder["phi", Phi, V, {1, 2}, {}]; byOrder["sigma", Sigma, V, {1, 2}, {x, y}]; byOrder["gamma", Gamma0, V, {1, 2}, points];
+(* the third order, all of it, for the opening: without labels, and the vertex a little smaller *)
+Phi3 = LuttingerWardFunctional[Z0, interaction, 3, G0 -> G]; Sigma3 = FunctionalDerivative[Phi3, G[y, x]];
+save["phi3", OrderPart[Phi3, V, 3], {}]; save["sigma3", OrderPart[Sigma3, V, 3], {x, y}, "VertexLabels" -> None];
+sums["gamma3"] = DiagramToTikZ[OrderPart[FunctionalDerivative[Sigma3, G[x4, x3]] /. {x -> x1, y -> x2}, V, 3], points,
+   "Output" -> "List", "Scale" -> 0.27, "LineWidth" -> 0.42, "VertexLabels" -> None];
 
 (* the full vertex: the Bethe-Salpeter equation with a wrong sign, and the channels *)
 F = PerturbativeFullVertex[Z0, interaction, 2, {psi, psibar}, points, G0 -> G];
@@ -31,9 +36,9 @@ save["phbar", channels["TransverseParticleHole"], points]; save["pp", channels["
 (* the functional of G and of the screened interaction *)
 DeclareSymmetric[W0, W];
 hs = HubbardStratonovich[{Z0, interaction}, psibar[#] ** psi[#] &, {h, Jh}, W0];
-PhiGW = LuttingerWardFunctional[hs["FreeGeneratingFunctional"], hs["Interaction"], 4, {G0 -> G, W0 -> W}];
-byOrder["phiGW", PhiGW, W, {1, 2}, {}, "Interactions" -> {W}]; byOrder["sigmaGW", FunctionalDerivative[PhiGW, G[y, x]], W, {1, 2}, {x, y}, "Interactions" -> {W}];
-byOrder["pGW", -2 FunctionalDerivative[PhiGW, W[a, b]], W, {0, 1}, {a, b}, "Interactions" -> {W}];
+PhiGW = LuttingerWardFunctional[hs["FreeGeneratingFunctional"], hs["Interaction"], 6, {G0 -> G, W0 -> W}];
+byOrder["phiGW", PhiGW, W, {1, 2, 3}, {}, "Interactions" -> {W}]; byOrder["sigmaGW", FunctionalDerivative[PhiGW, G[y, x]], W, {1, 2, 3}, {x, y}, "Interactions" -> {W}];
+byOrder["pGW", -2 FunctionalDerivative[PhiGW, W[a, b]], W, {0, 1, 2}, {a, b}, "Interactions" -> {W}, "VertexLabels" -> None];
 
 (* electrons and phonons *)
 DeclareSource[Jphi]; DeclareField[phi, Jphi]; DeclareSymmetric[D0, Dph]; DeclareLineStyle[D0, "Dashed"]; DeclareLineStyle[Dph, "Dashed"];

@@ -35,7 +35,7 @@ python3 build.py magazine my_folder -o index.html   # a page of your own
 - `[colours]`: `main` is the colour of the page, `tint` its light companion; `deep` and `night` are dark grounds, `bright` and `slab` stand on them, `paper`, `ink` and `line`
   are for the light sections.
 - `[opening]` and `[[examples]]`: `formula` (LaTeX), `code` (the line that one types), `result` (the name of a figure, or LaTeX between dollars), `title` and `text`; if wanted a
-  `number` with its `unit`, a `label` for the result when it is not simply "Result", the complete input in `whole` (it opens with a click, with a button to copy it) and a
+  `number` with its `unit`, a `label` for the result when it is not simply "Result", the same result arranged for a phone (`narrow`), the complete input in `whole` (it opens with a click, with a button to copy it) and a
   `check` for it.
 - For `magazine_stage`: in the opening and in every example `task` (what one gets from the package in a case like this, at most 34 characters) and `short` (the name of the example, at most 30), the two columns of
   the list on the cover; `contents = ["What you get", "An example"]` are the words above them.

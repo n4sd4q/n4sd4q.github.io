@@ -55,6 +55,32 @@ def one_ink(svg):
     return re.sub(r'"rgb\(0%, 0%, 0%\)"', '"currentColor"', svg)
 
 
+def short(number):
+    text = ("%.2f" % float(number)).rstrip("0").rstrip(".")
+    return "0" if text in ("0", "-0") else re.sub(r"^(-?)0\.", r"\1.", text)
+
+
+def short_path(d):
+    """The same outline in fewer characters: two decimals, a hundredth of a point, and no space where a letter or a sign separates two numbers."""
+    out = ""
+    for token in d.split():
+        if not token.isalpha():
+            token = short(token)
+            if out and out[-1].isdigit() and token[0] != "-":
+                out += " "
+        out += token
+    return out
+
+
+def lighter(svg):
+    """The same drawing in a third of the characters: coordinates to a hundredth of a point, and without what SVG does by itself. A drawing that enlarges its parts stays as it is."""
+    scales = [abs(float(x)) for m in re.findall(r'transform="(?:matrix|scale)\(([^)]*)\)"', svg) for x in m.replace(",", " ").split()[:4]]
+    if max(scales, default=1) > 1.001:
+        return svg
+    svg = re.sub(r' d="([^"]*)"', lambda m: ' d="%s"' % short_path(re.sub(r"Z M [-\d.]+ [-\d.]+\s*$", "Z", m.group(1))), svg)
+    return re.sub(r' (?:fill-opacity="1"|stroke-opacity="1"|stroke-linecap="butt"|stroke-linejoin="miter"|fill-rule="nonzero")', "", svg)
+
+
 def macros(latex, folder):
     """The commands of the package, macros.tex beside its content, when a formula uses one of them."""
     path = Path(folder).parent / "macros.tex"

@@ -64,7 +64,7 @@ html { overflow-anchor: none; }                          /* when a shorter examp
   .stage .plate .comment { margin-top: 0.24rem; }
   .stage .plate .label { margin-bottom: 0.7em; }
   .stage .plate .result > .drawn { max-height: none; }
-  .stage .plate:first-child .result > .drawn { max-height: max(2.7rem, 100svh - 62px - 5.3rem); }          /* the first screen holds the first example whole */
+  .stage .plate:first-child:not(.tall) .result > .drawn { max-height: max(2.7rem, 100svh - 62px - 5.3rem); }          /* the first screen holds the first example whole */
   .turns { display: none; }
 
   /* what the package does, in two columns: the installation is one turn of the wheel away */

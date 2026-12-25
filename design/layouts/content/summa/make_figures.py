@@ -106,6 +106,19 @@ def ising():
             + axes(wide, high, (2, 2.5, 3), range(4), x, y, "$T/J$", "$C/N$", -0.75) + r"\end{tikzpicture}", FIGURES)
 
 
+# ---------- the entanglement entropy of the critical Ising chain: the points of the DMRG, and the law of a critical chain with c = 1/2 ----------
+def entropy():
+    data = json.loads((HERE / "data" / "entropy.json").read_text())
+    n, wide, high, top = len(data) + 1, 9.0, 5.4, 0.6
+    x, y = (lambda l: wide * l / n), (lambda s: high * s / top)
+    middle = dict((int(l), s) for l, s in data)[n // 2]
+    law = " -- ".join("(%.3f,%.3f)" % (x(l), y(middle + np.log(np.sin(np.pi * l / n)) / 12)) for l in np.linspace(0.6, n - 0.6, 240))
+    points = "".join(r"\fill[hot] (%.3f,%.3f) circle (0.06);" % (x(l), y(s)) for l, s in data)
+    picture("entropy", r"\begin{tikzpicture}" + r"\draw[ink, line width=0.8pt] %s;" % law + points
+            + r"\node at (%.3f,%.3f) {$\displaystyle \frac c6\,\log\sin\frac{\pi l}{N}+\mathrm{const},\quad c=\tfrac12$}; \node[hot] at (%.3f,%.3f) {\small DMRG};" % (x(n / 2), y(0.36), x(n / 2), y(0.2))
+            + axes(wide, high, (0, 16, 32, 48, 64), (0, 0.2, 0.4, 0.6), x, y, "$l$", "$S(l)$", -0.95) + r"\end{tikzpicture}", FIGURES)
+
+
 # ---------- C60 in the plane: the atoms by their distance from the axis through a pentagon; the bonds between two hexagons are thick ----------
 def kekule():
     gold = (1 + 5 ** 0.5) / 2
@@ -131,4 +144,5 @@ integrals()
 conductivity()
 mixture()
 ising()
+entropy()
 kekule()

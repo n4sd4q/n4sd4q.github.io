@@ -13,7 +13,8 @@ sys.path.insert(0, str(HERE.parents[1]))
 from typeset import drawing, picture  # noqa: E402
 
 SUMS = {name: terms for file in ("diagrams", "channels", "kernels") for name, terms in json.loads((HERE / "data" / (file + ".json")).read_text(encoding="utf-8")).items()}
-PREAMBLE = (r"\usepackage{array}\newcommand{\diagramgap}{\hskip 0.95em\relax}"                      # the space between two diagrams
+preamble = lambda gap=0.95: (                                                                            # `gap`: the space between two diagrams, in em
+            r"\usepackage{array}\newcommand{\diagramgap}{\hskip " + str(gap) + r"em\relax}"
             r"\newcolumntype{P}[1]{>{\raggedright\arraybackslash\lineskip=7pt\lineskiplimit=7pt}p{#1}}")
 
 
@@ -28,16 +29,17 @@ def sum_of(names):
     return (r"\diagramgap" + "\n").join(out)
 
 
-def rows(name, lines, width, after="", more=False):
+def rows(name, lines, width, after="", more=False, gap=0.95):
     """One row for each quantity: its symbol, and its sum of diagrams in a column `width` centimetres wide, followed by dots if there is more. A row can also be LaTeX between dollars."""
     dots = r"\diagramgap $+\;\cdots$" if more else ""
     row = lambda symbol, what: r"$%s=$ & %s" % (symbol, what if isinstance(what, str) else sum_of(what) + dots + r"\rule[-17pt]{0pt}{17pt}")          # the strut keeps the next row away from the last line
     drawing(name, r"\small\begin{tabular}{@{}r@{\hskip 5pt}P{%scm}@{}}" % width + r"\\[15pt] ".join(row(*line) for line in lines) + r"\end{tabular}" + after,
-            HERE / "figures", preamble=PREAMBLE)
+            HERE / "figures", preamble=preamble(gap))
 
 
-rows("functional", [(r"\Phi", ["phi1", "phi2"]), (r"\Sigma", ["sigma1", "sigma2"]), (r"\Gamma^0", ["gamma1", "gamma2"])], 7.45)
-rows("screened", [(r"\Phi[G,W]", ["phiGW1", "phiGW2"]), (r"\Sigma", ["sigmaGW1", "sigmaGW2"]), ("P", ["pGW1", "pGW2"])], 4.6)
+rows("functional", [(r"\Phi^{(3)}", ["phi3"]), (r"\Sigma^{(3)}", ["sigma3"]), (r"\Gamma^{0\,(3)}", ["gamma3"])], 14.8, gap=0.6)
+rows("functional_narrow", [(r"\Phi^{(3)}", ["phi3"]), (r"\Sigma^{(3)}", ["sigma3"]), (r"\Gamma^{0\,(3)}", ["gamma3"])], 7.0, gap=0.5)          # for a phone
+rows("screened", [(r"\Phi[G,W]", ["phiGW1", "phiGW2", "phiGW3"]), (r"\Sigma", ["sigmaGW1", "sigmaGW2", "sigmaGW3"]), ("P", ["pGW1", "pGW2", "pGW3"])], 10.5)
 rows("bethe_salpeter", [(r"\Sigma", ["sigmaBSE"]), (r"\Gamma^0", ["kernelBSE"]), (r"\Gamma^0", r"$\displaystyle V-W-G\,\frac{\delta W}{\delta G}$")], 8.6)
 rows("spin_channels", [(r"\Gamma_{\rm d}", ["density1", "density2"]), (r"\Gamma_{\rm m}", ["magnetic1", "magnetic2"]),
                        (r"\Gamma_{\rm m}(Q,i\Omega)", r"$\displaystyle -U+U^2\sum_p\frac{1-n_p-n_{Q-p}}{\xi_p+\xi_{Q-p}-i\Omega}$")], 6.6)
@@ -121,7 +123,7 @@ def pairing():
             + r"\draw[dim, line width=0.3pt] (0,0) -- (%s,%s) (0,%s) -- (%s,0);" % (side, side, side, side) + dots(tone) + r"\draw[dim] (0,0) rectangle (%s,%s);" % (side, side) + ticks
             + r"\node at (%s,-0.75) {$k_x$}; \node at (-0.72,%s) {$k_y$}; \node[above] at (%s,%s) {$\Delta(\mathbf k)$};" % (side * 0.75, side * 0.75, side / 2, side)
             + "".join(r"\node at (%.3f,%.3f) {$%s$};" % (at(x), at(y), s) for x, y, s in ((0.72, 0.0, "+"), (-0.72, 0.0, "+"), (0.0, 0.72, "-"), (0.0, -0.72, "-")))
-            + r"\end{tikzpicture}", HERE / "figures", graphics=HERE / "data", preamble=PREAMBLE)
+            + r"\end{tikzpicture}", HERE / "figures", graphics=HERE / "data", preamble=preamble())
 
 
 phonons()

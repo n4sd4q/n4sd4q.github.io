@@ -1,8 +1,8 @@
 # The page of FermiWick: texts, formulas in LaTeX, lines of code, names of the figures. Used by every layout.
 contents = ["What you get", "An example"]
 name = "FermiWick"
-title = "Mean field, strong coupling and spectra of fermion models"
-lead = "A Mathematica package for models of interacting fermions. From a Hamiltonian, typed with its operators, it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian at large *U* by the Schrieffer–Wolff transformation, and the spectrum and the Green’s functions of a cluster; averages follow from Wick’s theorem, and the coefficients can be symbols."
+title = "Mean field, effective Hamiltonians and spectra of fermion models"
+lead = "A Mathematica package for models of interacting fermions, with spin, orbitals and other labels. From a Hamiltonian in second quantisation it derives the Hartree–Fock–Bogoliubov mean field, the effective Hamiltonian on a low-energy subspace by the Schrieffer–Wolff transformation, to the order one asks for, and the spectrum and the Green’s functions of a cluster; averages follow from Wick’s theorem, and the coefficients can be symbols."
 about = "FermiWick is written by [Nazzareno Africani](https://n4sd4q.github.io/) (SISSA, Trieste), who is also the author of Summa and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/FermiWick/"
 repository = "https://github.com/n4sd4q/FermiWick"
@@ -22,7 +22,7 @@ line = "#EAD5E4"
 [opening]
 title = "Spectral function of the Hubbard model"          # its name, where the examples are chosen from a list
 short = "Hubbard model, square lattice"
-task = "The spectra of a cluster"
+task = "Exact diagonalisation of a cluster"
 # the Hamiltonian, and beside it the cluster: ten sites on a tilted square, numbered so that the neighbours of i are i + 1 on its right and i + 3 above it
 formula = 'H=-\sum_{i\,\delta\,\sigma}t_\delta\,\bigl(c^\dagger_{i\sigma}c_{i+\delta\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad \cluster'
 code = """
@@ -64,7 +64,7 @@ GraphicsRow[{ArrayPlot[Reverse[Transpose[A]], ColorFunction -> "SunsetColors", A
 [[examples]]
 title = "Ring exchange on a plaquette"
 short = "Ring exchange on a plaquette"
-task = "The spins at strong coupling"
+task = "Schrieffer–Wolff at half filling"
 formula = 'H=-t\sum_{\langle ij\rangle\sigma}\bigl(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad\plaquette'
 code = """
 square = U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}] - t Sum[
@@ -83,9 +83,35 @@ check = """Expand[result - ((4 t^2/U - 20 t^4/U^3) (SdotS[1, 2] + SdotS[2, 3] + 
    80 t^4/U^3 (SdotS[1, 2] ** SdotS[3, 4] + SdotS[1, 4] ** SdotS[2, 3] - SdotS[1, 3] ** SdotS[2, 4]) - 4 t^2/U + 13 t^4/U^3)] === 0"""
 
 [[examples]]
+title = "The Hubbard chain at sixth order"
+short = "The Hubbard chain at sixth order"
+task = "Schrieffer–Wolff at higher order"
+formula = 'H=-t\sum_{i\sigma}\bigl(c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2'
+code = '''
+chain[L_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
+    t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, L - 1}, {s, $Spins}];
+Heff[L_] := SchriefferWolff[chain[L], U, 6];
+Expand[Heff[4] - Heff[3]]'''
+result = '$\begin{aligned}H_{\rm eff}&=\sum_i\Bigl\{J_1\,\mathbf S_i\cdot\mathbf S_{i+1}+J_2\,\mathbf S_i\cdot\mathbf S_{i+2}+J_3\,\mathbf S_i\cdot\mathbf S_{i+3}\\&\quad+K\bigl[(\mathbf S_i\cdot\mathbf S_{i+3})(\mathbf S_{i+1}\cdot\mathbf S_{i+2})-(\mathbf S_i\cdot\mathbf S_{i+2})(\mathbf S_{i+1}\cdot\mathbf S_{i+3})\bigr]\Bigr\}+\mathrm{const.}\\[4pt]J_1&=\tfrac{4t^2}U-\tfrac{16t^4}{U^3}+\tfrac{116t^6}{U^5}\,,\quad J_2=\tfrac{4t^4}{U^3}-\tfrac{40t^6}{U^5}\,,\quad J_3=\tfrac{4t^6}{U^5}\,,\quad K=\tfrac{16t^6}{U^5}\end{aligned}$'
+narrow = '$\begin{aligned}H_{\rm eff}&=\sum_i\Bigl\{J_1\,\mathbf S_i\cdot\mathbf S_{i+1}+J_2\,\mathbf S_i\cdot\mathbf S_{i+2}\\&\quad+J_3\,\mathbf S_i\cdot\mathbf S_{i+3}\\&\quad+K\bigl[(\mathbf S_i\cdot\mathbf S_{i+3})(\mathbf S_{i+1}\cdot\mathbf S_{i+2})\\&\quad-(\mathbf S_i\cdot\mathbf S_{i+2})(\mathbf S_{i+1}\cdot\mathbf S_{i+3})\bigr]\Bigr\}+\mathrm{const.}\\[4pt]J_1&=\tfrac{4t^2}U-\tfrac{16t^4}{U^3}+\tfrac{116t^6}{U^5}\,,\quad J_2=\tfrac{4t^4}{U^3}-\tfrac{40t^6}{U^5}\,,\\[2pt]J_3&=\tfrac{4t^6}{U^5}\,,\quad K=\tfrac{16t^6}{U^5}\end{aligned}$'          # on a phone
+text = "The half-filled Hubbard chain as a spin chain, to sixth order in the hopping. To this order the couplings join at most four neighbouring sites, so that what an open chain of four sites has more than one of three is the Hamiltonian of the infinite chain, per site. The second order is the Heisenberg chain; the fourth adds the second neighbours, the sixth the third neighbours and products of four spins. The sixth order was worked out by hand by [Klein and Seitz, 1973](https://doi.org/10.1103/PhysRevB.8.2236), and completed by [Rej, Serban and Staudacher, 2006](https://doi.org/10.1088/1126-6708/2006/03/018), who recognised in it the dilatation operator of a supersymmetric gauge theory at three loops. The order is the last argument of `SchriefferWolff`."
+whole = '''
+Needs["FermiWick`"]
+chain[L_] := U/2 Sum[(nTotOp[i] - 1)^2, {i, L}] -
+    t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, L - 1}, {s, $Spins}];
+Heff[L_] := SchriefferWolff[chain[L], U, 6];
+(* what one more site adds to an open chain: the Hamiltonian of the infinite chain, per site *)
+Expand[Heff[4] - Heff[3]]'''
+check = '''With[{x = t^2/U^2, move = Function[{e, k}, e /. SdotS[a_, b_] :> SdotS[a + k, b + k]]},
+  Expand[Heff[3] + result + move[result, 1] - Heff[5]] === 0 &&
+  Expand[Coefficient[Heff[5], SdotS[2, 3]] - U (4 x - 16 x^2 + 116 x^3)] === 0 && Expand[Coefficient[Heff[5], SdotS[2, 4]] - U (4 x^2 - 40 x^3)] === 0 &&
+  Expand[Coefficient[Heff[5], SdotS[1, 4]] - 4 U x^3] === 0 && Expand[Coefficient[Heff[5], SdotS[1, 4] ** SdotS[2, 3]] - 16 U x^3] === 0 &&
+  Expand[Coefficient[Heff[5], SdotS[1, 3] ** SdotS[2, 4]] + 16 U x^3] === 0]'''
+
+[[examples]]
 title = "Stripes in the doped Hubbard model"
 short = "Stripes in the Hubbard model"
-task = "A self-consistent mean field"
+task = "Unrestricted Hartree–Fock"
 formula = 'H=-t\sum_{\langle ij\rangle\sigma}\bigl(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2-\mu\sum_in_i'
 code = '''
 stripes = SelfConsistentState[hubbard, start];
@@ -111,8 +137,8 @@ check = '''Head[result] =!= ListLinePlot && Abs[Total[holes] - 2] < 0.01 && magn
 
 [[examples]]
 title = "The t–J model, with its three-site term"
-short = "The t–J model and its third term"
-task = "The low-energy Hamiltonian"
+short = "t–J model with three-site term"
+task = "Schrieffer–Wolff with doping"
 formula = 'H=-t\sum_{i\sigma}\bigl(c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+U\sum_iD_i\,,\qquad P=\prod_i(1-D_i)'
 code = '''
 hopping = -t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, 2}, {s, $Spins}];
@@ -129,7 +155,7 @@ check = '''Head[result] === Plus && FreeQ[result, DOp]'''
 
 [[examples]]
 title = "Parton mean field"
-short = "Exchange in a spin liquid"
+short = "Parton mean field"
 task = "Averages by Wick’s theorem"
 formula = 'J\,\mathbf S_i\cdot\mathbf S_j\,,\qquad\chi_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma}\rangle\,,\qquad\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle'
 code = """
@@ -150,7 +176,7 @@ check = """With[{hop = Sum[cDag[i, s] ** c[j, s], {s, $Spins}], pair = cDag[i, S
 [[examples]]
 title = "Ferromagnetism on a plaquette"
 short = "Nagaoka ferromagnetism"
-task = "Exact levels, with symbols"
+task = "Exact spectrum in closed form"
 formula = 'H=-t\sum_{\langle ij\rangle\sigma}\bigl(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+U\sum_iD_i\,,\qquad N=3\qquad\plaquette'
 code = '''
 plaquette = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]],
@@ -172,7 +198,7 @@ check = '''Simplify[result[[2]] + 2 t] === 0 && Abs[(U /. First[result[[3]]] /. 
 [[examples]]
 title = "Kitaev exchange from spin–orbit coupling"
 short = "Kitaev exchange"
-task = "The exchange of real ions"
+task = "Multi-orbital superexchange"
 formula = '\begin{aligned}H_0&=\sum_i\Bigl[\frac U2N_i(N_i-1)+\lambda\,N_{i,\,j=3/2}\Bigr]\,,\\ V&=\sum_{ab\sigma}\bigl(T_{ab}\,d^\dagger_{1a\sigma}d_{2b\sigma}+{\rm h.c.}\bigr)+H_{\rm Hund}\,,\end{aligned}\qquad T=\begin{pmatrix}t_1&t_2&0\\t_2&t_1&0\\0&0&t_3\end{pmatrix}'
 code = '''
 doublets = FockSector[space, "N" -> 2,
@@ -208,7 +234,7 @@ check = '''With[{Sx = Function[i, (SpOp[i] + SmOp[i])/2], Sy = Function[i, (SpOp
 [[examples]]
 title = "Current through a double quantum dot"
 short = "A double quantum dot"
-task = "The current of an open system"
+task = "Steady state, Lindblad equation"
 formula = 'H=\frac\delta2(n_1-n_2)+t\,(c^\dagger_1c_2+\mathrm{h.c.})\,,\qquad L_{\rm L}=(1-n_2)\,c^\dagger_1\,,\quad L_{\rm R}=c_2'
 code = '''
 dots = δ/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]];
@@ -235,7 +261,7 @@ rows = [
   ["[Mean field](https://n4sd4q.github.io/FermiWick/guides/mean-field.html)", "The quadratic operator that has the same average and the same first variation as a given one in a Gaussian state (Hartree–Fock–Bogoliubov), for any number of fermions; the self-consistent state, at zero and at finite temperature.", "Stripes in the doped Hubbard model"],
   ["[Quadratic Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/superconductors.html)", "The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state."],
   ["[Gutzwiller projectors](https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html)", "Local projectors of any form, with expectation values in the Gutzwiller approximation."],
-  ["[Strong coupling](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "Effective Hamiltonians by the Schrieffer–Wolff transformation, to a given order: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, orbitals, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
+  ["[Effective Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "The Schrieffer–Wolff transformation on a low-energy subspace, to the order one asks for: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, multi-orbital superexchange, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
   ["[Open systems](https://n4sd4q.github.io/FermiWick/guides/open-systems.html)", "The equations of motion of the averages under the Lindblad equation, and the steady state, with symbols for the rates.", "Current through a double quantum dot"],
   ["[Exact diagonalisation](https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html)", "Sparse matrices on the Fock space, or on its states with given *N*, *S*^z^, momentum or parity: spectra, correlations, Green’s functions, dynamical structure factors, entanglement. Without the matrix of *H*, ground states up to the Hubbard model on 4 × 4 sites at half filling. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature.", "Spectral function of the Hubbard model"],
   ["Qubits", "The Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back."],
@@ -279,7 +305,7 @@ paragraphs = [
   title   = {{FermiWick}: {Wick}'s theorem, mean field,
         {Gutzwiller} projectors and exact diagonalisation
         for fermions in the {Wolfram} {Language}},
-  version = {0.8.0},
+  version = {0.8.1},
   year    = {2026},
   url     = {https://github.com/n4sd4q/FermiWick}
 }"""],
@@ -306,7 +332,7 @@ url = "https://n4sd4q.github.io/FermiWick/guides/functions.html"
 [[documents]]
 name = "Showcase"
 short = "Showcase"
-what = "Worked examples: Wick’s theorem, mean field, Gutzwiller projectors, strong coupling, small clusters"
+what = "Worked examples: Wick’s theorem, mean field, Gutzwiller projectors, effective Hamiltonians, small clusters"
 kind = "PDF, {pages} pages"
 url = "https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf"
 
@@ -330,16 +356,17 @@ kernels = ["FermiWick/Kernel/FermiWick.wl", "FermiWick/Kernel/Fock.wl", "FermiWi
 manual = "Documentation/FermiWick_Manual.tex"
 
 [manual]                         # the pages of the manual, made from its LaTeX source
-lead = """Every function, option and convention of FermiWick. The examples were computed by the package: under a line of code is what it gives, as `ToTeX` writes it; \
-those of a section build on the ones before. The same text in one file, to print or to keep: [PDF](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf)."""
+lead = """Every function, option and convention of FermiWick, by subject; the [list of the functions](../guides/functions.html) has them by task and by name. \
+The same text in one file, to print or to keep: [PDF](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf). \
+Under each input is the output of the package, written by `ToTeX`; the examples of a section continue one another."""
 
 [install]
 loading = 'Needs["FermiWick`"]; Needs["FermiWick`Fock`"]; Needs["FermiWick`Gutzwiller`"]'
 # the version that is released together with this page
-facts = "Version 0.8.0."
+facts = "Version 0.8.1."
 note = "Mathematica 13.0 or later; no dependencies. Free software (GPL-3)."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.0/FermiWick-0.8.0.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.1/FermiWick-0.8.1.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["FermiWick`"]' },
 ]
 

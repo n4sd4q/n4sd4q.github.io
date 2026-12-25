@@ -2,7 +2,7 @@
 contents = ["What you get", "An example"]
 name = "Summa"
 title = "Einstein summation for the Wolfram Language"
-lead = "A Mathematica package that computes a sum over indices as it stands in a formula, typed as a string in the syntax of `numpy.einsum`; the strings can be copied from Python. The entries can be machine numbers, exact numbers or symbols, an index can be shared by any number of tensors, the order of the contractions is chosen to reduce the cost, and the network can be drawn."
+lead = "A Mathematica package that computes a sum over indices as it stands in a formula, typed as a string in the syntax of `numpy.einsum`; the strings can be copied from Python. Indices have names, not positions as in `TensorContract`, and an index can be shared by any number of tensors, summed or kept in the result. The entries can be numbers or symbols; the contractions are ordered to reduce the cost, and the network can be drawn."
 about = "Summa is written by [Nazzareno Africani](https://n4sd4q.github.io/) (SISSA, Trieste), who is also the author of FermiWick and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/Summa/"
 repository = "https://github.com/n4sd4q/Summa"
@@ -39,6 +39,48 @@ EinsumDiagram["awc,asb,wstv,bvd->ctd", "TensorNames" -> {"L", "A", "W", "R"},
   "Layout" -> {{0, 0}, {1.4, 1.2}, {1.4, 0}, {2.8, 0}}, "Colors" -> "Indices"]"""
 check = """Head[result] === Graphics && Max[Abs[T - Table[Sum[L[[a, w, c]] A[[a, s, b]] W[[w, s, t, v]] R[[b, v, d]],
   {a, 4}, {b, 4}, {s, 2}, {v, 3}, {w, 3}], {c, 4}, {t, 2}, {d, 4}]]] < 10^-12"""
+
+[[examples]]
+title = "The critical Ising chain by DMRG"
+short = "The critical Ising chain"
+task = "The ground state of a chain"
+formula = 'S(l)=\frac{c}{6}\,\log\Bigl(\frac{2N}{\pi}\sin\frac{\pi l}{N}\Bigr)+\text{const}\,,\qquad H=-\sum_iX_iX_{i+1}-\sum_iZ_i'
+code = '''
+x = ground[Einsum["awc,asxb,wstv,vxyz,bzd->ctyd",
+    L[i], #, W, W, R[i + 2]] &, x];
+{u, s, v} = SingularValueDecomposition[
+    Einsum["asxb->(as)(xb)", x], UpTo[24]];'''
+result = "entropy"
+label = "Entanglement entropy"
+text = "The density-matrix renormalisation group with two sites: the effective Hamiltonian is applied to the tensor of two neighbouring spins until it gives the lowest state, a singular value decomposition separates them, and the procedure moves along the chain and back. At the critical field the entropy of a part of an open chain grows with the logarithm of its length, with the coefficient *c*/6 ([Calabrese and Cardy 2004](https://doi.org/10.1088/1742-5468/2004/06/P06002)); the central charge of the Ising model is *c* = 1/2, that of the curve. For another chain with nearest-neighbour couplings one changes the matrix-product operator `W` and the vectors at the two ends."
+whole = '''
+Needs["Summa`"]
+(* the Ising chain H = -Σ XX - Σ Z at its critical field, with open ends; the matrix-product operator W has the indices w, s, t, v *)
+n = 64; bond = 24; {one, X, Z} = N[PauliMatrix[{0, 1, 3}]]; o = 0. one;
+W = Transpose[{{one, o, o}, {X, o, o}, {-Z, -X, one}}, {1, 4, 2, 3}];
+(* the lowest state in the space of x, H x, ..., H^4 x *)
+ground[h_, x_] := Module[{V = Orthogonalize[Flatten /@ NestList[h[#]/Norm[Flatten[#]] &, x, 4]], e, c},
+   {e, c} = Eigensystem[V . Transpose[Flatten[h[ArrayReshape[#, Dimensions[x]]]] & /@ V]];
+   energy = Min[e]; ArrayReshape[Normalize[c[[First[Ordering[e]]]] . V], Dimensions[x]]];
+(* two neighbouring tensors are optimised together, then separated by a singular value decomposition *)
+update[i_, right_] := Module[{x, u, s, v},
+   x = ground[Einsum["awc,asxb,wstv,vxyz,bzd->ctyd", L[i], #, W, W, R[i + 2]] &,
+     Einsum["asb,bxc->asxc", A[i], A[i + 1]]];
+   {u, s, v} = SingularValueDecomposition[Einsum["asxb->(as)(xb)", x], UpTo[bond]];
+   s = Normalize[Diagonal[s]]; entropy[i] = -Total[s^2 Log[s^2 + 10.^-30]];
+   u = ArrayReshape[u, {Dimensions[x][[1]], 2, Length[s]}];
+   v = ArrayReshape[Transpose[v], {Length[s], 2, Dimensions[x][[4]]}];
+   If[right,
+    A[i] = u; A[i + 1] = Einsum["a,asb->asb", s, v]; L[i + 1] = Einsum["awc,asb,wstv,ctd->bvd", L[i], u, W, u],
+    A[i] = Einsum["asb,b->asb", u, s]; A[i + 1] = v; R[i + 1] = Einsum["asb,wstv,bvd,ctd->awc", v, W, R[i + 2], v]]];
+(* from the state with all the spins up: five sweeps to the right and back *)
+Do[A[i] = {{{1.}, {0.}}}, {i, n}]; L[1] = {{{0.}, {0.}, {1.}}}; R[n + 1] = {{{1.}, {0.}, {0.}}};
+Do[R[i] = Einsum["asb,wstv,bvd,ctd->awc", A[i], W, R[i + 1], A[i]], {i, n, 3, -1}];
+Do[Do[update[i, True], {i, n - 1}]; Do[update[i, False], {i, n - 1, 1, -1}], 5];
+(* the entropy of the first l spins, and the law of a critical chain with c = 1/2 *)
+Show[ListPlot[Table[{l, entropy[l]}, {l, n - 1}], PlotRange -> {0, 0.6}, AxesLabel -> {"l", "S(l)"}],
+  Plot[entropy[n/2] + Log[Sin[π l/n]]/12, {l, 0.5, n - 0.5}]]'''
+check = '''Head[result] === Graphics && Abs[energy - (1 - 1/Sin[π/(4 n + 2)])] < 10^-6 && Abs[entropy[n/2] - 0.545827] < 10^-5'''
 
 [[examples]]
 title = "The optical conductivity of graphene"
@@ -149,7 +191,7 @@ code = '''
 Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb",
   Sequence @@ tables, {1, 0}, {1, 0}]'''
 result = '$P(\text{tuberculosis})=0.09\,,\quad P(\text{lung cancer})=0.10\,,\quad P(\text{bronchitis})=0.81$'
-text = "The network of [Lauritzen and Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x): a visit to Asia, smoking, three diseases, an X-ray, shortness of breath. Every conditional probability is a tensor, and each observation is one more vector, here for a patient who has been in Asia and is short of breath. Summing the other variables one at a time is variable elimination, and its order is the order of the contractions."
+text = "The network of [Lauritzen and Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x): a visit to Asia, smoking, three diseases, an X-ray, shortness of breath. Every conditional probability is a tensor, and each observation is one more vector, here for a patient who has been in Asia and is short of breath. Summing the other variables one at a time is variable elimination, and its order is the order of the contractions. With the maximum in place of the sum the same network gives the most probable state of all the variables together: a smoker with bronchitis, without tuberculosis or cancer, and with a negative X-ray."
 whole = '''
 Needs["Summa`"]
 (* the tables, from the probabilities of "yes": the first value of each variable is "yes", the second "no" *)
@@ -159,6 +201,10 @@ tables = table /@ {0.01, 0.5,                                  (* visit to Asia,
     {{1, 1}, {1, 0}}, {0.98, 0.05}, {{0.9, 0.7}, {0.8, 0.1}}};  (* one of the first two, X-ray, shortness of breath *)
 (* a patient who has been in Asia and is short of breath *)
 joint = Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb", Sequence @@ tables, {1, 0}, {1, 0}];
+(* the most probable state of all the variables together: the maximum in place of the sum, and the larger value of each variable *)
+Table[v -> If[Greater @@ Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->" <> v, Sequence @@ tables, {1, 0}, {1, 0},
+     "Operations" -> {Max, Times}], "yes", "no"], {v, Characters["astlbexd"]}]
+(* the probabilities of tuberculosis, lung cancer and bronchitis *)
 {Total[joint[[1]], 2], Total[joint[[All, 1]], 2], Total[joint[[All, All, 1]], 2]}/Total[joint, 3]'''
 check = '''Max[Abs[result - {3160/36011, 3584/36011, 146097/180055}]] < 10^-10'''
 
@@ -254,12 +300,12 @@ lead = "The string gives the indices of every factor and those of the result. Th
 rows = [
   ["The syntax of numpy", "`\"ij,jk->ik\"`, with implicit output, ellipsis and broadcasting; or lists of labels of any kind, for a network built by a program, such as a molecule or a lattice. The guides list the [differences from numpy](https://n4sd4q.github.io/Summa/guides/faq.html#how-does-summa-differ-from-numpyeinsum).", "The Kekulé structures of C~60~"],
   ["Indices in any number of tensors", "Diagonals, traces and sums, and indices shared by three tensors or more, such as the momentum and the bands in a Kubo formula.", "The optical conductivity of graphene"],
-  ["[Order of the contractions](https://n4sd4q.github.io/Summa/guides/orders-and-costs.html)", "The cheapest order up to eight tensors, fourteen on request; a greedy one beyond. `EinsumPath` gives the order and its cost.", "The four-index transformation"],
+  ["[Order of the contractions](https://n4sd4q.github.io/Summa/guides/orders-and-costs.html)", "The cheapest order, by an exact search, up to eight tensors, fourteen on request; beyond, the cheaper of a greedy order and the order as written. `EinsumPath` gives the order and its cost.", "The four-index transformation"],
   ["Exact and symbolic entries", "Machine numbers, exact numbers, symbols, complex numbers, `SparseArray`.", "Rotation of an elastic tensor"],
   ["Grouped indices", "Parentheses in the result join indices into one, and an index written twice puts the result on a diagonal.", "The Ising model by tensor renormalisation"],
   ["[Drawings](https://n4sd4q.github.io/Summa/guides/diagrams.html)", "`EinsumDiagram` draws the network, `EinsumTree` the tree of the contractions with the cost of every step.", "The effective Hamiltonian of DMRG"],
   ["[Gradients](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#the-factors-of-a-tensor)", "`EinsumGradient` is the derivative with respect to a tensor, that is the network without it: its environment in a tensor network, or the right-hand side of the linear equations of a least-squares fit."],
-  ["[Other sums and products](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#shortest-paths)", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and the ground-state energy of a classical model, such as the Ising model, with `{Max, Times}` the largest probability."],
+  ["[Other sums and products](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#shortest-paths)", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and the ground-state energy of a classical model, such as the Ising model, with `{Max, Times}` the most probable state of a Bayesian network.", "The chest clinic: inference in a Bayesian network"],
 ]
 
 [[sections]]
@@ -365,8 +411,9 @@ manual = "Documentation/Summa_Manual.tex"
 
 [manual]                         # the pages of the manual, made from its LaTeX source: one page for all of it
 whole = true
-lead = """Every function, option and message of Summa, with the conventions and the limits. The examples were computed by the package: under a line of code is what it gives. \
-The same text in one file, to print or to keep: [PDF](https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf)."""
+lead = """Every function, option and message of Summa, with the conventions and the limits; the [list of the functions](../guides/functions.html) has them by task and by name. \
+The same text in one file, to print or to keep: [PDF](https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf). \
+Under each input is the output of the package."""
 
 [install]
 # the version that is released together with this page
@@ -379,7 +426,7 @@ steps = [
 
 [[family]]
 name = "FermiWick"
-title = "Mean field, strong coupling and spectra of fermion models"
+title = "Mean field, effective Hamiltonians and spectra of fermion models"
 colour = "#8A2880"
 url = "https://n4sd4q.github.io/FermiWick/"
 logo = "fermiwick/logo.svg"
@@ -391,7 +438,9 @@ colour = "#18587E"
 url = "https://n4sd4q.github.io/FunctionalDiagrams/"
 logo = "functionaldiagrams/logo.svg"
 
-[alt]                            # what a figure shows, for those who do not see it
+[alt]
+entropy = "The entanglement entropy of the first l spins of the critical Ising chain of 64 spins: the points computed by DMRG lie on the arc of a critical chain with central charge one half"
+                           # what a figure shows, for those who do not see it
 network = "The network of the four tensors L, A, W, R, with a line for each index"
 grid_ij = "Three rows and five columns"
 grid_jk = "Five rows and four columns"

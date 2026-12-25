@@ -17,30 +17,18 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from typeset import PREAMBLE, one_ink
+from typeset import PREAMBLE, one_ink, short, short_path
 
 # what the formulas may use besides amsmath: \lt and \gt are the names of < and > in MathJax, on GitHub; the others are in the output of the packages
 MACROS = (r"\usepackage{slashed}\def\lt{<}\def\gt{>}\providecommand{\phbar}{\overline{\mathrm{ph}}}\providecommand{\ph}{\mathrm{ph}}\providecommand{\pp}{\mathrm{pp}}")
 EM = {"line": 0.1, "display": 0.108, "diagram": 0.098}      # em for a point: 10 points of LaTeX are the letters of the text, a displayed formula is a little larger
 COLUMN = 365                                                 # points: the width of the column of the text (docs.css), where a displayed formula begins a new line
+# the widest of the lines of a formula that was broken: a line that TeX could not break is longer than the column, and must not be cut
+WIDEST = r"""\newdimen\widest\newdimen\pagewide
+\def\measure{\setbox1=\lastbox\ifvoid1\else\setbox2=\hbox{\unhcopy1}\ifdim\wd2>\widest\global\widest=\wd2\fi\unskip\unpenalty\measure\fi}
+\def\broken#1{\hsize=\column\raggedright\noindent\hangindent=1.5em\lineskip=6pt\lineskiplimit=6pt #1\par}
+"""
 LETTER = re.compile(r'<g id="(glyph-\d+-\d+)">\s*(?:<path d="([^"]*)"/>)?\s*</g>\s*')
-
-
-def short(number):
-    text = ("%.2f" % float(number)).rstrip("0").rstrip(".")
-    return "0" if text in ("0", "-0") else re.sub(r"^(-?)0\.", r"\1.", text)
-
-
-def short_path(d):
-    """The same outline in fewer characters: two decimals, a hundredth of a point, and no space where a letter or a sign separates two numbers."""
-    out = ""
-    for token in d.split():
-        if not token.isalpha():
-            token = short(token)
-            if out and out[-1].isdigit() and token[0] != "-":
-                out += " "
-        out += token
-    return out
 
 
 class Formulas:
@@ -78,14 +66,15 @@ class Formulas:
         for k, key in enumerate(keys):
             latex, kind = self.wanted[key]
             formula = "$%s %s$" % (r"\textstyle" if kind == "line" else r"\displaystyle", latex)
-            box = r"\setbox0=\hbox{%s}" % formula
+            box = r"\setbox0=\hbox{%s}\pagewide=\wd0" % formula
             if kind == "display":                                       # longer than the column: broken where TeX breaks a formula in a paragraph
-                box += r"\ifdim\wd0>\column\setbox0=\hbox{\vtop{\hsize=\column\raggedright\noindent\hangindent=1.5em\lineskip=6pt\lineskiplimit=6pt %s}}\fi" % formula
-            boxes.append(box + r"\pdfpagewidth=\dimexpr\wd0+2pt\relax\pdfpageheight=\dimexpr\ht0+\dp0+2pt\relax\immediate\write16{DIM %d \the\wd0 x\the\ht0 x\the\dp0}"
+                box += (r"\ifdim\wd0>\column\widest=0pt\setbox4=\vbox{\broken{%s}\measure}\setbox0=\hbox{\vtop{\broken{%s}}}\pagewide=\column"
+                        r"\advance\widest by 1.5em\ifdim\widest>\pagewide\pagewide=\widest\fi\fi") % (formula, formula)
+            boxes.append(box + r"\pdfpagewidth=\dimexpr\pagewide+2pt\relax\pdfpageheight=\dimexpr\ht0+\dp0+2pt\relax\immediate\write16{DIM %d \the\pagewide x\the\ht0 x\the\dp0}"
                          r"\shipout\vbox{\kern1pt\hbox{\kern1pt\box0\kern1pt}\kern1pt}" % k)
         with tempfile.TemporaryDirectory() as work:
             preamble = PREAMBLE.replace(r"\documentclass[border=3pt]{standalone}", r"\documentclass{article}")
-            Path(work, "f.tex").write_text(preamble + MACROS + r"\newdimen\column\column=%dpt\hoffset=-1in\voffset=-1in\topskip=0pt\begin{document}" % COLUMN
+            Path(work, "f.tex").write_text(preamble + MACROS + WIDEST + r"\newdimen\column\column=%dpt\hoffset=-1in\voffset=-1in\topskip=0pt\begin{document}" % COLUMN
                                            + "\n".join(boxes) + "\n\\end{document}\n", encoding="utf-8")
             run = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "f.tex"], cwd=work, capture_output=True, text=True, errors="replace")
             if run.returncode:
@@ -116,12 +105,13 @@ class Formulas:
         body = re.sub(r' d="([^"]*)"', lambda m: ' d="%s"' % short_path(m.group(1)), body)
         body = re.sub(r'(\bid="|href="#|url\(#)(?!g-)', lambda m: m.group(1) + key + "-", body)                       # a clip, a shading: not the same in two drawings
         em = EM[kind]
-        style = "width:%.3fem;height:%.3fem" % ((width + 2) * em, (height + depth + 2) * em)
-        if kind != "display":
-            style += ";vertical-align:%.3fem;margin:0 %.2fem" % (-(depth + 1) * em, -em)
+        if kind == "display":                                           # a formula a little wider than its place becomes smaller (.wide in docs.css), a much wider one scrolls
+            style = "--width:%.3fem" % ((width + 2) * em)
+        else:
+            style = "width:%.3fem;height:%.3fem;vertical-align:%.3fem;margin:0 %.2fem" % ((width + 2) * em, (height + depth + 2) * em, -(depth + 1) * em, -em)
         says = "Feynman diagram" if kind == "diagram" else latex if len(latex) < 400 else "formula"
         box = " ".join(short(x) for x in re.search(r'viewBox="([^"]*)"', svg).group(1).split())
-        return '<svg class="f" role="img" aria-label="%s" style="%s" viewBox="%s">%s</svg>' % (html.escape(says, quote=True), style, box, re.sub(r">\s+<", "><", body).strip())
+        return '<svg class="%s" role="img" aria-label="%s" style="%s" viewBox="%s">%s</svg>' % ("f wide" if kind == "display" else "f", html.escape(says, quote=True), style, box, re.sub(r">\s+<", "><", body).strip())
 
     def save(self):
         drawn = {key: self.drawn[key] for key in sorted(self.used)}

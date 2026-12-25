@@ -7,7 +7,8 @@ the one that has it. Clicks go into the history of the browser, the arrow keys d
 
 What a content has for this layout: [opening] title = "..." names the first example; in the opening and in each example task = "..." is what one gets from the package in a case like this (34 characters
 at most) and short = "..." the name of the example (30): the two columns of the contents, which are so the list of what the package is for. contents = ["...", "..."] are the words above the two
-columns. A third item in a row of a section of terms is the title of the example that shows it."""
+columns. A third item in a row of a section of terms is the title of the example that shows it. fit.magazine_stage.tall = true in the opening: its result keeps its size, also when the
+first screen does not hold it whole."""
 import kit
 import magazine as base
 
@@ -79,8 +80,9 @@ def plate(page, thing, title, text):
     size = base.measure(page, thing, room)
     if size.result * kit.natural_size(page, thing.result)[1] < base.LOW:
         size.formula = base.scale_of_formula(page, thing, TALL_FORMULA)
-    return '<section class="plate on-white" id="%s">\n%s\n%s\n<div class="comment"><p>%s</p></div>\n</section>' % (
-        address(page, title), base.title(title), base.parts(page, thing, "light", size), kit.prose(text))
+    tall = " tall" if kit.option(kit.hints(thing, "magazine_stage"), "tall") else ""
+    return '<section class="plate on-white%s" id="%s">\n%s\n%s\n<div class="comment"><p>%s</p></div>\n</section>' % (
+        tall, address(page, title), base.title(title), base.parts(page, thing, "light", size), kit.prose(text))
 
 
 def contents(page, examples):

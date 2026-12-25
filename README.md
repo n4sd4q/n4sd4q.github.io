@@ -7,36 +7,36 @@ software. The [website](https://n4sd4q.github.io/) shows a result of each.
 
 ## FunctionalDiagrams
 
-Feynman diagrams for condensed-matter theory, from functional derivatives: the self-energy, the irreducible vertex and the response
-functions of a model, *GW* and the kernel of the Bethe–Salpeter equation, the channels of the vertex, phonons, pairing, disorder; the sums
-over the Matsubara frequencies, and the pictures for a paper. φ⁴ theory and QED at one loop are treated too.
+Feynman diagrams for condensed-matter theory, from functional derivatives, to the order one asks for: the self-energy, the irreducible vertex
+and the response functions of a model, *GW* and the kernel of the Bethe–Salpeter equation, the channels of the vertex, phonons, pairing,
+disorder; the sums over the Matsubara frequencies, and the pictures for a paper. φ⁴ theory and QED at one loop are treated too.
 
 [Website](https://n4sd4q.github.io/FunctionalDiagrams/) ·
 [Showcase](https://n4sd4q.github.io/FunctionalDiagrams/Showcase/FunctionalDiagrams_Showcase.pdf) ·
-[Manual](https://n4sd4q.github.io/FunctionalDiagrams/Documentation/FunctionalDiagrams_Manual.pdf) ·
+[Manual](https://n4sd4q.github.io/FunctionalDiagrams/manual/) ·
 [Functions](https://n4sd4q.github.io/FunctionalDiagrams/guides/functions.html) ·
 [Repository](https://github.com/n4sd4q/FunctionalDiagrams)
 
 ## FermiWick
 
-Mean field, strong coupling and spectra of fermion models: Wick's theorem in a Gaussian state declared by its symmetries, the mean
-field of an operator of any order, effective Hamiltonians written with spin operators, Gutzwiller projectors, and the exact matrix of
-the same expression, to solve a small cluster.
+Mean field, effective Hamiltonians and spectra of fermion models: Wick's theorem in a Gaussian state declared by its symmetries, the
+Hartree–Fock–Bogoliubov mean field, the Schrieffer–Wolff transformation, with its result written with spin operators, Gutzwiller projectors,
+and the exact diagonalisation of a cluster in its symmetry sectors.
 
 [Website](https://n4sd4q.github.io/FermiWick/) ·
 [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) ·
-[Manual](https://n4sd4q.github.io/FermiWick/Documentation/FermiWick_Manual.pdf) ·
+[Manual](https://n4sd4q.github.io/FermiWick/manual/) ·
 [Functions](https://n4sd4q.github.io/FermiWick/guides/functions.html) ·
 [Repository](https://github.com/n4sd4q/FermiWick)
 
 ## Summa
 
 Einstein summation: a sum over indices as it stands in a formula, typed as a string in the syntax of `numpy.einsum`. An index may be
-shared by any number of tensors, the entries can be symbols, the order of the contractions is chosen for you, and the network can be drawn.
+shared by any number of tensors, the entries can be symbols, the order of the contractions is chosen from the dimensions, and the network can be drawn.
 
 [Website](https://n4sd4q.github.io/Summa/) ·
 [Showcase](https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf) ·
-[Manual](https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf) ·
+[Manual](https://n4sd4q.github.io/Summa/manual/) ·
 [Functions](https://n4sd4q.github.io/Summa/guides/functions.html) ·
 [Repository](https://github.com/n4sd4q/Summa)
 

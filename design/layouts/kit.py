@@ -168,7 +168,7 @@ def figure(page, source, tone, style="", extra=""):
         kind = {".png": "png", ".jpg": "jpeg", ".webp": "webp"}[path.suffix]
         return '<img src="data:image/%s;base64,%s" alt="%s" style="%s" %s>' % (kind, base64.b64encode(path.read_bytes()).decode(), label, style, extra)
     text = path.read_text(encoding="utf-8")
-    text = text[text.index("<svg"):].strip()
+    text = typeset.lighter(text[text.index("<svg"):].strip())
     opening, inside = re.match(r"(<svg[^>]*>)(.*)</svg>$", text, re.S).groups()
     name = "%s-%s" % (path.stem, tone)
     if name in page.shown:
