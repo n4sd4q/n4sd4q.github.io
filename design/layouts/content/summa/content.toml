@@ -1,7 +1,8 @@
 # The page of Summa: texts, formulas in LaTeX, lines of code, names of the figures. Used by every layout.
+contents = ["What you get", "An example"]
 name = "Summa"
 title = "Einstein summation for the Wolfram Language"
-lead = "A Mathematica package that evaluates contractions written in the syntax of `numpy.einsum`: the strings can be copied from Python. The entries can be machine numbers, exact numbers or symbols, an index can be shared by any number of tensors, the order of the contractions is chosen to reduce the cost, and the network can be drawn."
+lead = "A Mathematica package that computes a sum over indices as it stands in a formula, typed as a string in the syntax of `numpy.einsum`; the strings can be copied from Python. The entries can be machine numbers, exact numbers or symbols, an index can be shared by any number of tensors, the order of the contractions is chosen to reduce the cost, and the network can be drawn."
 about = "Summa is written by [Nazzareno Africani](https://n4sd4q.github.io/) (SISSA, Trieste), who is also the author of FermiWick and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/Summa/"
 repository = "https://github.com/n4sd4q/Summa"
@@ -20,14 +21,15 @@ line = "#E6D6CA"
 
 [opening]
 title = "The effective Hamiltonian of DMRG"          # its name, where the examples are chosen from a list
-short = "DMRG"
-formula = 'T_{ctd}=\sum_{a\,b\,s\,v\,w}L_{awc}\,A_{asb}\,W_{wstv}\,R_{bvd}'
+short = "The Hamiltonian of DMRG"
+task = "A sum over indices, and its drawing"
+formula = '(H_{\rm eff}A)_{ctd}=\sum_{a\,b\,s\,v\,w}L_{awc}\,A_{asb}\,W_{wstv}\,R_{bvd}'
 code = """
 Einsum["awc,asb,wstv,bvd->ctd", L, A, W, R]
 EinsumDiagram["awc,asb,wstv,bvd->ctd", L, A, W, R]"""
 result = "network"
 label = "Network"
-caption = "The effective Hamiltonian of DMRG applied to the tensor *A* of one site: four tensors, five summed indices, three that are left. The same string gives the result and the drawing"
+caption = "The effective Hamiltonian applied to the tensor *A* of one site, which the eigensolver of DMRG repeats at every step ([White 1992](https://doi.org/10.1103/PhysRevLett.69.2863), [Schollwöck 2011](https://doi.org/10.1016/j.aop.2010.09.012)): *L* and *R* are the parts of the chain to the left and to the right, *W* is the matrix-product operator. With bonds of dimension *D*, applying *L*, *W* and *R* to *A* one after the other costs *D*^3^; building the matrix first would cost *D*^4^"
 whole = """
 Needs["Summa`"]
 (* four tensors with the dimensions a, b = 4, w, v = 3, s, t = 2, c, d = 4 *)
@@ -39,36 +41,75 @@ check = """Head[result] === Graphics && Max[Abs[T - Table[Sum[L[[a, w, c]] A[[a,
   {a, 4}, {b, 4}, {s, 2}, {v, 3}, {w, 3}], {c, 4}, {t, 2}, {d, 4}]]] < 10^-12"""
 
 [[examples]]
-title = "The Kretschmann scalar"
-short = "Kretschmann scalar"
-formula = 'K=R_{abcd}\,g^{ai}g^{bj}g^{ck}g^{dl}\,R_{ijkl}'
-code = """
-Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->",
-  R, g, g, g, g, R]]"""
-result = '$K=\frac{12\,r_s^2}{r^6}$'
-text = "The entries can be symbols. This is the full contraction of the Riemann tensor of the Schwarzschild metric with itself, with the Schwarzschild radius *r*~s~; the four *g* are the inverse metric, which raises the indices. The complete input builds the Riemann tensor from the metric, with `Einsum` as well."
-whole = """
+title = "The optical conductivity of graphene"
+short = "Conductivity of graphene"
+task = "A sum over momenta and bands"
+formula = '\frac{\sigma(\omega)}{\sigma_0}=\frac{8\pi}{NA\,\omega}\sum_{k\,n\,m}(f_n-f_m)\,v_{nm}(k)\,v_{mn}(k)\,\delta(\omega-E_{km}+E_{kn})\,,\qquad \sigma_0=\frac{\pi e^2}{2h}'
+code = '''
+vb = Einsum["kna,kab,kmb->knm", Conjugate[u], v, u];
+σ = 8/(L^2 area) Re[Einsum["knm,kmn,knmw->w", vb, vb, W]]'''
+result = "conductivity"
+label = "The absorption, in units of π*e*^2^/2*h*"
+text = "The Kubo formula for the two bands of the honeycomb lattice: the velocity between the Bloch states at every momentum, then the sum over the transitions. At low frequency the conductivity is π*e*^2^/2*h*, without any parameter of the material, which makes one layer of carbon absorb 2.3% of white light ([Nair et al. 2008](https://doi.org/10.1126/science.1156965)). The peak at *ħω* = 2*t* is the van Hove singularity; in the visible the constant is changed by a few percent only ([Stauber, Peres and Geim 2008](https://doi.org/10.1103/PhysRevB.78.085432))."
+whole = '''
 Needs["Summa`"]
-(* the Schwarzschild metric and its inverse g; the Christoffel symbols; the Riemann tensor with all its indices down *)
-x = {t, r, θ, φ}; f = 1 - rs/r;
-metric = DiagonalMatrix[{-f, 1/f, r^2, r^2 Sin[θ]^2}]; g = Inverse[metric];
-Γ = Simplify[1/2 Einsum["ad,bcd->abc", g, Table[D[metric[[b, d]], x[[c]]] +
-     D[metric[[c, d]], x[[b]]] - D[metric[[b, c]], x[[d]]], {b, 4}, {c, 4}, {d, 4}]]];
-up = Table[D[Γ[[a, b, d]], x[[c]]] - D[Γ[[a, b, c]], x[[d]]], {a, 4}, {b, 4}, {c, 4}, {d, 4}] +
-   Einsum["ace,edb->abcd", Γ, Γ] - Einsum["ade,ecb->abcd", Γ, Γ];
-R = Simplify[Einsum["ae,ebcd->abcd", metric, up]];
-Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->", R, g, g, g, g, R]]"""
-check = "Simplify[result - 12 rs^2/r^6] === 0"
+(* graphene: hopping t = 1, bonds of length 1; L^2 momenta, the matrix element f of H(k), its derivative in kx *)
+L = 300; bonds = N[{{0, 1}, {Sqrt[3], -1}/2, {-Sqrt[3], -1}/2}]; area = 3 Sqrt[3.]/2;
+ks = Tuples[(Range[L] - 0.5)/L, 2] . (2 π Inverse[{{Sqrt[3.], Sqrt[3.]/2}, {0, 1.5}}]);
+phases = Exp[I ks . Transpose[bonds]]; f = -Total[phases, {2}]; df = -I phases . bonds[[All, 1]];
+v = Transpose[{{0 f, df}, {Conjugate[df], 0 f}}, {2, 3, 1}];
+(* the lower and the upper band, of energy -|f| and |f|; the lower one is filled *)
+u = Transpose[{{f/Abs[f], 0 f - 1}, {f/Abs[f], 0 f + 1}}/Sqrt[2.], {2, 3, 1}];
+e = Transpose[{-Abs[f], Abs[f]}]; occ = {1, 0};
+(* the occupations and the delta function, as a Lorentzian of width η *)
+η = 0.04; ω = Range[0.1, 6.5, 0.1];
+W = Transpose[Table[(occ[[n]] - occ[[m]]) η/(o ((o - e[[All, m]] + e[[All, n]])^2 + η^2)),
+    {n, 2}, {m, 2}, {o, ω}], {2, 3, 4, 1}];
+vb = Einsum["kna,kab,kmb->knm", Conjugate[u], v, u];
+σ = 8/(L^2 area) Re[Einsum["knm,kmn,knmw->w", vb, vb, W]];
+ListLinePlot[Transpose[{ω, σ}], PlotRange -> {0, 3}, Mesh -> All,
+  GridLines -> {None, {1}}, AxesLabel -> {"ħω/t", "σ/σ0"}]'''
+check = '''Head[result] =!= ListLinePlot && Abs[Mean[σ[[5 ;; 9]]] - 1] < 0.06 && 1.9 < ω[[First[Ordering[σ, -1]]]] < 2.1'''
+
+[[examples]]
+title = "Old Faithful: a mixture of two Gaussians"
+short = "Mixture of Gaussians"
+task = "Statistics of weighted samples"
+formula = '\Sigma_{kij}=\frac1{N_k}\sum_n r_{nk}\,d_{nki}\,d_{nkj}\,,\qquad d_{nki}=x_{ni}-\mu_{ki}\,,\qquad N_k=\sum_nr_{nk}'
+code = '''
+q = Einsum["nki,kij,nkj->nk", d, Inverse /@ Σ, d]
+μ = Einsum["nk,ni->ki", r, x]/Total[r]
+Σ = Einsum["nk,nki,nkj->kij", r, d, d]/Total[r]'''
+result = "mixture"
+label = "Duration of an eruption and time to the next one; the ellipses are at two standard deviations"
+text = "The eruptions of the geyser are of two kinds: short ones, soon followed by the next, and long ones, followed by a long wait. The EM algorithm ([Dempster, Laird and Rubin 1977](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)) finds them without being told: it alternates the probability *r* that the eruption *n* belongs to the group *k*, from the distances *q*, with the mean and the covariance of each group, weighted by *r*. The formula is the last step."
+whole = '''
+Needs["Summa`"]
+(* 272 eruptions of the geyser: the duration and the time to the next one, in minutes; the data are downloaded the first time *)
+x = N[ExampleData[{"Statistics", "OldFaithful"}]];
+step[{w_, μ_, Σ_}] := Module[{d, q, m},
+   d = Outer[Subtract, x, μ, 1];                                       (* the indices are n, k, i *)
+   q = Einsum["nki,kij,nkj->nk", d, Inverse /@ Σ, d];
+   r = # w/Sqrt[Det /@ Σ] & /@ Exp[-q/2]; r = r/Total[r, {2}];          (* E step *)
+   m = Einsum["nk,ni->ki", r, x]/Total[r]; d = Outer[Subtract, x, m, 1];
+   {Mean[r], m, Einsum["nk,nki,nkj->kij", r, d, d]/Total[r]}];          (* M step *)
+start = {{0.5, 0.5}, {{2, 80}, {5, 50}}, {Covariance[x], Covariance[x]}};
+{w, μ, Σ} = Nest[step, start, 200];
+Graphics[{Transpose[{Blend[{Blue, Orange}, Last[#]] & /@ r, Point /@ x}], Thick, FaceForm[None], EdgeForm[Thick],
+   MapThread[Ellipsoid[#1, 4 #2] &, {μ, Σ}]}, Frame -> True, AspectRatio -> 3/4,
+  FrameLabel -> {"duration (min)", "time to the next eruption (min)"}]'''
+check = '''Head[result] === Graphics && Abs[Total[w] - 1] < 10^-9 && Max[Abs[μ - {{2.036, 54.48}, {4.290, 79.97}}]] < 0.02'''
 
 [[examples]]
 title = "Rotation of an elastic tensor"
-short = "Elastic tensor"
+short = "Elastic tensor of a crystal"
+task = "A tensor in rotated axes"
 formula = 'C^{\prime}_{ijkl}=\sum_{abcd}R_{ia}\,R_{jb}\,R_{kc}\,R_{ld}\,C_{abcd}'
 code = '''
 Simplify[Einsum["ia,jb,kc,ld,abcd->ijkl",
   R, R, R, R, c]]'''
 result = '$C^{\prime}_{1111}=C_{11}-\tfrac12\,(C_{11}-C_{12}-2\,C_{44})\,\sin^2 2\theta$'
-text = "The stiffness of a cubic crystal turned by the angle θ about a cube axis, in closed form: the line is the formula, with the rotation matrix four times, and there are no 6 × 6 Voigt matrices to go through. The combination in brackets measures the anisotropy."
+text = "The stiffness of a cubic crystal along a direction in a cube face, at the angle θ from a cube axis: what one needs for a wafer cut off the axes. The combination in brackets vanishes in an isotropic solid. Where it is negative, as in silicon and copper, the stiffest directions of the face are its diagonals."
 whole = '''
 Needs["Summa`"]
 (* the elastic tensor of a cubic crystal, with its three constants, and the rotation about a cube axis *)
@@ -81,144 +122,144 @@ rotated[[1, 1, 1, 1]]'''
 check = "Simplify[result - (C11 - (C11 - C12 - 2 C44)/2 Sin[2 θ]^2)] === 0"
 
 [[examples]]
-title = "Covariances of a Gaussian mixture"
-short = "Gaussian mixture"
-formula = '\Sigma_{kij}=\frac1{N_k}\sum_n r_{nk}\,d_{nki}\,d_{nkj}\,,\qquad d_{nki}=x_{ni}-\mu_{ki}\,,\qquad N_k=\sum_nr_{nk}'
-code = 'Einsum["nk,nki,nkj->kij", r, d, d]/Total[r]'
-result = "mixture"
-label = "Points and covariances, at two standard deviations"
-text = "One covariance matrix for each component *k*, with every point *n* weighted by the probability *r* that it belongs to it: the M step of expectation maximisation, usually written as a loop. The indices *n* and *k* are in three tensors. `Dot` contracts two tensors at a time; `TensorContract` can join three slots, but it first builds the whole outer product, and it cannot keep a shared index. Step by step in the [guide](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#distances-from-a-mean-and-a-gaussian-mixture)."
-whole = '''
-Needs["Summa`"]
-(* points drawn from three Gaussians, and the probability r that each point belongs to each of them *)
-SeedRandom[3];
-μ = {{0., 0.}, {3.2, 1.2}, {0.8, 3.4}};
-gauss = MapThread[MultinormalDistribution, {μ, {{{1., .5}, {.5, .6}}, {{.5, -.3}, {-.3, .8}}, {{.9, 0.}, {0., .2}}}}];
-x = Join @@ (RandomVariate[#, 900] & /@ gauss);
-r = Table[PDF[g, p], {p, x}, {g, gauss}]; r = r/Total[r, {2}];
-d = Table[p - m, {p, x}, {m, μ}];
-Σ = Einsum["nk,nki,nkj->kij", r, d, d]/Total[r];
-Graphics[{Transpose[{Blend[{Red, Blue, Orange}, #] & /@ r, Point /@ x}], Thick,
-  EdgeForm[Thick], FaceForm[None], MapThread[Ellipsoid[#1, 4 #2] &, {μ, Σ}]}]'''
-check = "Head[result] === Graphics && Max[Abs[Σ - Table[Sum[r[[n, k]] KroneckerProduct[d[[n, k]], d[[n, k]]], {n, Length[x]}]/Total[r[[All, k]]], {k, 3}]]] < 10^-12"
-
-[[examples]]
-title = "Stiffness matrix of a finite element"
-short = "Finite element"
-formula = 'K_{ia,\,jb}=\sum_{q}w_q\sum_{kl}\partial_kN_i(x_q)\,C_{akbl}\,\partial_lN_j(x_q)'
+title = "The four-index transformation"
+short = "Four-index transformation"
+task = "The order of a large contraction"
+formula = '(pq|rs)=\sum_{\mu\nu\rho\sigma}C_{\mu p}\,C_{\nu q}\,(\mu\nu|\rho\sigma)\,C_{\rho r}\,C_{\sigma s}'
 code = '''
-Einsum["q,qik,akbl,qjl->(ia)(jb)",
-  weights, grad, c, grad]'''
-result = '$K_{1\cdot}=\Bigl(\tfrac12-\tfrac\nu6,\;\tfrac{1+\nu}8,\;-\tfrac14-\tfrac\nu{12},\;\tfrac{3\nu-1}8,\;-\tfrac14+\tfrac\nu{12},\;-\tfrac{1+\nu}8,\;\tfrac\nu6,\;\tfrac{1-3\nu}8\Bigr)$'
-label = "First row of the 8 × 8 matrix, in units of *E*/(1 − ν²)"
-text = "The bilinear square element in plane stress, exact in Poisson’s ratio ν: the four indices of the elastic tensor are used as they are, without the Voigt notation, and the parentheses join the node and the component into one index of the matrix. These are the numbers written in the code of [Sigmund (2001)](https://doi.org/10.1007/s001580050176) for topology optimisation. Step by step in the [guide](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#the-stiffness-matrix-of-a-finite-element)."
+Einsum["μp,νq,μνρσ,ρr,σs->pqrs", c, c, g, c, c]
+EinsumTree["μp,νq,μνρσ,ρr,σs->pqrs", c, c, g, c, c]'''
+result = "integrals"
+label = "One index at a time: four steps of *N*^5^, in place of *N*^8^"
+text = "The Coulomb integrals between the orbitals of a molecule, from those between the functions centred on the atoms. As written the sum costs *N*^8^ for *N* functions; one index at a time it takes four steps of *N*^5^, those of the tree. It is the step before every calculation of the correlation energy, and [Bender (1972)](https://doi.org/10.1016/0021-9991%2872%2990010-1) called it a bottleneck already in his title."
 whole = '''
 Needs["Summa`"]
-(* the four shape functions on the unit square, their gradients at the 2 x 2 points of Gauss *)
-shape = {(1 - x) (1 - y), x (1 - y), x y, (1 - x) y};
-gauss = Tuples[{1 - 1/Sqrt[3], 1 + 1/Sqrt[3]}/2, 2]; weights = {1, 1, 1, 1}/4;
-grad = Table[D[shape, {{x, y}}] /. Thread[{x, y} -> point], {point, gauss}];
-(* the elastic tensor of plane stress, in units of E/(1 - ν^2) *)
-id = IdentityMatrix[2];
-c = Einsum["ak,bl->akbl", ν id, id] + (1 - ν)/2 (Einsum["ab,kl->akbl", id, id] + Einsum["al,kb->akbl", id, id]);
-K = Expand[Einsum["q,qik,akbl,qjl->(ia)(jb)", weights, grad, c, grad]];
-K[[1]]'''
-check = "Dimensions[K] === {8, 8} && K === Transpose[K] && Expand[result - {1/2 - ν/6, (1 + ν)/8, -1/4 - ν/12, (3 ν - 1)/8, -1/4 + ν/12, -(1 + ν)/8, ν/6, (1 - 3 ν)/8}] === ConstantArray[0, 8]"
+(* a basis of n = 100 functions: the coefficients C of the orbitals, and the integrals g = (μν|ρσ) *)
+n = 100; {coefficients, integrals} = {{n, n}, {n, n, n, n}};
+EinsumTree["μp,νq,μνρσ,ρr,σs->pqrs",
+  {coefficients, coefficients, integrals, coefficients, coefficients}, "TensorNames" -> {"C", "C", "g", "C", "C"}]'''
+check = '''Head[result] === Graphics'''
 
 [[examples]]
-title = "Exact inference in a Bayesian network"
-short = "Bayesian network"
+title = "The chest clinic: inference in a Bayesian network"
+short = "The chest clinic"
+task = "Probabilities in a network"
 formula = 'P(t,l,b\,|\,\text{evidence})\propto\sum_{a\,s\,e\,x\,d}P(a)\,P(s)\,P(t|a)\,P(l|s)\,P(b|s)\,P(e|t,l)\,P(x|e)\,P(d|e,b)\;v_a\,w_d'
 code = '''
 Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb",
   Sequence @@ tables, {1, 0}, {1, 0}]'''
-result = '$P(\text{tuberculosis})=\tfrac{3160}{36011}\,,\quad P(\text{lung cancer})=\tfrac{3584}{36011}\,,\quad P(\text{bronchitis})=\tfrac{146097}{180055}$'
-text = "The network of the chest clinic of [Lauritzen and Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x): a visit to Asia, smoking, three diseases, an X-ray, shortness of breath. Every conditional probability is a tensor, what is known of a patient is one more vector for each observation, and the elimination order is the order of the contractions. The answer is exact, as a fraction. With `\"Operations\" -> {Max, Times}` the same line gives, for each value of *t*, *l*, *b*, the largest joint probability over the other variables, from which the [guide](https://n4sd4q.github.io/Summa/guides/data-and-engineering.html#inference-in-a-bayesian-network) finds the most probable explanation."
+result = '$P(\text{tuberculosis})=0.09\,,\quad P(\text{lung cancer})=0.10\,,\quad P(\text{bronchitis})=0.81$'
+text = "The network of [Lauritzen and Spiegelhalter (1988)](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x): a visit to Asia, smoking, three diseases, an X-ray, shortness of breath. Every conditional probability is a tensor, and each observation is one more vector, here for a patient who has been in Asia and is short of breath. Summing the other variables one at a time is variable elimination, and its order is the order of the contractions."
 whole = '''
 Needs["Summa`"]
-(* the tables of the probabilities; the first value of each variable is "yes" *)
-yes[p_] := Transpose[{p, 1 - p}] /; VectorQ[p];
-yes[p_] := Map[{#, 1 - #} &, p, {2}];
-tables = {{1, 99}/100, {1, 1}/2,                                  (* visit to Asia, smoking *)
-   yes[{5, 1}/100], yes[{10, 1}/100], yes[{60, 30}/100],          (* tuberculosis, lung cancer, bronchitis *)
-   yes[{{1, 1}, {1, 0}}],                                         (* one of the first two *)
-   yes[{98, 5}/100], yes[{{90, 70}, {80, 10}}/100]};              (* X-ray, shortness of breath *)
+(* the tables, from the probabilities of "yes": the first value of each variable is "yes", the second "no" *)
+table[yes_] := Map[{#, 1 - #} &, yes, {-1}];
+tables = table /@ {0.01, 0.5,                                  (* visit to Asia, smoking *)
+    {0.05, 0.01}, {0.10, 0.01}, {0.60, 0.30},                  (* tuberculosis, lung cancer, bronchitis *)
+    {{1, 1}, {1, 0}}, {0.98, 0.05}, {{0.9, 0.7}, {0.8, 0.1}}};  (* one of the first two, X-ray, shortness of breath *)
 (* a patient who has been in Asia and is short of breath *)
 joint = Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb", Sequence @@ tables, {1, 0}, {1, 0}];
 {Total[joint[[1]], 2], Total[joint[[All, 1]], 2], Total[joint[[All, All, 1]], 2]}/Total[joint, 3]'''
-check = "result === {3160/36011, 3584/36011, 146097/180055}"
+check = '''Max[Abs[result - {3160/36011, 3584/36011, 146097/180055}]] < 10^-10'''
 
 [[examples]]
-title = "The order of the contractions"
-short = "Order of contractions"
-formula = 'T_{il}=\sum_{jk}X_{ij}\,Y_{jk}\,Z_{kl}'
-code = """
-EinsumTree["ij,jk,kl->il", X, Y, Z, "Path" -> #] & /@
-  {"Sequential", Automatic}"""
-result = "order"
-label = "The two trees"
-text = "The result does not depend on the order; the cost does, here by a factor of two hundred. `Einsum` looks for the cheapest order before computing: up to eight tensors the search is exact, for larger networks it takes the cheaper of a greedy order and the order as written. `EinsumPath` gives the order and its cost, `\"Path\"` imposes one."
-whole = """
-Needs["Summa`"]
-X = RandomReal[1, {2000, 10}]; Y = RandomReal[1, {10, 2000}]; Z = RandomReal[1, {2000, 10}];
-EinsumTree["ij,jk,kl->il", X, Y, Z, "Path" -> #] & /@ {"Sequential", Automatic}"""
-check = """Head /@ result === {Graphics, Graphics} &&
-  (EinsumPath["ij,jk,kl->il", Dimensions /@ {X, Y, Z}, "Path" -> #]["Flops"] & /@ {"Sequential", Automatic}) == {8*^7, 4*^5}"""
-
-[[examples]]
-title = "The Ising model on a torus"
-short = "Ising model"
-formula = 'Z(\beta)=\sum_{\{s\}}\prod_{\langle xy\rangle}e^{\beta s_xs_y}'
+title = "The Ising model by tensor renormalisation"
+short = "The Ising model, renormalised"
+task = "A whole tensor algorithm"
+formula = 'T_{urdl}\simeq\sum_{m}S_{ur\,m}\,S^{\prime}_{dl\,m}\,,\qquad T^{\prime}_{mnop}=\sum_{abcd}S^{(1)}_{ad\,m}\,S^{(2)}_{ba\,n}\,S^{(3)}_{cb\,o}\,S^{(4)}_{dc\,p}'
 code = '''
-Z[L_] := Einsum[torus[L] -> {β},
-  Sequence @@ ConstantArray[bond, 2 L^2]]'''
+{u, s, v} = SingularValueDecomposition[
+    Einsum["ijkl->(ij)(kl)", t], UpTo[12]];
+Einsum["adm,ban,cbo,dcp->mnop", rd, dl, lu, ur]'''
 result = "ising"
-label = "The specific heat, from 3 × 3 to 6 × 6 spins"
-text = "One matrix for each bond, a sum over every spin: seventy-two matrices for the largest torus, contracted exactly, with the temperature as an index that all of them share. A label can be any expression: here the coordinates of a site. The dashed line is the critical temperature of the infinite lattice."
+label = "The specific heat of 2^20^ spins (points) and of the infinite lattice (line)"
+text = "The tensor of each spin is cut into two by a singular value decomposition, along one diagonal or the other on the two sublattices, and the four halves around a square make the tensor of a lattice with half the sites ([Levin and Nave 2007](https://doi.org/10.1103/PhysRevLett.99.120601)). Twenty steps, with twelve singular values kept, contract the partition function of 2^20^ spins. The truncation is seen only next to the critical temperature of [Onsager (1944)](https://doi.org/10.1103/PhysRev.65.117), where correlations extend over all lengths."
 whole = '''
 Needs["Summa`"]
-βs = Range[0.2, 0.8, 0.005];
-bond = Table[Exp[β {{1, -1}, {-1, 1}}], {β, βs}];       (* two neighbouring spins, at every temperature *)
-torus[L_] := Flatten[Table[{{β, s[x, y], s[Mod[x + 1, L], y]}, {β, s[x, y], s[x, Mod[y + 1, L]]}},
-    {x, 0, L - 1}, {y, 0, L - 1}], 2];
-Z[L_] := Einsum[torus[L] -> {β}, Sequence @@ ConstantArray[bond, 2 L^2]];
-heat[L_] := Transpose[{1/βs[[2 ;; -2]], βs[[2 ;; -2]]^2 Differences[Log[Z[L]], 2]/(0.005 L)^2}];
-ListLinePlot[heat /@ {6, 5, 4, 3}, AxesLabel -> {"T/J", "C/N"}]'''
-check = "Head[result] === Graphics && Abs[Z[3][[1]]/Total[Exp[βs[[1]] Total[Flatten[{# RotateLeft[#], # Transpose[RotateLeft[Transpose[#]]]}]]] & /@ (Partition[#, 3] & /@ Tuples[{1, -1}, 9])] - 1] < 10^-10"
+(* a tensor with the indices up, right, down, left is cut into two, with the 12 largest singular values *)
+cut[t_] := Module[{u, s, v, d = Dimensions[t]},
+   {u, s, v} = SingularValueDecomposition[Einsum["ijkl->(ij)(kl)", t], UpTo[12]];
+   {ArrayReshape[u . Sqrt[s], {d[[1]], d[[2]], Length[s]}], ArrayReshape[v . Sqrt[s], {d[[3]], d[[4]], Length[s]}]}];
+(* four halves around a square make one tensor of a lattice with half the sites; Log[Z] per spin is accumulated *)
+step[{t_, logZ_, n_}] := Module[{ur, dl, rd, lu, new, max},
+   {ur, dl} = cut[t]; {rd, lu} = cut[Einsum["urdl->rdlu", t]];
+   new = Einsum["adm,ban,cbo,dcp->mnop", rd, dl, lu, ur];
+   max = Max[Abs[new]]; {new/max, logZ + Log[max]/(2 n), 2 n}];
+(* the tensor of one spin: half of each of its four bonds *)
+spin[β_] := With[{w = {{Sqrt[Cosh[β]], Sqrt[Sinh[β]]}, {Sqrt[Cosh[β]], -Sqrt[Sinh[β]]}}},
+   Einsum["su,sr,sd,sl->urdl", w, w, w, w]];
+logZ[β_] := With[{r = Nest[step, {spin[β], 0, 1}, 20]}, r[[2]] + Log[Einsum["abab->", r[[1]]]]/r[[3]]];
+(* the specific heat, and the exact one from the energy found by Onsager *)
+βs = Range[0.3, 0.6, 0.005]; f = logZ /@ βs;
+heat = Transpose[{1/βs[[2 ;; -2]], βs[[2 ;; -2]]^2 Differences[f, 2]/0.005^2}];
+energy[β_] := -Coth[2 β] (1 + 2/π (2 Tanh[2 β]^2 - 1) EllipticK[(2 Sinh[2 β]/Cosh[2 β]^2)^2]);
+exact[β_] = -β^2 energy'[β];
+Show[Plot[exact[1/T], {T, 1.7, 3.3}, PlotRange -> {0, 3}, AxesLabel -> {"T/J", "C/N"}],
+  ListPlot[heat, PlotStyle -> Red]]'''
+check = '''Head[result] === Graphics && Max[Abs[#[[2]] - exact[1/#[[1]]]] & /@ heat[[{3, 10, 50, 57}]]] < 0.01'''
 
 [[examples]]
-title = "The Yang–Baxter equation"
-short = "Yang–Baxter equation"
-formula = 'R_{12}(u-v)\,R_{13}(u)\,R_{23}(v)=R_{23}(v)\,R_{13}(u)\,R_{12}(u-v)\,,\qquad R(u)=u+\eta\,P'
+title = "The Kretschmann scalar of a static metric"
+short = "The Kretschmann scalar"
+task = "The invariants of a metric"
+formula = 'K=R_{abcd}\,g^{ai}g^{bj}g^{ck}g^{dl}\,R_{ijkl}\,,\qquad ds^2=-f(r)\,dt^2+\frac{dr^2}{f(r)}+r^2d\Omega^2'
 code = '''
-Expand[Einsum["ijab,aklc,bcmn->ijklmn",
-    R[u - v], R[u], R[v]]] ===
-  Expand[Einsum["jkbc,ican,ablm->ijklmn",
-    R[v], R[u], R[u - v]]]'''
-result = "yang_baxter"
-label = "True: the two networks are equal"
-text = "Two contractions of three tensors with symbolic entries, equal for every value of the spectral parameters: the condition of integrability, for the *R* matrix of the Heisenberg chain; *P* exchanges two spins. A numerical einsum can only test it at some points."
+Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->",
+  R, g, g, g, g, R]]'''
+result = '$K=f^{\prime\prime\,2}+\dfrac{4f^{\prime\,2}}{r^2}+\dfrac{4(1-f)^2}{r^4}\,;\qquad f=1-\dfrac{r_s}{r}\;\Rightarrow\;K=\dfrac{12\,r_s^2}{r^6}$'
+text = "The square of the Riemann tensor does not depend on the coordinates, so it tells a true singularity from an apparent one. For the black hole of Schwarzschild it is finite at the horizon, *r* = *r*~s~, and diverges at *r* = 0. With *f* = 1 − *r*~s~/*r* + *r*~q~^2^/*r*^2^ the same input gives the charged black hole, the limit without rotation of the formula of [Henry (2000)](https://doi.org/10.1086/308819)."
 whole = '''
 Needs["Summa`"]
-id = IdentityMatrix[2];
-R[u_] := u Einsum["ik,jl->ijkl", id, id] + η Einsum["il,jk->ijkl", id, id]
-Expand[Einsum["ijab,aklc,bcmn->ijklmn", R[u - v], R[u], R[v]]] ===
-  Expand[Einsum["jkbc,ican,ablm->ijklmn", R[v], R[u], R[u - v]]]'''
-check = "result === True"
+(* a static metric with an arbitrary function f(r), and its inverse g; the Christoffel symbols; the Riemann tensor with all its indices down *)
+x = {t, r, θ, φ};
+metric = DiagonalMatrix[{-f[r], 1/f[r], r^2, r^2 Sin[θ]^2}]; g = Inverse[metric];
+Γ = Simplify[1/2 Einsum["ad,bcd->abc", g, Table[D[metric[[b, d]], x[[c]]] +
+     D[metric[[c, d]], x[[b]]] - D[metric[[b, c]], x[[d]]], {b, 4}, {c, 4}, {d, 4}]]];
+up = Table[D[Γ[[a, b, d]], x[[c]]] - D[Γ[[a, b, c]], x[[d]]], {a, 4}, {b, 4}, {c, 4}, {d, 4}] +
+   Einsum["ace,edb->abcd", Γ, Γ] - Einsum["ade,ecb->abcd", Γ, Γ];
+R = Simplify[Einsum["ae,ebcd->abcd", metric, up]];
+K = Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->", R, g, g, g, g, R]]
+(* the Schwarzschild black hole, and the same with a charge *)
+Simplify[K /. f -> Function[r, 1 - rs/r]]
+Expand[Simplify[K /. f -> Function[r, 1 - rs/r + rq^2/r^2]]]'''
+check = '''Simplify[result - (12 rs^2/r^6 - 48 rq^2 rs/r^7 + 56 rq^4/r^8)] === 0 && Simplify[K - (f''[r]^2 + 4 f'[r]^2/r^2 + 4 (1 - f[r])^2/r^4)] === 0'''
+
+[[examples]]
+title = "The Kekulé structures of C~60~"
+short = "Kekulé structures of C~60~"
+task = "A count of configurations"
+formula = 'Z=\sum_{\{n_e=0,1\}}\ \prod_{\text{atoms }i}\delta\Bigl(\sum_{e\ni i}n_e,\,1\Bigr)\,,\qquad p_e=\frac{Z(n_e=1)}{Z}'
+code = '''
+bonds = Table[Sort /@ IncidenceList[c60, i], {i, VertexList[c60]}];
+Einsum[bonds -> {}, Sequence @@ ConstantArray[atom, 60]]'''
+result = "kekule"
+label = "12500 structures; a bond between two hexagons (thick) is double in 11/25 of them, one of a pentagon in 7/25"
+text = "In how many ways can the bonds of a molecule be single and double? A Kekulé structure gives every carbon atom one double bond: the tensor of an atom is 1 when exactly one of its three bonds is double, and the network is the molecule itself. There are 12500 of them ([Klein, Schmalz, Hite and Seitz 1986](https://doi.org/10.1021/ja00266a032)). The bonds between two hexagons are double more often than those of the pentagons, and they are the shorter ones in the measured structure ([David et al. 1991](https://doi.org/10.1038/353147a0)). The same lines count the configurations of any graph with a rule at every vertex, such as the coverings of a lattice with dimers."
+whole = '''
+Needs["Summa`"]
+(* the tensor of an atom: one of its three bonds is double; its labels are the bonds of the graph *)
+atom = Array[Boole[#1 + #2 + #3 == 1] &, {2, 2, 2}, 0];
+c60 = GraphData["TruncatedIcosahedralGraph"];
+bonds = Table[Sort /@ IncidenceList[c60, i], {i, VertexList[c60]}];
+kekulé[kept_] := Einsum[bonds -> kept, Sequence @@ ConstantArray[atom, 60]];
+kekulé[{}]
+(* the fraction of the structures in which a bond is double, for the 90 bonds *)
+Tally[Table[Last[kekulé[{Sort[e]}]]/kekulé[{}], {e, EdgeList[c60]}]]'''
+check = '''kekulé[{}] == 12500 && Sort[result] === {{7/25, 60}, {11/25, 30}}'''
 
 [[sections]]
 kind = "terms"
 title = "What it does"
 lead = "The string gives the indices of every factor and those of the result. The package chooses the order of the contractions and computes each of them with BLAS or with vectorised products."
 rows = [
-  ["The syntax of numpy", "`\"ij,jk->ik\"`, with implicit output, ellipsis and broadcasting; or lists of labels of any kind, to write a network in code.", "The Ising model on a torus"],
-  ["Indices in any number of tensors", "Diagonals, traces and sums, batch indices and hyperedges, in a single call.", "Covariances of a Gaussian mixture"],
-  ["[Order of the contractions](https://n4sd4q.github.io/Summa/guides/orders-and-costs.html)", "The cheapest order up to eight tensors, fourteen on request; a greedy one beyond. `EinsumPath` gives the order and its cost.", "The order of the contractions"],
+  ["The syntax of numpy", "`\"ij,jk->ik\"`, with implicit output, ellipsis and broadcasting; or lists of labels of any kind, for a network built by a program, such as a molecule or a lattice.", "The Kekulé structures of C~60~"],
+  ["Indices in any number of tensors", "Diagonals, traces and sums, and indices shared by three tensors or more, such as the momentum and the bands in a Kubo formula.", "The optical conductivity of graphene"],
+  ["[Order of the contractions](https://n4sd4q.github.io/Summa/guides/orders-and-costs.html)", "The cheapest order up to eight tensors, fourteen on request; a greedy one beyond. `EinsumPath` gives the order and its cost.", "The four-index transformation"],
   ["Exact and symbolic entries", "Machine numbers, exact numbers, symbols, complex numbers, `SparseArray`.", "Rotation of an elastic tensor"],
-  ["Grouped indices", "Parentheses in the result join indices into one, and an index written twice puts the result on a diagonal.", "Stiffness matrix of a finite element"],
+  ["Grouped indices", "Parentheses in the result join indices into one, and an index written twice puts the result on a diagonal.", "The Ising model by tensor renormalisation"],
   ["[Drawings](https://n4sd4q.github.io/Summa/guides/diagrams.html)", "`EinsumDiagram` draws the network, `EinsumTree` the tree of the contractions with the cost of every step.", "The effective Hamiltonian of DMRG"],
-  ["Gradients", "`EinsumGradient` is the derivative with respect to a tensor: the network without it."],
-  ["Other sums and products", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and ground-state energies, with `{Max, Times}` the largest probability.", "Exact inference in a Bayesian network"],
+  ["Gradients", "`EinsumGradient` is the derivative with respect to a tensor, that is the network without it: its environment, or one step of a least-squares fit."],
+  ["Other sums and products", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and ground-state energies, with `{Max, Times}` the largest probability.", "The chest clinic: inference in a Bayesian network"],
 ]
 
 [[sections]]
@@ -339,10 +380,11 @@ logo = "functionaldiagrams/logo.svg"
 
 [alt]                            # what a figure shows, for those who do not see it
 network = "The network of the four tensors L, A, W, R, with a line for each index"
-order = "Two orders: XY first takes 8 times 10 to the 7 multiplications, YZ first takes 4 times 10 to the 5"
 grid_ij = "Three rows and five columns"
 grid_jk = "Five rows and four columns"
 grid_ik = "Three rows and four columns"
-mixture = "Three clouds of points in three colours, each with the ellipse of its covariance"
-ising = "The specific heat against the temperature for four sizes: a peak near the critical temperature that grows with the size"
-yang_baxter = "Three lines that cross in pairs, in two arrangements: one line has been moved across the crossing of the other two"
+mixture = "The 272 eruptions of the geyser in the plane of duration and time to the next one, in two groups of two colours, with an ellipse around each"
+conductivity = "The optical conductivity of graphene against the energy of the light: one at low energy, a peak at 2 t, zero towards 6 t"
+integrals = "The tree of the contraction: the four matrices of the orbitals are contracted with the integrals one after the other"
+kekule = "The sixty atoms and the ninety bonds of C60 drawn in the plane, the thirty bonds between two hexagons thicker"
+ising = "The specific heat of the Ising model against the temperature: the points of the renormalisation on the exact curve, but for the top of the peak"

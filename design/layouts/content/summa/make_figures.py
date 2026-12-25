@@ -1,16 +1,15 @@
 """The figures of the page of Summa:  python3 make_figures.py
-The networks and the trees are those that EinsumDiagram and EinsumTree draw, set in the typeface of the page; the numbers of the mixture and of the
-Ising model are computed by data/mixture_ising.wl."""
+The networks and the trees are those that EinsumDiagram and EinsumTree draw, set in the typeface of the page; the numbers of the
+plots are computed by data/examples.wl, with the complete inputs of the page."""
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from typeset import drawing, picture  # noqa: E402
+from typeset import picture  # noqa: E402
 
 FIGURES = HERE / "figures"
 
@@ -40,18 +39,18 @@ picture("three", r"""\begin{tikzpicture}[line width=2pt]
 \node[ixa] at (90:3.15) {$a$}; \node[ixb] at (210:3.15) {$b$}; \node[ixc] at (330:3.15) {$c$}; \node[right, ixi] at (0.1,0.22) {$i$};
 \end{tikzpicture}""", FIGURES)
 
-# ---------- the two orders of a product of three matrices, as EinsumTree draws them: under each contraction its multiplications ----------
-def tree(x, first, at, inside, outside, cost, total, colour):
-    """Leaves X, Y, Z; the contraction made first, above `at`; the last one below. `inside` go into the first contraction, `outside` waits.
-    A box has the indices of what comes out, the one that is summed and the number of multiplications, as in EinsumTree."""
-    leaves = "".join(r"\node[circle, draw=ink, line width=0.8pt, minimum size=0.82cm, inner sep=0pt] (%s) at (%s,0) {\large$%s$};" % (l, 1.45 * k, l) for k, l in enumerate("XYZ"))
-    box = r"\node[draw=dim, line width=0.6pt, minimum width=1.75cm, minimum height=0.95cm, align=center, inner sep=2pt] (%s) at (%s,%s) {$%s$\\[-1pt]{\small$%s$}};"
-    first, last = [r"%s\;{\small(\Sigma_%s)}" % step for step in first]
-    lines = "".join(r"\draw[dim] (%s) -- (first);" % l for l in inside) + r"\draw[dim] (first) -- (last);\draw[dim] (%s) -- (last);" % outside
-    return (r"\begin{scope}[xshift=%scm]" % x + leaves + box % ("first", at, -1.55, first, cost) + box % ("last", 1.45, -3.1, last, cost) + lines
-            + r"\node[%s] at (1.45,-4.15) {\large$%s$};\end{scope}" % (colour, total))
-picture("order", r"\begin{tikzpicture}" + tree(0, [("ik", "j"), ("il", "k")], 0.725, "XY", "Z", r"4\times10^7", r"8\times10^7", "dim") + tree(5.1, [("jl", "k"), ("il", "j")], 2.175, "YZ", "X", r"2\times10^5", r"4\times10^5", "hot")
-        + r"\node at (4,-4.85) {multiplications, for $2000\times10$, $10\times2000$, $2000\times10$};\end{tikzpicture}", FIGURES)
+# ---------- the four-index transformation: the four matrices of the orbitals, one after the other ----------
+def integrals():
+    leaf = lambda x, y, name: r"\draw (%.2f,%.2f) circle (0.36); \node at (%.2f,%.2f) {$%s$};" % (x, y, x, y, name)
+    out = leaf(0, 0, "g") + r"\node[dim, below] at (0,-0.4) {\small $\mu\nu\rho\sigma$};"
+    x, y, left = 0.0, 0.0, "(0.2,0.3)"
+    for name, result in ((r"\mu p", r"p\nu\rho\sigma"), (r"\nu q", r"pq\rho\sigma"), (r"\rho r", r"pqr\sigma"), (r"\sigma s", "pqrs")):
+        x, y = x + 0.95, y + 1.05
+        out += r"\draw %s -- (%.2f,%.2f) -- (%.2f,%.2f);" % (left, x, y, x + 0.75, y - 0.72) + leaf(x + 0.95, y - 1.02, "C") + r"\node[dim, right] at (%.2f,%.2f) {\small $%s$};" % (x + 1.33, y - 1.02, name)
+        out += r"\fill[hot] (%.2f,%.2f) circle (0.1); \node[left] at (%.2f,%.2f) {$%s$}; \node[hot, right] at (%.2f,%.2f) {\small $N^5$};" % (x, y, x - 0.16, y + 0.12, result, x + 0.18, y + 0.16)
+        left = "(%.2f,%.2f)" % (x, y)
+    picture("integrals", r"\begin{tikzpicture}[line width=0.8pt]" + out + r"\end{tikzpicture}", FIGURES)
+
 
 # ---------- the matrices of "Index notation": as many squares as entries ----------
 def grid(name, rows, columns, colour, side=26):
@@ -62,54 +61,74 @@ grid("grid_jk", 5, 4, "#E8743B")
 grid("grid_ik", 3, 4, "#1F6F8B")
 
 
-# ---------- a Gaussian mixture: the points in the colours of the components to which they belong, and the ellipses of the three covariances ----------
+def axes(wide, high, xs, ys, x, y, across, up, far=-1.0):
+    """The frame of a plot, its ticks and the names of its two quantities."""
+    ticks = "".join(r"\draw[dim] (%.3f,0) -- +(0,-0.1); \node[below] at (%.3f,-0.12) {$%g$};" % (x(v), x(v), v) for v in xs)
+    ticks += "".join(r"\draw[dim] (0,%.3f) -- +(-0.1,0); \node[left] at (-0.12,%.3f) {$%g$};" % (y(v), y(v), v) for v in ys)
+    return r"\draw[dim, line width=0.5pt] (0,0) rectangle (%s,%s);" % (wide, high) + ticks + r"\node at (%s,-0.88) {%s}; \node[rotate=90] at (%s,%s) {%s};" % (wide / 2, across, far, high / 2, up)
+
+
+# ---------- the optical conductivity of graphene ----------
+def conductivity():
+    data = json.loads((HERE / "data" / "conductivity.json").read_text())
+    wide, high = 9.0, 5.4
+    x, y = (lambda v: wide * v / 6.6), (lambda c: high * (c + 0.08) / 3.08)
+    points = ["(%.3f,%.3f)" % (x(a), y(c)) for a, c in data]
+    picture("conductivity", r"\begin{tikzpicture}[line width=0.9pt]\draw[dim, line width=0.5pt] (0,%.3f) -- (%s,%.3f);" % (y(1), wide, y(1)) + r"\draw[hot] %s;" % " -- ".join(points)
+            + "".join(r"\fill[hot] %s circle (0.045);" % q for q in points) + r"\node[above, dim] at (%.3f,%.3f) {\small $\pi e^2/2h$};" % (x(5.75), y(1))
+            + axes(wide, high, range(0, 7, 2), range(4), x, y, r"$\hbar\omega/t$", r"$\sigma/\sigma_0$", -0.75) + r"\end{tikzpicture}", FIGURES)
+
+
+# ---------- the eruptions of the geyser: the points in the colours of the group to which they belong, and the ellipses of the two covariances ----------
 def mixture():
     data = json.loads((HERE / "data" / "mixture.json").read_text())
-    x, r = np.array(data["x"]), np.array(data["r"])
-    colours = {"light": np.array([(192, 57, 43), (31, 111, 139), (201, 122, 20)]), "dark": np.array([(255, 133, 115), (110, 190, 220), (255, 196, 107)])}
-    left, bottom, right, top = -3.6, -2.7, 5.8, 5.2
-    unit, dots = 0.86, 260                                         # centimetres for a unit of the data; pixels for a unit
-    for tone, base in colours.items():
-        image = Image.new("RGBA", (int((right - left) * dots), int((top - bottom) * dots)), (255, 255, 255, 0))
-        pen = ImageDraw.Draw(image)
-        for (a, b), weight in zip(x, r):
-            c, d, s = (a - left) * dots, (top - b) * dots, 7
-            pen.ellipse((c - s, d - s, c + s, d + s), fill=tuple(int(v) for v in weight @ base) + (190,))
-        image.resize((image.width // 2, image.height // 2), Image.LANCZOS).save(HERE / "data" / ("mixture_%s.png" % tone), optimize=True)
+    wide, high, left, right, low, top = 8.6, 5.8, 1.4, 5.4, 38, 100
+    x, y = (lambda v: wide * (v - left) / (right - left)), (lambda v: high * (v - low) / (top - low))
+    groups = "".join(r"\fill[%s, fill opacity=0.8] (%.3f,%.3f) circle (0.055);" % ("ixb" if r[0] > 0.5 else "hot", x(a), y(b)) for (a, b), r in zip(data["x"], data["r"]))
     ellipses = ""
-    for (a, b), s in zip(data["mean"], np.array(data["covariance"])):
-        values, vectors = np.linalg.eigh(s)
-        turn = np.degrees(np.arctan2(vectors[1, 1], vectors[0, 1]))
-        ellipses += r"\draw[ink, line width=1.1pt, rotate around={%.2f:(%.3f,%.3f)}] (%.3f,%.3f) ellipse (%.3f and %.3f);" % (
-            turn, a * unit, b * unit, a * unit, b * unit, 2 * unit * values[1] ** 0.5, 2 * unit * values[0] ** 0.5)
-    picture("mixture", lambda tone: r"\begin{tikzpicture}\node[anchor=south west, inner sep=0pt] at (%.3f,%.3f) {\includegraphics[width=%.3fcm]{mixture_%s.png}};" % (
-        left * unit, bottom * unit, (right - left) * unit, tone) + ellipses + r"\end{tikzpicture}", FIGURES, graphics=HERE / "data")
+    for (a, b), c in zip(data["mean"], np.array(data["covariance"])):
+        values, vectors = np.linalg.eigh(c); turn = np.linspace(0, 2 * np.pi, 90)
+        ring = 2 * (np.cos(turn)[:, None] * vectors[:, 0] * values[0] ** 0.5 + np.sin(turn)[:, None] * vectors[:, 1] * values[1] ** 0.5) + (a, b)
+        ellipses += r"\draw[ink, line width=1.1pt] %s -- cycle;" % " -- ".join("(%.3f,%.3f)" % (x(u), y(v)) for u, v in ring[:-1])
+    picture("mixture", r"\begin{tikzpicture}" + groups + ellipses + axes(wide, high, (2, 3, 4, 5), (40, 60, 80, 100), x, y, "duration (min)", "time to the next one (min)", -1.05) + r"\end{tikzpicture}", FIGURES)
 
 
-# ---------- the specific heat of the Ising model on tori, from 3 x 3 to 6 x 6 spins ----------
+# ---------- the specific heat of the Ising model: the tensor renormalisation and Onsager's solution ----------
 def ising():
     data = json.loads((HERE / "data" / "ising.json").read_text())
-    wide, high, first, last, top = 9.0, 5.6, 1.25, 5.0, 1.2
-    x, y = (lambda v: wide * (v - first) / (last - first)), (lambda c: high * (c + 0.05) / (top + 0.05))
-    curves = "".join(r"\draw[hot!%d!paper, line width=1.2pt] %s;" % (share, " -- ".join("(%.3f,%.3f)" % (x(a), y(c)) for a, c in data[size] if first <= a <= last))
-                     for size, share in (("3", 40), ("4", 60), ("5", 80), ("6", 100)))
-    ticks = "".join(r"\draw[dim] (%.3f,0) -- +(0,-0.1); \node[below] at (%.3f,-0.12) {$%d$};" % (x(v), x(v), v) for v in (2, 3, 4, 5))
-    ticks += "".join(r"\draw[dim] (0,%.3f) -- +(-0.1,0); \node[left] at (-0.12,%.3f) {$%d$};" % (y(v), y(v), v) for v in (0, 1))
-    critical = 2 / np.log(1 + 2 ** 0.5)
-    picture("ising", r"\begin{tikzpicture}[line width=0.5pt]" + r"\draw[dim, dashed] (%.3f,0) -- (%.3f,%s);" % (x(critical), x(critical), high) + curves
-            + r"\draw[dim] (0,0) rectangle (%s,%s);" % (wide, high) + ticks + r"\node[right] at (%.3f,%.3f) {$T_{\rm c}$};" % (x(critical), high - 0.35)
-            + r"\node[right, hot] at (%.3f,%.3f) {\small $6\times6$}; \node[hot!40!paper] at (%.3f,%.3f) {\small $3\times3$};" % (x(2.5), y(1.09), x(2.5), y(0.52))
-            + r"\node at (%s,-0.85) {$T/J$}; \node[rotate=90] at (-0.75,%s) {$C/N$};\end{tikzpicture}" % (wide / 2, high / 2), FIGURES)
+    wide, high, first, last, top = 9.0, 5.6, 1.7, 3.3, 3.1
+    x, y = (lambda v: wide * (v - first) / (last - first)), (lambda c: high * (c + 0.08) / (top + 0.08))
+    exact = [q for q in data["exact"] if q[1] <= top]
+    below, above = ([q for q in exact if (q[0] < 2.26919) == side] for side in (True, False))
+    curve = "".join(r"\draw[ink, line width=0.9pt] %s;" % " -- ".join("(%.3f,%.3f)" % (x(a), y(c)) for a, c in part) for part in (below, above))
+    points = "".join(r"\fill[hot] (%.3f,%.3f) circle (0.075);" % (x(a), y(c)) for a, c in data["points"] if first < a < last)
+    picture("ising", r"\begin{tikzpicture}" + curve + points + r"\node[right] at (%.3f,%.3f) {\small Onsager}; \node[hot, left] at (%.3f,%.3f) {\small renormalisation};" % (x(2.33), y(2.35), x(2.19), y(1.95))
+            + axes(wide, high, (2, 2.5, 3), range(4), x, y, "$T/J$", "$C/N$", -0.75) + r"\end{tikzpicture}", FIGURES)
 
 
-# ---------- the Yang-Baxter equation: a line moved across the crossing of two others ----------
-def yang_baxter():
-    side = lambda x: (r"\begin{tikzpicture}[line width=0.7pt, baseline=0.82cm]\draw (0,0) -- (3,1.8); \draw (0,1.8) -- (3,0); \draw (%s,-0.35) -- (%s,2.15);" % (x, x)
-                      + "".join(r"\fill (%.2f,%.2f) circle (0.055);" % c for c in ((1.5, 0.9), (x, 0.6 * x), (x, 1.8 - 0.6 * x)))
-                      + r"\node[left, inner sep=2pt] at (0,0) {\small 1}; \node[left, inner sep=2pt] at (0,1.8) {\small 2}; \node[below, inner sep=3pt] at (%s,-0.35) {\small 3};\end{tikzpicture}" % x)
-    drawing("yang_baxter", side(0.75) + r"\quad$=$\quad " + side(2.25), FIGURES)
+# ---------- C60 in the plane: the atoms by their distance from the axis through a pentagon; the bonds between two hexagons are thick ----------
+def kekule():
+    gold = (1 + 5 ** 0.5) / 2
+    corners = np.array([v for a in (-1, 1) for b in (-gold, gold) for v in ((0, a, b), (a, b, 0), (b, 0, a))], float)          # the icosahedron: cutting its corners gives the molecule
+    near = lambda p, q, d: abs(np.linalg.norm(p - q) - d) < 1e-6
+    atoms = [(i, j, (2 * p + q) / 3) for i, p in enumerate(corners) for j, q in enumerate(corners) if near(p, q, 2)]
+    axis = corners[0] / np.linalg.norm(corners[0]); e1 = np.cross(axis, (1, 0, 0)); e1 /= np.linalg.norm(e1); e2 = np.cross(axis, e1)
+    flat = []
+    for _, _, r in atoms:
+        r = r / np.linalg.norm(r); radius = np.tan(np.arccos(np.clip(r @ axis, -1, 1)) / 2) ** 0.5; angle = np.arctan2(r @ e2, r @ e1) + np.pi / 2; flat.append((radius * np.cos(angle), radius * np.sin(angle)))
+    size = 3.3 / max(np.hypot(*q) for q in flat); out = ""
+    for m, (i, j, p) in enumerate(atoms):
+        for n in range(m):
+            k, l, q = atoms[n]
+            if near(p, q, 2 / 3):          # neighbours: around the same corner a side of a pentagon, along the same edge a bond between two hexagons
+                double = (i, j) == (l, k); (a, b), (c, d) = flat[m], flat[n]
+                out += r"\draw[%s] (%.3f,%.3f) -- (%.3f,%.3f);" % ("hot, line width=2.4pt" if double else "ink, line width=0.8pt", a * size, b * size, c * size, d * size)
+    out += "".join(r"\fill[ink] (%.3f,%.3f) circle (0.06);" % (a * size, b * size) for a, b in flat)
+    picture("kekule", r"\begin{tikzpicture}[line cap=round]" + out + r"\end{tikzpicture}", FIGURES)
 
 
+integrals()
+conductivity()
 mixture()
 ising()
-yang_baxter()
+kekule()
