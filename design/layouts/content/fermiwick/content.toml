@@ -23,23 +23,25 @@ title = "Spectral function of the Hubbard model"          # its name, where the 
 short = "Hubbard model, square lattice"
 task = "The spectra of a cluster"
 # the Hamiltonian, and beside it the cluster: ten sites on a tilted square, numbered so that the neighbours of i are i + 1 on its right and i + 3 above it
-formula = 'H=-t\sum_{i\,\delta\,\sigma}\bigl(c^\dagger_{i\sigma}c_{i+\delta\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad \cluster'
+formula = 'H=-\sum_{i\,\delta\,\sigma}t_\delta\,\bigl(c^\dagger_{i\sigma}c_{i+\delta\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad \cluster'
 code = """
-H = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i + d, 10], s]],
-      {i, 0, 9}, {d, {1, 3}}, {s, $Spins}] +
+hop[steps_] := Sum[PlusHC[cDag[i, s] ** c[Mod[i + d, 10], s]],
+    {i, 0, 9}, {d, steps}, {s, $Spins}];
+H = -t hop[{1, 3}] - t′ hop[{2, 4}] +
     U/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
 half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
 SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]"""
 result = "bands"
 label = "Spectral function and density of states"
-caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). On the two sides of the gap a narrow band, of a hole or of an electron dressed by the spins, separates from the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
+caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, with the hopping *t* between nearest neighbours and *t*′ = −0.3*t* along the diagonals, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). The highest occupied states are near (π/2, π/2), as photoemission finds in an insulating cuprate ([Wells et al., 1995](https://doi.org/10.1103/PhysRevLett.74.964)), and the lowest empty ones at (π, 0): narrow bands, of a hole or of an electron dressed by the spins, beside the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
 whole = """
 Needs["FermiWick`"]
-(* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10. With the phases
-   kx and ky on the two steps (twisted boundary conditions) the mode of zero momentum has momentum k. t = 1, U = 8 *)
-twisted[{kx_, ky_}] := -Sum[PlusHC[E^(I kx) cDag[i, s] ** c[Mod[i + 1, 10], s] +
-      E^(I ky) cDag[i, s] ** c[Mod[i + 3, 10], s]], {i, 0, 9}, {s, $Spins}] +
-   8/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
+(* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10; along the
+   diagonals, i + 4 and i + 2. With the phase of a momentum k on every step (twisted boundary conditions) the mode of
+   zero momentum has momentum k. t = 1, t' = -0.3, U = 8 *)
+step = <|1 -> {1, 0}, 3 -> {0, 1}, 4 -> {1, 1}, 2 -> {-1, 1}|>;
+hop[d_, k_] := Sum[PlusHC[E^(I step[d] . k) cDag[i, s] ** c[Mod[i + d, 10], s]], {i, 0, 9}, {s, $Spins}];
+twisted[k_] := -hop[1, k] - hop[3, k] + 0.3 (hop[4, k] + hop[2, k]) + 8/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
 half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
 ω = Range[-9, 9, 0.05];
 spectrum[k_, mode_] := SpectralFunction[LehmannGreen[N[twisted[k]], half, {mode}], ω, 0.15];
@@ -48,7 +50,7 @@ spectrum[k_, mode_] := SpectralFunction[LehmannGreen[N[twisted[k]], half, {mode}
 momentum = Sum[c[i, SpinUp], {i, 0, 9}]/Sqrt[10];
 path = Join[Table[{x, 0}, {x, 0, Pi, Pi/16}], Table[{Pi, y}, {y, Pi/16, Pi, Pi/16}],
    Table[{x, x}, {x, 23 Pi/24, 0, -Pi/24}]];
-(* a ground state and a Green's function for each momentum: a long calculation; for one momentum, spectrum[{Pi, 0}, momentum] *)
+(* a ground state and a Green's function for each momentum; for one of them, spectrum[{Pi, 0}, momentum] *)
 A = spectrum[#, momentum] & /@ path;
 
 (* the density of states: the function of one site, averaged over the twists *)
@@ -343,5 +345,5 @@ url = "https://n4sd4q.github.io/FunctionalDiagrams/"
 logo = "functionaldiagrams/logo.svg"
 
 [alt]
-bands = "Spectral function along Gamma, X, M, Gamma, with two Hubbard bands and a gap; beside it the density of states on the same energy axis"
+bands = "Spectral function along Gamma, X, M, Gamma, with two Hubbard bands and a gap: the highest occupied states are halfway between M and Gamma, the lowest empty ones at X; beside it the density of states on the same energy axis"
 stripes = "The density of holes and the staggered magnetisation along sixteen sites: the holes are gathered around two of them, eight sites apart, where the magnetisation changes sign"
