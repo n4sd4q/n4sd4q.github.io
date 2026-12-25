@@ -40,6 +40,7 @@ def rows(name, lines, width, after="", more=False, gap=0.95):
 rows("functional", [(r"\Phi^{(3)}", ["phi3"]), (r"\Sigma^{(3)}", ["sigma3"]), (r"\Gamma^{0\,(3)}", ["gamma3"])], 14.8, gap=0.6)
 rows("functional_narrow", [(r"\Phi^{(3)}", ["phi3"]), (r"\Sigma^{(3)}", ["sigma3"]), (r"\Gamma^{0\,(3)}", ["gamma3"])], 7.0, gap=0.5)          # for a phone
 rows("screened", [(r"\Phi[G,W]", ["phiGW1", "phiGW2", "phiGW3"]), (r"\Sigma", ["sigmaGW1", "sigmaGW2", "sigmaGW3"]), ("P", ["pGW1", "pGW2", "pGW3"])], 10.5)
+rows("screened_narrow", [(r"\Phi", ["phiGW1", "phiGW2", "phiGW3"]), (r"\Sigma", ["sigmaGW1", "sigmaGW2", "sigmaGW3"]), ("P", ["pGW1", "pGW2", "pGW3"])], 7.0, gap=0.5)
 rows("bethe_salpeter", [(r"\Sigma", ["sigmaBSE"]), (r"\Gamma^0", ["kernelBSE"]), (r"\Gamma^0", r"$\displaystyle V-W-G\,\frac{\delta W}{\delta G}$")], 8.6)
 rows("spin_channels", [(r"\Gamma_{\rm d}", ["density1", "density2"]), (r"\Gamma_{\rm m}", ["magnetic1", "magnetic2"]),
                        (r"\Gamma_{\rm m}(Q,i\Omega)", r"$\displaystyle -U+U^2\sum_p\frac{1-n_p-n_{Q-p}}{\xi_p+\xi_{Q-p}-i\Omega}$")], 6.6)

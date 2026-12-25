@@ -19,9 +19,9 @@ Sigma = FunctionalDerivative[Phi, G[y, x]];
 Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]] /. {x -> x1, y -> x2}; points = {x1, x2, x3, x4};
 byOrder["phi", Phi, V, {1, 2}, {}]; byOrder["sigma", Sigma, V, {1, 2}, {x, y}]; byOrder["gamma", Gamma0, V, {1, 2}, points];
 (* the third order, all of it, for the opening: without labels, and the vertex a little smaller *)
-Phi3 = LuttingerWardFunctional[Z0, interaction, 3, G0 -> G]; Sigma3 = FunctionalDerivative[Phi3, G[y, x]];
-save["phi3", OrderPart[Phi3, V, 3], {}]; save["sigma3", OrderPart[Sigma3, V, 3], {x, y}, "VertexLabels" -> None];
-sums["gamma3"] = DiagramToTikZ[OrderPart[FunctionalDerivative[Sigma3, G[x4, x3]] /. {x -> x1, y -> x2}, V, 3], points,
+Phi3 = LuttingerWardFunctional[Z0, interaction, {3}, G0 -> G]; Sigma3 = FunctionalDerivative[Phi3, G[y, x]];
+save["phi3", Phi3, {}]; save["sigma3", Sigma3, {x, y}, "VertexLabels" -> None];
+sums["gamma3"] = DiagramToTikZ[FunctionalDerivative[Sigma3, G[x4, x3]] /. {x -> x1, y -> x2}, points,
    "Output" -> "List", "Scale" -> 0.27, "LineWidth" -> 0.42, "VertexLabels" -> None];
 
 (* the full vertex: the Bethe-Salpeter equation with a wrong sign, and the channels *)

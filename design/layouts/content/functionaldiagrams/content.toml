@@ -26,7 +26,7 @@ task = "The self-energy and the vertex"
 formula = '\Phi[G]\qquad\quad\Sigma=\frac{\delta\Phi}{\delta G}\qquad\quad\Gamma^0=\frac{\delta\Sigma}{\delta G}'
 code = """
 n = 3;
-Phi = LuttingerWardFunctional[Z0, interaction, n, G0 -> G]
+Phi = LuttingerWardFunctional[Z0, interaction, {n}, G0 -> G]
 Sigma = FunctionalDerivative[Phi, G[y, x]]
 Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]]"""
 result = "functional"
@@ -34,7 +34,7 @@ narrow = "functional_narrow"             # on a phone
 fit.magazine_stage.tall = true          # sixty-six diagrams are larger than the first screen
 fit.hub.height = 480
 label = "The diagrams of third order"
-caption = "The Luttinger–Ward functional of fermions with a two-body interaction, the self-energy, and the vertex irreducible in the particle–hole channel, the kernel of the Bethe–Salpeter equation (often written Γ~ph~; the superscript does not mean bare): all their diagrams of third order, 6, 10 and 50. The order *n* is an argument; at fourth order there are 20, 82 and 574 ([higher orders](https://n4sd4q.github.io/FunctionalDiagrams/guides/orders-and-simplification.html#higher-orders)). The same functions serve below for a screened interaction, for phonons and for a superconductor. Arrows are full propagators *G*, wavy lines stand for −*V*; the number in front of a diagram has its sign and its symmetry factor. The legs of Γ^0^ are *x*~1~, *x*~2~, *x*~3~, *x*~4~, counterclockwise from the top left"
+caption = "The Luttinger–Ward functional of fermions with a two-body interaction, the self-energy, and the vertex irreducible in the particle–hole channel, the kernel of the Bethe–Salpeter equation (often written Γ~ph~; the superscript does not mean bare): all their diagrams of third order, 6, 10 and 50. The order is an argument, {*n*} for that order alone; at fourth order there are 20, 82 and 574 ([higher orders](https://n4sd4q.github.io/FunctionalDiagrams/guides/orders-and-simplification.html#higher-orders)). The same functions serve below for a screened interaction, for phonons and for a superconductor. Arrows are full propagators *G*, wavy lines stand for −*V*; the number in front of a diagram has its sign and its symmetry factor. The legs of Γ^0^ are *x*~1~, *x*~2~, *x*~3~, *x*~4~, counterclockwise from the top left"
 whole = """
 Needs["FunctionalDiagrams`"]
 (* fermions with a two-body interaction V between their densities *)
@@ -42,15 +42,14 @@ DeclareGrassmannSource[eta, etabar]; DeclareField[psi, etabar]; DeclareField[psi
 DeclareSymmetric[V]; DeclareInteractionLine[V]; DeclareDirectedPropagator[G0, G];
 Z0 = Exp[-IntegralOver[G0[x, y] etabar[x] ** eta[y], {x, y}]];
 interaction = 1/2 IntegralOver[V[x, y] psibar[x] ** psibar[y] ** psi[y] ** psi[x], {x, y}];
-(* the Luttinger-Ward functional to order n in V, the self-energy and the irreducible vertex *)
+(* the Luttinger-Ward functional, the self-energy and the irreducible vertex at order n in V: {n} is that order alone, n all the orders up to it *)
 n = 3;
-Phi = LuttingerWardFunctional[Z0, interaction, n, G0 -> G];
+Phi = LuttingerWardFunctional[Z0, interaction, {n}, G0 -> G];
 Sigma = FunctionalDerivative[Phi, G[y, x]];
 Gamma0 = FunctionalDerivative[Sigma, G[x4, x3]] /. {x -> x1, y -> x2};
-(* they contain all the orders up to n: here the last one is drawn *)
-{DiagramPlot[OrderPart[Phi, V, n]], DiagramPlot[OrderPart[Sigma, V, n], {x, y}, "VertexLabels" -> None],
- DiagramPlot[OrderPart[Gamma0, V, n], {x1, x2, x3, x4}, "VertexLabels" -> None]}"""
-check = "(Length[DiagramTerms[OrderPart[#, V, 3]]] & /@ {Phi, Sigma, Gamma0}) == {6, 10, 50} && FreeQ[Head /@ result, DiagramPlot]"
+{DiagramPlot[Phi], DiagramPlot[Sigma, {x, y}, "VertexLabels" -> None],
+ DiagramPlot[Gamma0, {x1, x2, x3, x4}, "VertexLabels" -> None]}"""
+check = "(Length[DiagramTerms[#]] & /@ {Phi, Sigma, Gamma0}) == {6, 10, 50} && FreeQ[Head /@ result, DiagramPlot]"
 
 [[examples]]
 title = "Second-order self-energy"
@@ -138,6 +137,7 @@ Phi = LuttingerWardFunctional[hs["FreeGeneratingFunctional"],
 Sigma = FunctionalDerivative[Phi, G[y, x]]
 P = -2 FunctionalDerivative[Phi, W[a, b]]'''
 result = "screened"
+narrow = "screened_narrow"
 label = "Diagrams"
 text = "With the screened interaction *W*, the wavy line, as a second variable, the same derivatives give the self-energy and the polarisation. The first diagram of Φ is the self-consistent *GW* approximation; the second gives the first vertex corrections of Σ and of *P*. The other four are of third order in *W* (the 6 in the input is the order in the coupling to the field *h*, and each line *W* takes two). The last two give the diagrams of Σ with a closed loop of three lines *G* and, in *P*, the two of the Aslamazov–Larkin type, in which two lines *W* join two such loops. With Σ and *P* taken from the same diagrams of Φ, the self-consistent *G* obeys the conservation laws. The Hartree term is not part of Φ[*G*, *W*], often written Ψ[*G*, *W*] ([Almbladh, von Barth and van Leeuwen, 1999](https://doi.org/10.1142/S0217979299000436))."
 whole = '''
@@ -534,6 +534,7 @@ disorder = "Two rows of diagrams with a retarded and an advanced line joined by 
 bethe_salpeter = "The Hartree and GW self-energies, and the four diagrams of their derivative: the interaction V, the screened one W, and two boxes with two lines W"
 channels = "Five rows of diagrams: four reducible in the particle-hole channel, four in the transverse one, two in the particle-particle channel, the two of the bare vertex, and the two irreducible diagrams of fourth order of the Hubbard model"
 screened = "The functional of G and W to third order in W, six diagrams, and its derivatives: the eight diagrams of the self-energy and the eight of the polarisation"
+screened_narrow = "The functional of G and W to third order in W, six diagrams, and its derivatives: the eight diagrams of the self-energy and the eight of the polarisation"
 phonons = "Spectral function against the energy of the bare band: a sharp band that bends at the energy of the phonon, the kink, and becomes broad below it; above, the diagram of the self-energy and its formula"
 pairing = "The five diagrams of the pairing vertex to second order, and the gap on the Fermi surface of the square lattice, which changes sign across the diagonals of the Brillouin zone"
 spin_channels = "The irreducible vertex of the Hubbard model in the density channel, three diagrams, in the magnetic channel, two, and the formula of the second"
