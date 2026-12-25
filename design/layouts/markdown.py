@@ -93,7 +93,7 @@ def inline(text, link, formulas):
         text = re.sub("[%s]+" % "".join(signs), lambda m: "<%s>%s</%s>" % (tag, "".join(signs[c] for c in m.group(0)), tag), text)
     text = re.sub(r"(?<=[A-Za-zΑ-Ωα-ωϕ])_([A-Za-z0-9]{1,5})(?!\w)", r"<sub>\1</sub>", text)               # S_int, written so in a text without formulas
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
-    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", text)
+    text = re.sub(r"(?<![^\W\d])(?<!\*)\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", text)   # after a figure too: 2*t*
     while "\1" in text:
         text = re.sub("\1(\\d+)\1", lambda m: held[int(m.group(1))], text)
     return text
