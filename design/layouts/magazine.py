@@ -227,10 +227,10 @@ def choose_grounds(page, blocks):
 # ---------- the page ----------
 
 def bar(page):
-    """The name, the links to the parts of the page, to the guides, to the functions and to the repository, the relatives, the button."""
+    """The name, the links to the parts of the page, to its documentation and to the repository, the relatives, the button."""
     link = '<a%s href="%s">%s</a>'
     links = [link % ("", "#examples", "Examples")]
-    links += [link % (' class="more"', "guides/" + file, name) for name, file in (("Guides", "index.html"), ("Functions", "functions.html"))]    # not on a phone
+    links += [link % (' class="more"', file, name) for name, file in (("Guides", "guides/index.html"), ("Manual", "manual/index.html"), ("Functions", "guides/functions.html"))]    # not on a phone
     links += [link % ("", "#documentation", "Documentation"), link % ("", page.repository, "GitHub")]
     relatives = [link % ("", r.url, r.name) for r in kit.option(page, "family", [])]
     return """<nav class="bar on-white" aria-label="Main"><a class="name" href="#">%s%s</a>

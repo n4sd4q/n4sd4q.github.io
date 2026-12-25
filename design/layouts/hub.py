@@ -21,7 +21,7 @@ def band(page, near):
     o, address = page.opening, near(page)
     formula = "$" + o.formula + "$"
     sized = lambda source, width, height, most: "width:%.0fpx" % (kit.scale_to_fit(page, source, width, height, most) * kit.natural_size(page, source)[0])
-    links = [("Guides", address("guides/index.html")), ("Functions", address("guides/functions.html")), ("GitHub", page.repository)]
+    links = [("Guides", address("guides/index.html")), ("Manual", address("manual/index.html")), ("Functions", address("guides/functions.html")), ("GitHub", page.repository)]
     return """<section class="band" style="%s">
 <div class="who">%s<h2><a href="%s">%s</a></h2><p class="claim">%s</p><p>%s</p><p class="links"><a class="button" href="%s">Open the site</a>%s</p></div>
 <div class="shown">%s<pre style="--size:%.1fpx;--characters:%d"><code>%s</code></pre>%s</div>

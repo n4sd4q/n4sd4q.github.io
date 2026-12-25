@@ -45,7 +45,7 @@ shared by any number of tensors, the entries can be symbols, the order of the co
 It holds the website, <https://n4sd4q.github.io/>, and the look that the packages share.
 
 The sites are made in [`design/layouts/`](design/layouts): the words and the examples of each front page, six layouts in which they can be set, the pages of the
-documentation. `python3 design/layouts/publish.py --publish` writes `index.html` and `404.html` here, and `index.html`, `404.html` and `guides/` in the repositories of the packages, which it looks
+documentation. `python3 design/layouts/publish.py --publish` writes `index.html` and `404.html` here, and `index.html`, `404.html`, `guides/` and `manual/` in the repositories of the packages, which it looks
 for next to this one. The same layouts serve for other projects: see their [README](design/layouts/README.md).
 
 The other files of [`design/`](design) are for the documents and the pictures; each package keeps a copy of those that it uses, so that a change here never breaks a package:
@@ -56,7 +56,8 @@ The other files of [`design/`](design) are for the documents and the pictures; e
 | [`palette.json`](design/palette.json) | the colours of each package, for the documents and the pictures |
 | [`readme_pictures.py`](design/readme_pictures.py), [`readme_pictures.wl`](design/readme_pictures.wl) | the pictures of a README, drawn by its own code |
 | [`family_video.py`](design/family_video.py) | the demo video of a package: the session of its README, as a notebook that writes itself, set by [`family_site.py`](design/family_site.py), [`family.css`](design/family.css) and [`fonts.css`](design/fonts.css) |
-| [`check_math.py`](design/check_math.py) | whether GitHub reads every formula of a README or of a page of a wiki |
+| [`check_math.py`](design/check_math.py) | whether GitHub reads every formula of a README or of a guide |
+| [`check_consistency.py`](design/check_consistency.py), [`pdf_sources.sh`](design/pdf_sources.sh) | copied in the packages: one version everywhere, links that lead somewhere, PDFs made from the sources that are there |
 | [`make_fonts.py`](design/make_fonts.py), [`copy_to_packages.sh`](design/copy_to_packages.sh) | the typefaces of the video; the copies in the packages |
 
 ## License

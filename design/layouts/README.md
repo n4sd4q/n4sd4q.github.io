@@ -14,7 +14,7 @@ They were made in December 2026 for the sites of three Mathematica packages, Sum
 | `night` (notturno) | black opening, the examples on a bench with a tab for each, light sections below | many short examples of the same kind |
 | `bench` (banco) | the night layout in daylight | the same, when black is too heavy |
 | `notebook` (bianco) | a notebook on paper: one column, almost no colour | a plain page, notes, something to print |
-| `docs` | white pages for reading, with an index on the side and a search | guides and reference, next to any front page |
+| `docs` | white pages for reading, with an index on the side and a search | guides, manual and reference, next to any front page |
 
 `python3 build.py all` writes the pages of the three examples in every layout, `pages/LAYOUT/NAME.html`: open them to choose.
 
@@ -41,7 +41,8 @@ python3 build.py magazine my_folder -o index.html   # a page of your own
   the list on the cover; `contents = ["What you get", "An example"]` are the words above them.
 - `[[sections]]`: `kind` is `terms` (names and explanations), `table` (expressions and meanings), `columns` (a piece of code, a picture, a sentence) or `prose`.
 - `[[documents]]`, `[install]`, `[[family]]` (the related sites, each with its colour and logo), `[alt]` (what a figure shows, for those who do not see it).
-- `[sources]`, for a package whose documentation is made here too: its repository, the folder of its guides, its kernel, its manual.
+- `[sources]`, for a package whose documentation is made here too: its repository, the folder of its guides, its kernel, its manual; `[manual]`: what its first page says (`lead`), whether it
+  is a single page (`whole`), the sections that serve only on paper (`leave`). In `[[documents]]`, `{pages}` is the number of pages of the PDF.
 - A file `macros.tex` beside `content.toml` can define commands for the formulas: a cluster of sites, a Feynman diagram inside a line.
 - The texts have *italic*, **bold**, `code`, ^superscript^, ~subscript~ and [links](address).
 
@@ -61,19 +62,26 @@ the packages of the repositories next to this one, or the installed ones.
 ## Whole sites
 
 ```sh
-python3 publish.py                    # everything in site/, to be looked at: the page that gathers the packages, and for each one its front page, guides, functions
-python3 publish.py --publish          # the same in the repositories of the packages (index.html, 404.html and guides/), which are folders next to that of this one
+python3 publish.py                    # everything in site/, to be looked at: the page that gathers the packages, and for each one its front page, guides, manual, functions
+python3 publish.py --publish          # the same in the repositories of the packages (index.html, 404.html, guides/ and manual/), which are folders next to that of this one
 python3 publish.py --check            # are the published pages what their sources give?
 ```
 
 `--layout magazine` uses another layout; the one that is published is `LAYOUT`, at the top of `publish.py`. For the documentation alone:
 
 ```sh
-python3 docs.py content/fermiwick --guides REPOSITORY/wiki --kernels REPOSITORY/FermiWick/Kernel/*.wl --manual REPOSITORY/Documentation/FermiWick_Manual.tex -o OUT
+python3 docs.py content/fermiwick REPOSITORY -o OUT
 ```
 
-It turns a folder of Markdown pages (a GitHub wiki, with its `_Sidebar.md`) into `OUT/guides/`, and adds there the usage messages of a Mathematica package, each with its first example
-in the manual, and a search. The Markdown stays the only source: the wiki and the site are made from the same files.
+It writes three things, each from a source that has another use too, so that nothing is written twice:
+
+- the guides, `OUT/guides/`, from a folder of Markdown pages that can also be read on GitHub; its `README.md` lists them in groups;
+- the manual, `OUT/manual/`, from the LaTeX source of its PDF and the examples computed for it: one page for each section, or a single page. `latex.py` reads the commands that the manuals
+  use, listed at its beginning, and stops at one that it does not know;
+- the functions, `OUT/guides/functions.html`, from the usage messages of a Mathematica package, each with its first example in the manual and the way to its entry there.
+
+A search covers all of them. The formulas and the diagrams are set by LaTeX in the letters of the text (`formulas.py`) and kept with the content, so that only the new ones are typeset; a page
+draws each letter once. A package with a long showcase in PDF can have a page with its chapters (`[showcase]` in `content.toml`).
 
 ## Files
 
@@ -82,7 +90,7 @@ in the manual, and a search. The Markdown stays the only source: the wiki and th
 | `build.py` | the command, and the list of the layouts |
 | `kit.py` | what the layouts share: content, figures, typefaces, the sections that every page has |
 | `night.py`, `night.css`, ... | one module and one stylesheet for each layout; `bench.py` is the night one with other colours |
-| `docs.py`, `docs.css`, `markdown.py`, `usage.py`, `manual.py` | the documentation pages: the guides, the usage messages, the examples of the manual |
+| `docs.py`, `docs.css`, `markdown.py`, `latex.py`, `formulas.py`, `usage.py`, `manual.py` | the documentation pages: the guides, the manual, their formulas, the usage messages, the examples of the manual |
 | `hub.py`, `hub.css`, `content/hub.toml` | the page that gathers several packages: a band for each, in its colours, with its first example |
 | `social.py` | the picture shown for a link to a package, made from its content |
 | `publish.py`, `check_links.py` | the whole sites, and whether every link leads somewhere |

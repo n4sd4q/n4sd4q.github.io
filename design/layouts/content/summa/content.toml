@@ -326,6 +326,12 @@ kind = "Web pages"
 url = "https://n4sd4q.github.io/Summa/guides/index.html"
 
 [[documents]]
+name = "Manual"
+what = "Every function, option and message, the conventions and the limits, with examples"
+kind = "Web pages"
+url = "https://n4sd4q.github.io/Summa/manual/index.html"
+
+[[documents]]
 name = "Functions"
 what = "What each one does, in groups, with a search"
 kind = "Web page"
@@ -333,14 +339,16 @@ url = "https://n4sd4q.github.io/Summa/guides/functions.html"
 
 [[documents]]
 name = "Showcase"
+short = "Showcase"
 what = "From the syntax to tensor networks, with the output of every command"
-kind = "PDF, 18 pages"
+kind = "PDF, {pages} pages"
 url = "https://n4sd4q.github.io/Summa/Showcase/Summa_Showcase.pdf"
 
 [[documents]]
-name = "Manual"
-what = "Every function, option and message, and the limits"
-kind = "PDF, 16 pages"
+name = "Manual, in one file"
+short = "Manual"
+what = "The same text, to print or to keep"
+kind = "PDF, {pages} pages"
 url = "https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf"
 
 [[documents]]
@@ -349,11 +357,16 @@ what = "A notebook to run cell by cell"
 kind = "Notebook"
 url = "https://n4sd4q.github.io/Summa/Summa/Examples.nb"
 
-[sources]                        # what the guides and the list of the functions are made from (publish.py)
+[sources]                        # what the guides, the manual and the list of the functions are made from (publish.py)
 repository = "Summa"                # its folder, next to that of this repository
-guides = "wiki"
+guides = "Documentation/guides"
 kernels = ["Summa/Kernel/Summa.wl"]
 manual = "Documentation/Summa_Manual.tex"
+
+[manual]                         # the pages of the manual, made from its LaTeX source: one page for all of it
+whole = true
+lead = """Every function, option and message of Summa, with the conventions and the limits. The examples were computed by the package: under a line of code is what it gives. \
+The same text in one file, to print or to keep: [PDF](https://n4sd4q.github.io/Summa/Documentation/Summa_Manual.pdf)."""
 
 [install]
 # the version that is released together with this page

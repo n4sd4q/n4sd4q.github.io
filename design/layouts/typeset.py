@@ -28,12 +28,13 @@ COLOURS = {
 }
 
 
-def svg_from_latex(body, preamble="", graphics=None):
-    """The SVG text of a piece of LaTeX. `graphics` is the folder where the pictures that it includes are."""
+def svg_from_latex(body, preamble="", graphics=None, runs=1):
+    """The SVG text of a piece of LaTeX. `graphics` is the folder where the pictures that it includes are; a second run is for what LaTeX finds in the first."""
     with tempfile.TemporaryDirectory() as work:
         paths = r"\graphicspath{{%s/}}" % graphics if graphics else ""
         Path(work, "x.tex").write_text(PREAMBLE + preamble + paths + "\\begin{document}" + body + "\\end{document}\n", encoding="utf-8")
-        run = subprocess.run(["pdflatex", "-interaction=nonstopmode", "x.tex"], cwd=work, capture_output=True, text=True, errors="replace")
+        for _ in range(runs):
+            run = subprocess.run(["pdflatex", "-interaction=nonstopmode", "x.tex"], cwd=work, capture_output=True, text=True, errors="replace")
         errors = re.findall(r"^! .*", run.stdout, re.M)
         if errors:
             raise SystemExit("typeset.py: %s\nin: %s" % (errors[0], body[:200]))

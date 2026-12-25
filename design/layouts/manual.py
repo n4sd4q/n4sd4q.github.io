@@ -80,8 +80,6 @@ class Manual:
         return "\n".join(lines + [own])
 
     def output(self, example):
-        """(kind, file) of the output: formula, text, picture, diagrams; None if it has none."""
-        for kind, name in (("diagrams", example + "_pictures.tex"), ("formula", example + ".tex"), ("text", example + ".txt"), ("picture", example + ".pdf")):
-            if (self.folder / name).exists():
-                return kind, self.folder / name
-        return None
+        """The kind of the output, the best to show in a list: diagrams, formula, text, picture; None if it has none."""
+        files = {"diagrams": "_pictures.tex", "formula": ".tex", "text": ".txt", "picture": ".pdf"}
+        return next((kind for kind, ending in files.items() if (self.folder / (example + ending)).exists()), None)

@@ -3,75 +3,9 @@
     text = Page(markdown, link, picture, formulas)
     text.html, text.headings        the page, and its sections as (level, title, anchor)
 
-`formulas` is a Formulas object, shared by many pages: the formulas are typeset together, and those already seen are read from a file."""
-import hashlib
+`formulas` is a Formulas object (formulas.py), shared by many pages."""
 import html
-import json
 import re
-import subprocess
-import tempfile
-from pathlib import Path
-
-from typeset import PREAMBLE, one_ink, own_names
-
-
-# ---------- formulas ----------
-# what the formulas may use besides amsmath: \\lt and \\gt are the names of < and > in MathJax, on GitHub; the others are in the output of the packages
-MACROS = (r"\usepackage{slashed}\def\lt{<}\def\gt{>}\providecommand{\phbar}{\overline{\mathrm{ph}}}\providecommand{\ph}{\mathrm{ph}}\providecommand{\pp}{\mathrm{pp}}")
-
-
-class Formulas:
-    """The formulas of some pages. While a page is written there is a placeholder for each; `fill` puts the drawings in their places. They have the colour of
-    the text, and in a line they stand on its baseline."""
-    INLINE, DISPLAY = 0.1, 0.108             # em for a point: 10 points of LaTeX are the letters of the text, a displayed formula is a little larger
-    COLUMN = 365                             # points: the width of the column of the text (docs.css), for the displayed formulas
-
-    def __init__(self, cache):
-        self.file = Path(cache)
-        self.drawn = json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else {}
-        self.wanted, self.used = {}, set()
-
-    def add(self, latex, display):
-        key = "m" + hashlib.sha1((("D" if display else "T") + latex).encode()).hexdigest()[:9]
-        self.used.add(key)
-        if key not in self.drawn:
-            self.wanted[key] = (latex, display)
-        return "\0%s\0" % key
-
-    def fill(self, page):
-        if self.wanted:
-            self.typeset()
-        return re.sub("\0(m[0-9a-f]{9})\0", lambda m: self.drawn[m.group(1)], page)
-
-    def typeset(self):
-        """One run of LaTeX, with a page of the right size for each formula; its height and depth are written in the log."""
-        keys = list(self.wanted)
-        boxes = [r"\setbox0=\hbox{$%s %s$}\ifdim\wd0>\column\setbox0=\hbox{\vtop{\hsize=\column\raggedright\noindent\hangindent=1.5em\lineskip=6pt\lineskiplimit=6pt $%s %s$}}\fi\pdfpagewidth=\dimexpr\wd0+2pt\relax\pdfpageheight=\dimexpr\ht0+\dp0+2pt\relax"
-                 r"\immediate\write16{DIM %d \the\wd0 x\the\ht0 x\the\dp0}\shipout\vbox{\kern1pt\hbox{\kern1pt\box0\kern1pt}\kern1pt}"
-                 % (2 * (r"\displaystyle" if self.wanted[key][1] else r"\textstyle", self.wanted[key][0]) + (k,)) for k, key in enumerate(keys)]
-        with tempfile.TemporaryDirectory() as work:
-            preamble = PREAMBLE.replace(r"\documentclass[border=3pt]{standalone}", r"\documentclass{article}")
-            Path(work, "f.tex").write_text(preamble + MACROS + r"\newdimen\column\column=%dpt\hoffset=-1in\voffset=-1in\topskip=0pt\begin{document}" % self.COLUMN + "\n".join(boxes) + "\n\\end{document}\n", encoding="utf-8")
-            run = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "f.tex"], cwd=work, capture_output=True, text=True, errors="replace")
-            if run.returncode:
-                raise SystemExit("markdown.py: LaTeX stopped on a formula:\n" + run.stdout[-900:])
-            sizes = {int(m.group(1)): [float(x) for x in m.groups()[1:]] for m in re.finditer(r"DIM (\d+) ([\d.]+)ptx([\d.]+)ptx([\d.]+)pt", run.stdout)}
-            for k, key in enumerate(keys):
-                latex, display = self.wanted[key]
-                subprocess.run(["pdftocairo", "-svg", "-noshrink", "-nocenter", "-f", str(k + 1), "-l", str(k + 1), "f.pdf", "one.svg"], cwd=work, check=True)
-                svg = Path(work, "one.svg").read_text(encoding="utf-8")
-                svg = own_names(one_ink(svg[svg.index("<svg"):].strip()), key)
-                width, height, depth = sizes[k]
-                em = self.DISPLAY if display else self.INLINE
-                style = "width:%.3fem;height:%.3fem;%s" % ((width + 2) * em, (height + depth + 2) * em, "" if display else "vertical-align:%.3fem;margin:0 %.2fem" % (-(depth + 1) * em, -em))
-                self.drawn[key] = re.sub(r'<svg ([^>]*?)width="[^"]*" height="[^"]*"', lambda m: '<svg %srole="img" aria-label="%s" style="%s"' % (
-                    m.group(1), html.escape(latex, quote=True), style), re.sub(r"\n\s*", "\n", svg), count=1)
-        self.wanted = {}
-
-    def save(self):
-        """Keeps the formulas used by the pages written now, and forgets the others."""
-        self.file.parent.mkdir(parents=True, exist_ok=True)
-        self.file.write_text(json.dumps({key: self.drawn[key] for key in sorted(self.used)}), encoding="utf-8")
 
 
 def from_github(latex):
@@ -149,7 +83,7 @@ def inline(text, link, formulas):
         body = m.group(2)
         return hold("<code>%s</code>" % html.escape(body.strip() if body.startswith(" ") and body.endswith(" ") else body, quote=False))
     text = re.sub(r"(`+)(.+?)(?<!`)\1(?!`)", code, " ".join(text.split()))
-    text = re.sub(r"(\(?)\$([^$]+)\$([,.;:)]*)", lambda m: hold('<span class="keep">%s%s%s</span>' % (m.group(1), formulas.add(from_github(m.group(2)), False), m.group(3))), text)
+    text = re.sub(r"(\(?)\$([^$]+)\$([,.;:)]*)", lambda m: hold('<span class="keep">%s%s%s</span>' % (m.group(1), formulas.add(from_github(m.group(2)), "line"), m.group(3))), text)
     text = re.sub(r"</?[A-Za-z][^>]*>", lambda m: hold(m.group(0)), text)
     text = re.sub(r"(?<=\w)'", "’", re.sub(r'"([^"]*)"', r"“\1”", text))
     text = re.sub(r"(?<=\d) (?=\d{3}\b)", "\u00a0", text)
@@ -196,7 +130,9 @@ class Page:
             elif kind == "code":
                 out.append('<pre class="%s"><code>%s</code></pre>' % ("out" if after_code else "shell", html.escape(body[1], quote=False)))
             elif kind == "math":
-                out.append('<div class="%s">%s</div>' % ("out" if after_code else "math", formulas.add(body, True)))
+                out.append('<div class="%s">%s</div>' % ("out" if after_code else "math", formulas.add(body, "display")))
+            elif kind == "html" and re.match(r"\s*</?details", body):       # a part that opens with a click
+                out.append(body.strip())
             elif kind == "html":
                 out.append('<figure%s>%s</figure>' % (' class="out"' if after_code else "", re.sub(r'<img\b(?:[^>"]|"[^"]*")*>', lambda m: picture(m.group(0)), re.sub(r"</?p\b[^>]*>", "", body), flags=re.S)))
             elif kind == "table":

@@ -1,15 +1,15 @@
-"""Writes the sites: for each package of content/ its front page, its guides and the list of its functions; and the page that gathers the packages.
+"""Writes the sites: for each package of content/ its front page, its guides, its manual and the list of its functions; and the page that gathers the packages.
 
     python3 publish.py                         everything in site/, to be looked at: open site/index.html
     python3 publish.py --publish               where the sites are served from, the repositories next to this one: index.html, 404.html (the page of an address that does
-                                               not exist) and guides/ in that of each package, index.html and 404.html in this one
+                                               not exist), guides/ and manual/ in that of each package, index.html and 404.html in this one
     python3 publish.py --check                 are the pages in the repositories what their sources give? exits with 1 if they are not
     python3 publish.py --publish fermiwick     one package only
     options: --layout magazine (see build.py), --into FOLDER instead of site/
 
-The words of a front page are here, in content/NAME/content.toml. The rest comes from the repository of the package, as [sources] says there: the guides are the
-Markdown pages of its wiki, the functions the usage messages of its kernel, their examples those of its manual. Needs Python 3.11 with Pillow; pdflatex and
-pdftocairo only for the formulas that are new."""
+The words of a front page are here, in content/NAME/content.toml. The rest comes from the repository of the package, as [sources] says there: the guides are its
+Markdown pages, the manual is the LaTeX source of its PDF, with the examples computed for it, the functions are the usage messages of its kernel, with the examples
+of the manual. Needs Python 3.11 with Pillow, and pdfinfo; pdflatex and pdftocairo only for the formulas that are new."""
 import argparse
 import filecmp
 import shutil
@@ -38,15 +38,14 @@ def package(name, out, layout):
     if not repository.is_dir():
         raise SystemExit("%s: there is no folder %s" % (name, repository))
     site = out / sources.repository
-    done = subprocess.run([sys.executable, HERE / "docs.py", folder, "--guides", repository / sources.guides, "--kernels", *(repository / k for k in sources.kernels),
-                           "--manual", repository / sources.manual, "-o", site], capture_output=True, text=True)
+    done = subprocess.run([sys.executable, HERE / "docs.py", folder, repository, "-o", site], capture_output=True, text=True)
     if done.returncode:
         raise SystemExit("%s: %s" % (name, done.stdout + done.stderr))
     site.mkdir(parents=True, exist_ok=True)
     (site / "index.html").write_text(build.page_of(layout, folder, site), encoding="utf-8")
     page = kit.load(folder)
-    (site / "404.html").write_text(kit.missing(page.name, page.colours.main, [("The front page", page.url), ("The guides", page.url + "guides/"), ("The functions", page.url + "guides/functions.html")]
-                                               + [("The manual (PDF)", d.url) for d in page.documents if d.name == "Manual"] + [("The other packages", HUB)]), encoding="utf-8")
+    (site / "404.html").write_text(kit.missing(page.name, page.colours.main, [("The front page", page.url), ("The guides", page.url + "guides/"), ("The manual", page.url + "manual/"),
+                                                                           ("The functions", page.url + "guides/functions.html"), ("The other packages", HUB)]), encoding="utf-8")
     return done.stdout.strip().replace(str(out) + "/", "")
 
 
@@ -64,7 +63,7 @@ def places(names, out, gathering):
     pairs = [(out / part, OWN / part) for part in ("index.html", "404.html")] if gathering else []
     for name in names:
         repository = kit.load(HERE / "content" / name).sources.repository
-        pairs += [(out / repository / part, REPOSITORIES / repository / part) for part in ("index.html", "404.html", "guides")]
+        pairs += [(out / repository / part, REPOSITORIES / repository / part) for part in ("index.html", "404.html", "guides", "manual")]
     return pairs
 
 
@@ -99,7 +98,7 @@ def main():
             sys.exit(bool(old))
         for made, place in pairs:
             if made.is_dir():
-                if place.exists() and not (place / "search.js").exists():
+                if place.exists() and "docs.css" not in (place / "index.html").read_text(encoding="utf-8"):
                     raise SystemExit("%s exists and was not written by this program" % place)
                 shutil.rmtree(place, ignore_errors=True)
                 shutil.copytree(made, place)

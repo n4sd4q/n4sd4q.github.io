@@ -5,6 +5,7 @@ the other sections (kit.sections, kit.documents, kit.install, kit.family) have t
 import base64
 import html
 import re
+import subprocess
 import unicodedata
 import tomllib
 from pathlib import Path
@@ -40,9 +41,18 @@ def load(folder, site=None):
             relative.url = "../%s/index.html" % site_name(near[relative.url]) if site else near[relative.url].name + ".html"
     for document in option(page, "documents", []):
         name = document.url.removeprefix(option(page, "url"))
+        if "{pages}" in document.kind:                          # the number of pages is that of the file, in the repository of the package
+            document.kind = document.kind.replace("{pages}", pages_of(HERE.parents[2] / page.sources.repository / name))
         if site and (Path(site) / name).exists():
             document.url = name
     return page
+
+
+def pages_of(pdf):
+    """How many pages a PDF has, as a text."""
+    if not pdf.exists():
+        raise SystemExit("kit.py: there is no %s" % pdf)
+    return re.search(r"^Pages:\s*(\d+)", subprocess.run(["pdfinfo", pdf], capture_output=True, text=True, check=True).stdout, re.M).group(1)
 
 
 def site_name(folder):
