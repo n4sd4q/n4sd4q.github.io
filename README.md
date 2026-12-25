@@ -21,9 +21,9 @@ and QED at one loop are treated too.
 
 ## FermiWick
 
-Fermion operators, as symbols and as matrices: normal order with spins and densities recognised, Wick's theorem in a Gaussian
-state declared by its symmetries, the mean field of an operator of any order, Gutzwiller projectors, and the exact matrix of the
-same expression, to solve a small cluster.
+Mean field, strong coupling and spectra of fermion models: Wick's theorem in a Gaussian state declared by its symmetries, the mean
+field of an operator of any order, effective Hamiltonians written with spin operators, Gutzwiller projectors, and the exact matrix of
+the same expression, to solve a small cluster.
 
 [Website](https://n4sd4q.github.io/FermiWick/) ·
 [Showcase](https://n4sd4q.github.io/FermiWick/Showcase/FermiWick_Showcase.pdf) ·

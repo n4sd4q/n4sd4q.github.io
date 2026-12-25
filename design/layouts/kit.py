@@ -5,6 +5,7 @@ the other sections (kit.sections, kit.documents, kit.install, kit.family) have t
 import base64
 import html
 import re
+import unicodedata
 import tomllib
 from pathlib import Path
 from types import SimpleNamespace
@@ -59,6 +60,7 @@ def hints(thing, layout):
 
 
 def slug(title):
+    title = unicodedata.normalize("NFKD", re.sub(r"[~^]", "", title)); title = "".join(c for c in title if not unicodedata.combining(c))          # C~60~ is c60, Kekulé is kekule
     return re.sub(r"\W+", "-", title.lower()).strip("-")
 
 

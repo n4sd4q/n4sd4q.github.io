@@ -486,7 +486,7 @@ steps = [
 
 [[family]]
 name = "FermiWick"
-title = "Fermion operators, as symbols and as matrices"
+title = "Mean field, strong coupling and spectra of fermion models"
 colour = "#8A2880"
 url = "https://n4sd4q.github.io/FermiWick/"
 logo = "fermiwick/logo.svg"

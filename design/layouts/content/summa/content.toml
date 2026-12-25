@@ -69,7 +69,7 @@ vb = Einsum["kna,kab,kmb->knm", Conjugate[u], v, u];
 σ = 8/(L^2 area) Re[Einsum["knm,kmn,knmw->w", vb, vb, W]];
 ListLinePlot[Transpose[{ω, σ}], PlotRange -> {0, 3}, Mesh -> All,
   GridLines -> {None, {1}}, AxesLabel -> {"ħω/t", "σ/σ0"}]'''
-check = '''Head[result] =!= ListLinePlot && Abs[Mean[σ[[5 ;; 9]]] - 1] < 0.06 && 1.9 < ω[[First[Ordering[σ, -1]]]] < 2.1'''
+check = '''Head[result] =!= ListLinePlot && Abs[Mean[σ[[2 ;; 6]]] - 1] < 0.03 && 1.9 < ω[[First[Ordering[σ, -1]]]] < 2.1'''
 
 [[examples]]
 title = "Old Faithful: a mixture of two Gaussians"
@@ -366,7 +366,7 @@ steps = [
 
 [[family]]
 name = "FermiWick"
-title = "Fermion operators, as symbols and as matrices"
+title = "Mean field, strong coupling and spectra of fermion models"
 colour = "#8A2880"
 url = "https://n4sd4q.github.io/FermiWick/"
 logo = "fermiwick/logo.svg"

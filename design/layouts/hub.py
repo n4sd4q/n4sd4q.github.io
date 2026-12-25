@@ -38,7 +38,7 @@ def build(file, letters="exhibition", site=False):
     def near(page):
         """The address of a page of a package: in the folder beside this one, when the sites are together; otherwise where it is published."""
         return (lambda name: "%s/%s" % (kit.site_name(page.folder), name)) if site else (lambda name: page.url + name.removesuffix("index.html"))
-    family, weight, fallback = LETTERS[letters]
+    family, weight, fallback = LETTERS[letters.split("_")[0]]               # magazine_stage has the letters of magazine
     style = '%s\n%s\n:root{--titles:"%s",%s;--weight:%d}\n%s' % (kit.faces("%s %d" % (family, weight), "Text 400", "Text 400i", *(["Mono 500"] + ["Code 500"])), "", family, fallback, weight,
                                                               (kit.HERE / "hub.css").read_text(encoding="utf-8"))
     icon = base64.b64encode((kit.HERE.parents[1] / "logos" / "Hub_badge.svg").read_bytes()).decode()

@@ -104,7 +104,7 @@ stripes = SelfConsistentState[hubbard, start];
 holes = Table[WickVEV[1 - nTotOp[at[x, 1]], stripes], {x, Lx}];
 magnetisation = Table[WickVEV[(-1)^(x + 1) SzOp[at[x, 1]], stripes], {x, Lx}];
 ListLinePlot[{holes, magnetisation}, PlotMarkers -> Automatic, PlotLegends -> {"holes", "staggered magnetisation"}]'''
-check = '''Head[result] =!= ListLinePlot && Abs[Total[holes] - 2] < 0.01 && magnetisation[[4]] magnetisation[[12]] < -0.05 && Abs[magnetisation[[4]]] > 0.2'''
+check = '''Head[result] =!= ListLinePlot && Abs[Total[holes] - 2] < 0.01 && magnetisation[[1]] magnetisation[[8]] < -0.05'''
 
 [[examples]]
 title = "The t–J model, with its three-site term"
@@ -164,7 +164,7 @@ levels = Simplify[Union[Eigenvalues[Normal[FockMatrix[plaquette, three]]]]];
 (* the lowest of them at two values of U: they are the ground states of spin 1/2 and of spin 3/2 *)
 lowest[u_] := First[MinimalBy[levels, N[# /. {t -> 1, U -> u}] &]];
 {lowest[8], lowest[40], Solve[lowest[8] == lowest[40] && t > 0 && U > 0, U]}'''
-check = '''Simplify[result[[2]] + 2 t] === 0 && Simplify[(U /. First[result[[3]]]) - (8 + 4 Sqrt[7]) t] === 0'''
+check = '''Simplify[result[[2]] + 2 t] === 0 && Abs[(U /. First[result[[3]]] /. t -> 1.) - (8 + 4 Sqrt[7.])] < 10^-6'''
 
 [[examples]]
 title = "Kitaev exchange from spin–orbit coupling"

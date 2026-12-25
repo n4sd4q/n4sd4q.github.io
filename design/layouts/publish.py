@@ -23,7 +23,7 @@ import build
 import hub
 import kit
 
-LAYOUT = "magazine"                                 # the layout of the published pages
+LAYOUT = "magazine_stage"                              # the layout of the published pages
 HUB = "https://n4sd4q.github.io/"                    # the page that gathers the packages
 HERE = Path(__file__).resolve().parent
 OWN = HERE.parents[1]                                 # this repository: design/layouts is in it
