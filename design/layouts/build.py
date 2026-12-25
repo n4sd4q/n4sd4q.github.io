@@ -20,9 +20,7 @@ LAYOUTS = {
     "night": ("notturno", "black opening, the examples on a bench with a tab for each, light sections below"),
     "exhibition": ("mostra", "dark opening with the name very large, then every example in a room of its own, across the window"),
     "magazine": ("rivista", "white pages, blocks of colour, serif titles, two examples side by side"),
-    "magazine_stage": ("rivista con palco", "the magazine with one example at a time, chosen from the contents of the cover"),
-    "magazine_below": ("rivista con riquadro", "the magazine with the examples in a panel of their own, after the installation"),
-    "magazine_cards": ("rivista con schede", "the magazine with the examples as cards that open"),
+    "magazine_stage": ("rivista con palco", "the magazine with one example at a time, chosen on the cover from a list of what one gets: the published pages"),
     "bench": ("banco", "the night layout in daylight: a field of colour and a white bench"),
     "notebook": ("bianco", "a notebook on paper: one column, almost no colour"),
 }

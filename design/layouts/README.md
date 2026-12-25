@@ -1,6 +1,6 @@
 # Layouts
 
-Five layouts for the front page of a package, a project or a paper, and one for its documentation. The content is written once, in a text file with the formulas
+Six layouts for the front page of a package, a project or a paper, and one for its documentation. The content is written once, in a text file with the formulas
 in LaTeX; one command sets it in any of them. Every page is a single HTML file that loads nothing from elsewhere: it opens with a double click and can be put on
 any server (GitHub Pages, a university page).
 
@@ -10,6 +10,7 @@ They were made in December 2026 for the sites of three Mathematica packages, Sum
 |---|---|---|
 | `exhibition` (mostra) | the name very large on a dark opening, then a room across the window for every example, with the line that one types on a slab | few strong examples, a page that is remembered |
 | `magazine` (rivista) | white pages with blocks of colour, serif titles, examples in pairs, a table of contents in the opening | many examples of different kinds, a page to read |
+| `magazine_stage` (rivista con palco) | the look of `magazine`, with one example at a time beside a list of what one gets and of the examples that show it; what the package does and the installation follow at once. The published pages | many examples, when the reader must find soon what the package is for |
 | `night` (notturno) | black opening, the examples on a bench with a tab for each, light sections below | many short examples of the same kind |
 | `bench` (banco) | the night layout in daylight | the same, when black is too heavy |
 | `notebook` (bianco) | a notebook on paper: one column, almost no colour | a plain page, notes, something to print |
@@ -36,6 +37,8 @@ python3 build.py magazine my_folder -o index.html   # a page of your own
 - `[opening]` and `[[examples]]`: `formula` (LaTeX), `code` (the line that one types), `result` (the name of a figure, or LaTeX between dollars), `title` and `text`; if wanted a
   `number` with its `unit`, a `label` for the result when it is not simply "Result", the complete input in `whole` (it opens with a click, with a button to copy it) and a
   `check` for it.
+- For `magazine_stage`: in the opening and in every example `task` (what one gets from the package in a case like this, at most 34 characters) and `short` (the name of the example, at most 30), the two columns of
+  the list on the cover; `contents = ["What you get", "An example"]` are the words above them.
 - `[[sections]]`: `kind` is `terms` (names and explanations), `table` (expressions and meanings), `columns` (a piece of code, a picture, a sentence) or `prose`.
 - `[[documents]]`, `[install]`, `[[family]]` (the related sites, each with its colour and logo), `[alt]` (what a figure shows, for those who do not see it).
 - `[sources]`, for a package whose documentation is made here too: its repository, the folder of its guides, its kernel, its manual.
