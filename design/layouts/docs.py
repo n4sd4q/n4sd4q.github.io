@@ -121,7 +121,23 @@ def descriptions(wiki):
     return {name: plain(text)[0].upper() + plain(text)[1:] for name, text in lines}
 
 
-def guides(page, wiki, out):
+def linked(body, names):
+    """The names of the functions lead to their descriptions: the first mention in each section, outside the blocks of code, the titles and the other links."""
+    out = []
+    for section in re.split(r"(?=<h2)", body):
+        met = set()
+
+        def link(m):
+            name = m.group(1)
+            if name not in names or name in met or m.group(2).startswith("::"):          # name::message is a message, not a call
+                return m.group(0)
+            met.add(name)
+            return '<code><a class="function" href="functions.html#%s">%s</a>%s</code>' % (name, name, m.group(2))
+        out.append(re.sub(r"<pre.*?</pre>|<a\b.*?</a>|<h\d.*?</h\d>|<code>(%s)([^<]*)</code>" % usage.NAME, lambda m: link(m) if m.group(1) else m.group(0), section, flags=re.S))
+    return "".join(out)
+
+
+def guides(page, wiki, out, names=()):
     """A page for each guide, in the order of _Sidebar.md; Home.md is the first one. Gives the entries of the search."""
     wiki, entries = Path(wiki), []
     sidebar = (wiki / "_Sidebar.md").read_text(encoding="utf-8")
@@ -170,7 +186,7 @@ def guides(page, wiki, out):
             '<a class="%s" href="%s"><span>%s</span>%s</a>' % (side, file_of(pages[j][1]), word, pages[j][0]) if 0 <= j < len(pages) else "<span></span>"
             for side, word, j in (("back", "Previous", k - 1), ("on", "Next", k + 1)))
         title = "Guides" if source == "Home" else name
-        body = formulas.fill("<h1>%s</h1>\n%s\n%s" % (title, text.html, near))
+        body = formulas.fill("<h1>%s</h1>\n%s\n%s" % (title, linked(text.html, names), near))
         site.write(out / "guides" / target, "%s: %s" % (page.name, title), cut(about.get(source) or words(text.texts[0][1]) or title), "Guides", site.side(target, text.headings), body)
         entries += [{"u": target + ("#" + a if a else ""), "t": words(next(t for _, t, b in text.headings if b == a)) if a else title, "p": title if a else "Guide",
                      "k": (title + " " + said).lower()} for a, said in text.texts]
@@ -254,7 +270,8 @@ def main():
     arguments.add_argument("-o", "--output", required=True, type=Path)
     a = arguments.parse_args()
     page = kit.load(a.content)
-    site, entries = guides(page, a.guides, a.output)
+    names = {name for items in usage.groups_of(Path(k).read_text(encoding="utf-8") for k in a.kernels).values() for name, _ in items}
+    site, entries = guides(page, a.guides, a.output, names)
     if a.kernels:
         entries += functions(page, site, a.guides, a.kernels, a.output, a.manual and Manual(a.manual))
     (a.output / "guides" / "search.js").write_text("// what the search of the documentation looks at: address, title, page, words\nvar PAGES = %s;\n" % json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

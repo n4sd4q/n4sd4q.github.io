@@ -21,7 +21,7 @@ and QED at one loop are treated too.
 
 ## FermiWick
 
-Fermion operators, as symbols and as matrices: normal order with spins and densities recognized, Wick's theorem in a Gaussian
+Fermion operators, as symbols and as matrices: normal order with spins and densities recognised, Wick's theorem in a Gaussian
 state declared by its symmetries, the mean field of an operator of any order, Gutzwiller projectors, and the exact matrix of the
 same expression, to solve a small cluster.
 
