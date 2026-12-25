@@ -245,7 +245,7 @@ def opening(page):
         size.formula = scale_of_formula(page, o, TALL_FORMULA)
     contents = "".join('<li><a href="#%s">%s</a></li>' % (kit.slug(e.title), kit.prose(e.title)) for e in page.examples)
     caption = "<figcaption>%s</figcaption>" % kit.prose(o.caption)
-    return """<header class="opening">
+    return """<header class="opening" id="opening">
 <div class="cover on-main"><div>%s<p class="lead">%s</p></div><nav aria-label="Examples"><ul>%s</ul></nav></div>
 <div class="plate on-white">%s</div>
 </header>""" % (title(page.title, "h1"), kit.prose(page.lead), contents, parts(page, o, "light", size, caption))

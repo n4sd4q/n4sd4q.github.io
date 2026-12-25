@@ -1,93 +1,120 @@
-"""Magazine with a stage: the look of magazine.py, one example at a time. The contents on the cover choose the example shown on the plate beside them, and what the package does,
-the installation and the rest follow at once.
+"""Magazine with a stage: the look of magazine.py, one example at a time. The contents on the cover choose the example shown on the plate beside them; what the package does and the
+installation follow at once.
 
-Without JavaScript, on paper and for a search engine every example is on the page, one under the other beside the cover. With it one is shown at a time: a click on its name, the arrow
-keys, the links at its foot or an address that ends with its name choose it; a word looked for in the page is found in the others too, and opens the one that has it.
+The examples are all in the page, one under the other beside the cover: so they are without JavaScript, on paper and for a search engine. The script shows one at a time. It is chosen by a
+click on its name, by the arrow keys, by the address of the page (#its-title), on a phone by the two links at its foot; a word looked for in the page is found in the others too, and opens
+the one that has it. Clicks go into the history of the browser, the arrow keys do not.
 
-A content gives a name to its first example, that of the opening, for the contents: [opening] title = "..."."""
+What a content has for this layout: [opening] title = "..." names the first example; in the opening and in each example task = "..." is what one gets from the package in a case like this (34 characters
+at most) and short = "..." the name of the example (30): the two columns of the contents, which are so the list of what the package is for. contents = ["...", "..."] are the words above the two
+columns. A third item in a row of a section of terms is the title of the example that shows it."""
 import kit
 import magazine as base
 
-# as on the plate of magazine.py, a little lower: under the result there is the comment too
-ROOM = {"formula": (740, 105, 3.4), "line": (728, 110, 22), "ink": (740, 330, 4.0), "picture": (740, 400, 2.55)}
+# the room of each part on the plate, as in magazine.py: (width, height, largest scale). It is lower than on the plate of magazine.py: under the result there is the comment
+ROOM = {"formula": (740, 100, 3.2), "line": (728, 110, 22), "ink": (740, 300, 4.0), "picture": (740, 360, 2.4)}
+TALL_FORMULA = (740, 130, 4.2)                    # over a result lower than base.LOW
+AS_THE_TEXT = 1.9                                 # the letters of a drawing are never smaller than those of the text: many diagrams may be taller than the room
 
 SCRIPT = """
-// one example at a time: the contents of the cover choose it
+// one example at a time. This stands right after the examples: at the end of a page of a megabyte they would all be seen for a moment
 (function () {
-  var stage = document.querySelector('.stage');
-  if (!stage) return;
-  var names = [].slice.call(stage.querySelectorAll('.contents a'));
-  var plates = names.map(function (a) { return document.getElementById(a.hash.slice(1)); });
-  var now = -1;
+  var stage = document.querySelector('.stage'), list = stage.querySelector('.contents'), names = [].slice.call(list.querySelectorAll('a')), last = names.length, now = -1;
+  var plates = names.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+  // the row at the foot, for a phone: a single one for all the examples, so that the focus is not lost with the example that goes
+  var turns = document.createElement('p');
+  turns.className = 'turns';
+  turns.innerHTML = '<a class="turn back"><small>Previous</small><b></b></a><span></span><a class="turn on"><small>Next</small><b></b></a>';
+  stage.querySelector('.plates').appendChild(turns);
+  var back = turns.firstChild, on = turns.lastChild, count = turns.querySelector('span');
   stage.classList.add('one');
+  list.setAttribute('role', 'tablist'); list.setAttribute('aria-orientation', 'vertical');
   names.forEach(function (a, k) {
-    a.setAttribute('role', 'tab'); a.setAttribute('aria-controls', plates[k].id); a.parentNode.setAttribute('role', 'presentation');
-    plates[k].setAttribute('role', 'tabpanel');
+    a.id = 'tab-' + plates[k].id; a.setAttribute('role', 'tab'); a.setAttribute('aria-controls', plates[k].id); a.parentNode.setAttribute('role', 'presentation');
+    plates[k].setAttribute('role', 'tabpanel'); plates[k].setAttribute('aria-labelledby', a.id);
   });
-  stage.querySelector('.contents').setAttribute('role', 'tablist');
-  function show(k, moved) {
-    k = (k + plates.length) % plates.length;
-    if (k !== now) {
-      plates.forEach(function (p, j) { if (j === k) p.removeAttribute('hidden'); else p.setAttribute('hidden', 'until-found'); });
-      names.forEach(function (a, j) { a.setAttribute('aria-selected', j === k); a.tabIndex = j === k ? 0 : -1; });
-      now = k;
-    }
-    if (moved) history.replaceState(null, '', k ? '#' + plates[k].id : location.pathname + location.search);
+  function point(link, k) {
+    k = (k + last) % last; link.href = names[k].hash; link.querySelector('b').innerHTML = names[k].lastChild.innerHTML;
+    link.setAttribute('aria-label', link.firstChild.textContent + ': ' + names[k].lastChild.textContent);
   }
-  // on a phone, and when the plate begins above the window, the example chosen is brought to the top
-  function reach() {
-    var top = plates[now].getBoundingClientRect().top;
-    if (top < 0 || top > innerHeight * 0.6) plates[now].scrollIntoView({ block: 'start' });
+  function show(k) {
+    if (k === now) return;
+    now = k;
+    plates.forEach(function (p, j) { if (j === k) p.removeAttribute('hidden'); else p.setAttribute('hidden', 'until-found'); });
+    names.forEach(function (a, j) { a.setAttribute('aria-selected', j === k); a.tabIndex = j === k ? 0 : -1; });
+    count.textContent = (k + 1) + ' / ' + last; point(back, k - 1); point(on, k + 1);
   }
-  names.forEach(function (a, k) { a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(k, true); reach(); }); });
-  stage.querySelector('.contents').addEventListener('keydown', function (e) {
-    var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], k = e.key === 'Home' ? 0 : e.key === 'End' ? plates.length - 1 : step ? now + step : null;
-    if (k === null) return;
-    e.preventDefault(); show(k, true); names[now].focus();
-  });
+  function choose(k, how) { k = (k + last) % last; show(k); history[how](null, '', '#' + plates[k].id); }
+  // the page moves only if the title of the example is above the window, or low in it
+  function reach() { var top = plates[now].getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) plates[now].scrollIntoView(); }
+  function plain(e) { return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button); }
+  function which(hash) { var id = decodeURIComponent(hash.slice(1)); return plates.findIndex(function (p) { return p.id === id; }); }
   stage.addEventListener('click', function (e) {
-    var step = e.target.closest('.turn');
-    if (step) { e.preventDefault(); show(now + (step.classList.contains('back') ? -1 : 1), true); reach(); }
+    var a = e.target.closest('.contents a, .turn');
+    if (!a || !plain(e)) return;
+    e.preventDefault(); choose(which(a.hash), 'pushState'); reach();
   });
-  plates.forEach(function (p, k) { p.addEventListener('beforematch', function () { show(k, true); }); });
-  function address() { var k = plates.findIndex(function (p) { return '#' + p.id === decodeURIComponent(location.hash); }); if (k >= 0) { show(k); stage.scrollIntoView({ block: 'start' }); } return k; }
+  list.addEventListener('keydown', function (e) {
+    if (!plain(e)) return;
+    var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], k = e.key === 'Home' ? 0 : e.key === 'End' ? last - 1 : step ? now + step : null;
+    if (k === null) return;
+    e.preventDefault(); choose(k, 'replaceState'); names[now].focus();
+  });
+  plates.forEach(function (p, k) { p.addEventListener('beforematch', function () { choose(k, 'replaceState'); }); });
+  function address() { var k = which(location.hash); if (k >= 0) { show(k); reach(); } else if (!location.hash) show(0); }
   addEventListener('hashchange', address);
-  if (address() < 0) show(0);
+  address(); if (now < 0) show(0);
 })();"""
 
 
-def plate(page, thing, name, text, near):
-    """An example on the plate: its name, formula, line and result, the comment, and the way to the one before and to the next."""
-    size = base.measure(page, thing, ROOM)
+def address(page, title):
+    """The address of an example in the page: "opening" for the first, whose title may have Greek letters; for the others that of the title, which READMEs and guides link."""
+    return "opening" if title == kit.option(page.opening, "title") else kit.slug(title)
+
+
+def plate(page, thing, title, text):
+    """An example on the plate: title, formula, line, result, comment."""
+    room = dict(ROOM)
+    room["ink"] = (740, max(ROOM["ink"][1], AS_THE_TEXT * kit.natural_size(page, thing.result)[1]), ROOM["ink"][2])
+    size = base.measure(page, thing, room)
     if size.result * kit.natural_size(page, thing.result)[1] < base.LOW:
-        size.formula = base.scale_of_formula(page, thing, base.TALL_FORMULA)
-    turns = "".join('<a class="turn %s" href="#%s"><span>%s</span> %s</a>' % (side, kit.slug(other), word, kit.prose(other)) for side, word, other in (("back", "Previous", near[0]), ("on", "Next", near[1])))
-    return """<section class="plate on-white" id="%s">
-%s
-%s
-<div class="comment"><p>%s</p></div>
-<p class="turns">%s</p>
-</section>""" % (kit.slug(name), base.title(name), base.parts(page, thing, "light", size), kit.prose(text), turns)
+        size.formula = base.scale_of_formula(page, thing, TALL_FORMULA)
+    return '<section class="plate on-white" id="%s">\n%s\n%s\n<div class="comment"><p>%s</p></div>\n</section>' % (
+        address(page, title), base.title(title), base.parts(page, thing, "light", size), kit.prose(text))
+
+
+def contents(page, examples):
+    """The contents of the cover: a line for each example, what one gets and the name of the example."""
+    def line(title, e):
+        task = kit.option(e, "task")
+        return '<li><a href="#%s">%s<span>%s</span></a></li>' % (address(page, title), "<b>%s</b> " % kit.prose(task) if task else "", kit.prose(kit.option(e, "short", title)))
+    words = kit.option(page, "contents", ["Examples"])
+    return '<p class="over">%s</p><ul class="contents%s">%s</ul>' % (
+        " ".join("<span>%s</span>" % w for w in words), " tasks" if len(words) > 1 else "", "".join(line(title, e) for title, e, _ in examples))
 
 
 def stage(page):
-    """The cover with title and contents; beside it the plates, one for each example."""
+    """The cover with the title and the contents; beside it the plates, one for each example. The first is that of the opening."""
     o = page.opening
-    first = kit.option(o, "title") or kit.option(o, "label")
-    shown = [(first, o, o.caption + ("" if o.caption.endswith(".") else "."))] + [(e.title, e, e.text) for e in page.examples]
-    names = [name for name, _, _ in shown]
-    contents = "".join('<li><a href="#%s">%s</a></li>' % (kit.slug(n), kit.prose(n)) for n in names)
-    plates = "\n".join(plate(page, thing, name, text, (names[k - 1], names[(k + 1) % len(names)])) for k, (name, thing, text) in enumerate(shown))
+    examples = [(o.title, o, o.caption + ("" if o.caption.endswith(".") else "."))] + [(e.title, e, e.text) for e in page.examples]
     return """<header class="opening stage" id="examples">
-<div class="cover on-main"><div class="stays">%s<p class="lead">%s</p><nav aria-label="Examples"><p class="over">Examples</p><ul class="contents">%s</ul></nav></div></div>
+<div class="cover on-main"><div class="stays">%s<p class="lead">%s</p><nav aria-label="Examples">%s</nav></div></div>
 <div class="plates">
 %s
 </div>
-</header>""" % (base.title(page.title, "h1"), kit.prose(page.lead), contents, plates)
+</header>
+<script>%s
+</script>""" % (base.title(page.title, "h1"), kit.prose(page.lead), contents(page, examples), "\n".join(plate(page, e, title, text) for title, e, text in examples), SCRIPT)
+
+
+def bar(page):
+    """As in magazine.py, but for the first link: the examples are here, and it leads to what comes after them."""
+    first = kit.option(page, "sections", [])[0]
+    return base.bar(page).replace('<a href="#examples">Examples</a>', '<a href="#%s">%s</a>' % (kit.slug(first.title), kit.option(first, "nav", kit.bare(first.title))), 1)
 
 
 def build(page):
-    """What the package does (the first section of the content) and the installation come before everything else."""
+    """After the cover the first section of the content, what the package does, and the installation; then the other sections and the documents."""
     first, *others = [kit.notes(s, page, "light") for s in kit.option(page, "sections", [])]
-    body = "\n".join([base.bar(page), stage(page), "<main>", first, kit.install(page), *others, kit.documents(page), "</main>", kit.family(page)])
-    return base.document(page, body, ("magazine.css", "magazine_stage.css"), SCRIPT)
+    body = "\n".join([bar(page), stage(page), "<main>", first, kit.install(page), *others, kit.documents(page), "</main>", kit.family(page)])
+    return base.document(page, body, ("magazine.css", "magazine_stage.css"))

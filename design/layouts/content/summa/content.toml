@@ -19,6 +19,8 @@ paper = "#FFF9F3"
 line = "#E6D6CA"
 
 [opening]
+title = "The effective Hamiltonian of DMRG"          # its name, where the examples are chosen from a list
+short = "DMRG"
 formula = 'T_{ctd}=\sum_{a\,b\,s\,v\,w}L_{awc}\,A_{asb}\,W_{wstv}\,R_{bvd}'
 code = """
 Einsum["awc,asb,wstv,bvd->ctd", L, A, W, R]
@@ -38,6 +40,7 @@ check = """Head[result] === Graphics && Max[Abs[T - Table[Sum[L[[a, w, c]] A[[a,
 
 [[examples]]
 title = "The Kretschmann scalar"
+short = "Kretschmann scalar"
 formula = 'K=R_{abcd}\,g^{ai}g^{bj}g^{ck}g^{dl}\,R_{ijkl}'
 code = """
 Simplify[Einsum["abcd,ai,bj,ck,dl,ijkl->",
@@ -59,6 +62,7 @@ check = "Simplify[result - 12 rs^2/r^6] === 0"
 
 [[examples]]
 title = "Rotation of an elastic tensor"
+short = "Elastic tensor"
 formula = 'C^{\prime}_{ijkl}=\sum_{abcd}R_{ia}\,R_{jb}\,R_{kc}\,R_{ld}\,C_{abcd}'
 code = '''
 Simplify[Einsum["ia,jb,kc,ld,abcd->ijkl",
@@ -78,6 +82,7 @@ check = "Simplify[result - (C11 - (C11 - C12 - 2 C44)/2 Sin[2 θ]^2)] === 0"
 
 [[examples]]
 title = "Covariances of a Gaussian mixture"
+short = "Gaussian mixture"
 formula = '\Sigma_{kij}=\frac1{N_k}\sum_n r_{nk}\,d_{nki}\,d_{nkj}\,,\qquad d_{nki}=x_{ni}-\mu_{ki}\,,\qquad N_k=\sum_nr_{nk}'
 code = 'Einsum["nk,nki,nkj->kij", r, d, d]/Total[r]'
 result = "mixture"
@@ -99,6 +104,7 @@ check = "Head[result] === Graphics && Max[Abs[Σ - Table[Sum[r[[n, k]] Kronecker
 
 [[examples]]
 title = "Stiffness matrix of a finite element"
+short = "Finite element"
 formula = 'K_{ia,\,jb}=\sum_{q}w_q\sum_{kl}\partial_kN_i(x_q)\,C_{akbl}\,\partial_lN_j(x_q)'
 code = '''
 Einsum["q,qik,akbl,qjl->(ia)(jb)",
@@ -121,6 +127,7 @@ check = "Dimensions[K] === {8, 8} && K === Transpose[K] && Expand[result - {1/2 
 
 [[examples]]
 title = "Exact inference in a Bayesian network"
+short = "Bayesian network"
 formula = 'P(t,l,b\,|\,\text{evidence})\propto\sum_{a\,s\,e\,x\,d}P(a)\,P(s)\,P(t|a)\,P(l|s)\,P(b|s)\,P(e|t,l)\,P(x|e)\,P(d|e,b)\;v_a\,w_d'
 code = '''
 Einsum["a,s,at,sl,sb,tle,ex,ebd,a,d->tlb",
@@ -143,6 +150,7 @@ check = "result === {3160/36011, 3584/36011, 146097/180055}"
 
 [[examples]]
 title = "The order of the contractions"
+short = "Order of contractions"
 formula = 'T_{il}=\sum_{jk}X_{ij}\,Y_{jk}\,Z_{kl}'
 code = """
 EinsumTree["ij,jk,kl->il", X, Y, Z, "Path" -> #] & /@
@@ -159,6 +167,7 @@ check = """Head /@ result === {Graphics, Graphics} &&
 
 [[examples]]
 title = "The Ising model on a torus"
+short = "Ising model"
 formula = 'Z(\beta)=\sum_{\{s\}}\prod_{\langle xy\rangle}e^{\beta s_xs_y}'
 code = '''
 Z[L_] := Einsum[torus[L] -> {β},
@@ -179,6 +188,7 @@ check = "Head[result] === Graphics && Abs[Z[3][[1]]/Total[Exp[βs[[1]] Total[Fla
 
 [[examples]]
 title = "The Yang–Baxter equation"
+short = "Yang–Baxter equation"
 formula = 'R_{12}(u-v)\,R_{13}(u)\,R_{23}(v)=R_{23}(v)\,R_{13}(u)\,R_{12}(u-v)\,,\qquad R(u)=u+\eta\,P'
 code = '''
 Expand[Einsum["ijab,aklc,bcmn->ijklmn",
@@ -195,6 +205,21 @@ R[u_] := u Einsum["ik,jl->ijkl", id, id] + η Einsum["il,jk->ijkl", id, id]
 Expand[Einsum["ijab,aklc,bcmn->ijklmn", R[u - v], R[u], R[v]]] ===
   Expand[Einsum["jkbc,ican,ablm->ijklmn", R[v], R[u], R[u - v]]]'''
 check = "result === True"
+
+[[sections]]
+kind = "terms"
+title = "What it does"
+lead = "The string gives the indices of every factor and those of the result. The package chooses the order of the contractions and computes each of them with BLAS or with vectorised products."
+rows = [
+  ["The syntax of numpy", "`\"ij,jk->ik\"`, with implicit output, ellipsis and broadcasting; or lists of labels of any kind, to write a network in code.", "The Ising model on a torus"],
+  ["Indices in any number of tensors", "Diagonals, traces and sums, batch indices and hyperedges, in a single call.", "Covariances of a Gaussian mixture"],
+  ["[Order of the contractions](https://n4sd4q.github.io/Summa/guides/orders-and-costs.html)", "The cheapest order up to eight tensors, fourteen on request; a greedy one beyond. `EinsumPath` gives the order and its cost.", "The order of the contractions"],
+  ["Exact and symbolic entries", "Machine numbers, exact numbers, symbols, complex numbers, `SparseArray`.", "Rotation of an elastic tensor"],
+  ["Grouped indices", "Parentheses in the result join indices into one, and an index written twice puts the result on a diagonal.", "Stiffness matrix of a finite element"],
+  ["[Drawings](https://n4sd4q.github.io/Summa/guides/diagrams.html)", "`EinsumDiagram` draws the network, `EinsumTree` the tree of the contractions with the cost of every step.", "The effective Hamiltonian of DMRG"],
+  ["Gradients", "`EinsumGradient` is the derivative with respect to a tensor: the network without it."],
+  ["Other sums and products", "With `\"Operations\" -> {Min, Plus}` the same string gives the lengths of shortest paths and ground-state energies, with `{Max, Times}` the largest probability.", "Exact inference in a Bayesian network"],
+]
 
 [[sections]]
 kind = "columns"

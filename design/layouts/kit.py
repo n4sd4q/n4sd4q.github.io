@@ -181,6 +181,15 @@ def mark(svg, extra=""):
 
 # ---------- the sections that every layout has ----------
 
+def example_link(page, title):
+    """The link to the example with this title, in the same page: "opening" is that of the opening, for the layouts that let one come back to it."""
+    first = title == option(page.opening, "title")
+    e = page.opening if first else next((e for e in page.examples if e.title == title), None)
+    if e is None:
+        raise SystemExit("%s: there is no example called %s" % (page.folder, title))
+    return '<a class="see" href="#%s">Example: %s</a>' % ("opening" if first else slug(title), prose(option(e, "short", title)))
+
+
 def notes(section, page, tone):
     """A section of the content, by its kind:
     terms    a list of names with their explanation (what the package does)
@@ -191,7 +200,8 @@ def notes(section, page, tone):
     lead = "<p class=\"lead\">%s</p>" % prose(section.lead) if option(section, "lead") else ""
     if section.kind in ("terms", "table"):
         name = (lambda t: "<code>%s</code>" % plain(t)) if section.kind == "table" else prose
-        inside = "<dl>%s</dl>" % "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (name(a), prose(b)) for a, b in section.rows)
+        see = lambda row: " " + example_link(page, row[2]) if len(row) > 2 else ""
+        inside = "<dl>%s</dl>" % "".join("<div><dt>%s</dt><dd>%s%s</dd></div>" % (name(row[0]), prose(row[1]), see(row)) for row in section.rows)
     elif section.kind == "columns":
         inside = '<div class="cols">%s</div>' % "".join(
             "<div><code>%s</code>%s<p>%s</p></div>" % (plain(c.code), figure(page, c.figure, tone), prose(c.text)) for c in section.columns)
@@ -199,7 +209,7 @@ def notes(section, page, tone):
         code = lambda text: '<div class="copyable"><pre><code>%s</code></pre><button type="button" data-copy>Copy</button></div>' % plain(text.strip())
         inside = '<div class="body">%s</div>' % "".join(code(p[0]) if isinstance(p, list) else "<p>%s</p>" % prose(p) for p in section.paragraphs)
     # the length of the longest piece of code, for the stylesheets that fit it in its column
-    letters = ' style="--letters:%d"' % max(len(a) for a, _ in section.rows) if section.kind == "table" else ""
+    letters = ' style="--letters:%d"' % max(len(row[0]) for row in section.rows) if section.kind == "table" else ""
     return '<section class="note %s" id="%s"%s><div class="wrap"><header>%s%s</header>%s</div></section>' % (section.kind, slug(section.title), letters, title, lead, inside)
 
 

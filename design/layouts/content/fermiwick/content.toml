@@ -18,6 +18,8 @@ paper = "#FFF8FC"
 line = "#EAD5E4"
 
 [opening]
+title = "Spectral function of the Hubbard model"          # its name, where the examples are chosen from a list
+short = "Spectral function"
 # the Hamiltonian, and beside it the cluster: ten sites on a tilted square, numbered so that the neighbours of i are i + 1 on its right and i + 3 above it
 formula = 'H=-t\sum_{i\,\delta\,\sigma}\bigl(c^\dagger_{i\sigma}c_{i+\delta\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad \cluster'
 code = """
@@ -55,6 +57,7 @@ GraphicsRow[{ArrayPlot[Reverse[Transpose[A]], ColorFunction -> "SunsetColors", A
 
 [[examples]]
 title = "Ring exchange on a plaquette"
+short = "Ring exchange"
 formula = 'H=-t\sum_{\langle ij\rangle\sigma}\bigl(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad\plaquette'
 code = """
 square = U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}] - t Sum[
@@ -74,6 +77,7 @@ check = """Expand[result - ((4 t^2/U - 20 t^4/U^3) (SdotS[1, 2] + SdotS[2, 3] + 
 
 [[examples]]
 title = "Scalar chirality in a flux"
+short = "Scalar chirality"
 formula = 'H=-t\sum_{i\sigma}\bigl(e^{i\Phi/3}c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad\triangleflux'
 code = """
 triangle = U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}] - t Sum[
@@ -91,6 +95,7 @@ check = "Simplify[result - 24 t^3/U^2 Sin[Φ] SdotScrossS[1, 2, 3]] === 0"
 
 [[examples]]
 title = "Kitaev exchange from spin–orbit coupling"
+short = "Kitaev exchange"
 formula = 'H_0=\sum_i\Bigl[\frac U2N_i(N_i-1)+\lambda\,N_{i,\,j=3/2}\Bigr]\,,\quad V=\sum_{ab\sigma}\bigl(T_{ab}\,d^\dagger_{1a\sigma}d_{2b\sigma}+{\rm h.c.}\bigr)+H_{\rm Hund}\,,\quad T=\begin{pmatrix}t_1&t_2&0\\t_2&t_1&0\\0&0&t_3\end{pmatrix}'
 code = '''
 doublets = FockSector[space, "N" -> 2,
@@ -125,6 +130,7 @@ check = '''With[{Sx = Function[i, (SpOp[i] + SmOp[i])/2], Sy = Function[i, (SpOp
 
 [[examples]]
 title = "Sign of a Josephson coupling"
+short = "Josephson coupling"
 formula = 'H_0=g\,(n_1+n_2)+\varepsilon\,n_d+U\,D_d\,,\qquad V=w\sum_{i\sigma}\bigl(e^{\pm i\varphi/4}\,d^\dagger_\sigma s_{i\sigma}+\mathrm{h.c.}\bigr)\,,\qquad s_{i\uparrow}=\frac{\gamma_{i\uparrow}+\gamma^\dagger_{i\downarrow}}{\sqrt2}'
 code = '''
 spin = SingleOccupationProjector["d"] ** EmptyProjector[1, 2];
@@ -145,6 +151,7 @@ check = "Simplify[Coefficient[result, Cos[φ]] - {6 w^4/(g (2 g + U)^2), -(2 ε 
 
 [[examples]]
 title = "Parton mean field"
+short = "Parton mean field"
 formula = 'J\,\mathbf S_i\cdot\mathbf S_j\,,\qquad\chi_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma}\rangle\,,\qquad\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle'
 code = """
 state = SpinSingletState["Pairing" -> Δ];
@@ -163,6 +170,7 @@ check = """With[{hop = Sum[cDag[i, s] ** c[j, s], {s, $Spins}], pair = cDag[i, S
 
 [[examples]]
 title = "Majorana modes of a wire"
+short = "Majorana modes"
 formula = '\begin{aligned}H&=\sum_i\Bigl[-t\sum_\sigma c^\dagger_{i\sigma}c_{i+1\,\sigma}+\frac\alpha2\bigl(c^\dagger_{i\uparrow}c_{i+1\,\downarrow}-c^\dagger_{i\downarrow}c_{i+1\,\uparrow}\bigr)+\mathrm{h.c.}\Bigr]\\&\quad+\sum_i\bigl[(2t-\mu)\,n_i+2B\,S^z_i+\Delta\,(c^\dagger_{i\uparrow}c^\dagger_{i\downarrow}+\mathrm{h.c.})\bigr]\end{aligned}'
 code = "Eigenvalues[BdGMatrix[wire]]"
 result = "wire"
@@ -182,6 +190,7 @@ check = "Head[result] === Graphics && levels[[41, 1]] < 10^-5 && Abs[levels[[41,
 
 [[examples]]
 title = "Gutzwiller factors of the t–J model"
+short = "Gutzwiller factors"
 formula = 'P_i=a\,P^{(0)}_i+b\,P^{(1)}_i\,,\qquad g_t=\frac{\langle P\,c^\dagger_ic_jP\rangle}{\langle c^\dagger_ic_j\rangle}\,,\qquad g_s=\frac{\langle P\,\mathbf S_i\!\cdot\mathbf S_jP\rangle}{\langle\mathbf S_i\!\cdot\mathbf S_j\rangle}'
 code = """
 P[i_] := a EmptyProjector[i] + b SingleOccupationProjector[i]
@@ -205,6 +214,7 @@ check = "Simplify[result - {2 δ/(1 + δ), 4/(1 + δ)^2}] === {0, 0}"
 
 [[examples]]
 title = "Resistance of a chain, from the Lindblad equation"
+short = "Lindblad equation"
 formula = '\dot\rho=-i[H,\rho]+\sum_a\Gamma_a\Bigl(L^{}_a\rho L_a^\dagger-\frac12\bigl\{L_a^\dagger L^{}_a,\rho\bigr\}\Bigr)\,,\qquad H=-t\sum_i\bigl(c^\dagger_ic_{i+1}+\mathrm{h.c.}\bigr)'
 code = '''
 jumps = Join[{{Γ, cDag[1]}, {Γ, c[L]}},
@@ -224,6 +234,7 @@ check = "Simplify[result - Table[(4 t^2 + Γ^2)/(2 t^2 Γ) + γ (L - 1)/(2 t^2),
 
 [[examples]]
 title = "Self-energy of the Hubbard dimer"
+short = "Dimer self-energy"
 formula = 'G(z)=\bigl\langle\!\bigl\langle b\,;b^\dagger\bigr\rangle\!\bigr\rangle_z\,,\qquad b=\frac{c_{1\uparrow}+c_{2\uparrow}}{\sqrt2}\,,\qquad\Sigma=z+t-G^{-1}'
 code = """
 G = GreenMatrix[LehmannGreen[dimer, FockSpace[{1, 2}],
@@ -241,6 +252,7 @@ check = "Simplify[result - U^2/(4 (z - 3 t))] === 0"
 
 [[examples]]
 title = "Energy of the dimer, from mean field to exact"
+short = "Dimer energy"
 formula = 'H=-t\sum_\sigma\bigl(c^\dagger_{1\sigma}c_{2\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2'
 code = """
 WickVEV[dimer, neel]
@@ -281,13 +293,13 @@ title = "What it does"
 lead = "Sites can be symbols, and a formula then holds for any distinct sites. With numbered sites the same expression can be written as a matrix on the Fock space."
 rows = [
   ["Normal order", "Any product in normal order, or written with densities, spins and double occupancies; exchange, chirality and user-defined operators are recognised."],
-  ["Wick’s theorem", "Expectation values of products of any length in a Gaussian state, with normal and anomalous contractions. The symmetries of the state, or explicit rules, say which amplitudes there are."],
-  ["[Mean field](https://n4sd4q.github.io/FermiWick/guides/mean-field.html)", "The Hartree–Fock–Bogoliubov Hamiltonian of an operator with any number of fermions, with its constant; the self-consistent state, at zero and at finite temperature."],
-  ["[Quadratic Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/superconductors.html)", "The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state."],
-  ["[Gutzwiller projectors](https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html)", "Local projectors of any form, with expectation values in the Gutzwiller approximation."],
-  ["[Strong coupling](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, orbitals, SU(*N*) flavours, superconducting contacts."],
-  ["[Open systems](https://n4sd4q.github.io/FermiWick/guides/open-systems.html)", "The equations of motion of the averages with the Lindblad equation, and their steady state in closed form."],
-  ["[Exact diagonalisation](https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html)", "Sparse matrices on the Fock space or at fixed *N* and *S*^z^, of up to about a million states, ten to twelve sites at half filling: spectra, static correlations, one-particle Green’s functions, reduced density matrices and entanglement. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature."],
+  ["Wick’s theorem", "Expectation values of products of any length in a Gaussian state, with normal and anomalous contractions. The symmetries of the state, or explicit rules, say which amplitudes there are.", "Parton mean field"],
+  ["[Mean field](https://n4sd4q.github.io/FermiWick/guides/mean-field.html)", "The Hartree–Fock–Bogoliubov Hamiltonian of an operator with any number of fermions, with its constant; the self-consistent state, at zero and at finite temperature.", "Energy of the dimer, from mean field to exact"],
+  ["[Quadratic Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/superconductors.html)", "The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state.", "Majorana modes of a wire"],
+  ["[Gutzwiller projectors](https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html)", "Local projectors of any form, with expectation values in the Gutzwiller approximation.", "Gutzwiller factors of the t–J model"],
+  ["[Strong coupling](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, orbitals, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
+  ["[Open systems](https://n4sd4q.github.io/FermiWick/guides/open-systems.html)", "The equations of motion of the averages with the Lindblad equation, and their steady state in closed form.", "Resistance of a chain, from the Lindblad equation"],
+  ["[Exact diagonalisation](https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html)", "Sparse matrices on the Fock space or at fixed *N* and *S*^z^, of up to about a million states, ten to twelve sites at half filling: spectra, static correlations, one-particle Green’s functions, reduced density matrices and entanglement. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature.", "Spectral function of the Hubbard model"],
   ["Qubits", "The Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back."],
   ["[LaTeX](https://n4sd4q.github.io/FermiWick/guides/latex-output.html)", "Any result, and Wick’s theorem written out with its contractions drawn."],
 ]
