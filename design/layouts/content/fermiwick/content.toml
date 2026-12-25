@@ -1,7 +1,8 @@
 # The page of FermiWick: texts, formulas in LaTeX, lines of code, names of the figures. Used by every layout.
+contents = ["What you get", "An example"]
 name = "FermiWick"
-title = "Fermion operators, as symbols and as matrices"
-lead = "A Mathematica package for second quantisation. From one expression for the Hamiltonian it gives expectation values and mean-field Hamiltonians in any Gaussian state, with pairing or broken symmetries, and strong-coupling expansions written with spin operators, all with symbolic coefficients. The same expression can be written as a matrix and diagonalised on a small cluster."
+title = "Mean field, strong coupling and spectra of fermion models"
+lead = "A Mathematica package for models of interacting fermions. One types a Hamiltonian with its operators and obtains its mean field, its strong-coupling limit, written with spin operators, or its spectrum on a small cluster; averages follow from Wick’s theorem, and the coefficients can be symbols."
 about = "FermiWick is written by [Nazzareno Africani](https://n4sd4q.github.io/) (SISSA, Trieste), who is also the author of Summa and FunctionalDiagrams."
 url = "https://n4sd4q.github.io/FermiWick/"
 repository = "https://github.com/n4sd4q/FermiWick"
@@ -19,17 +20,19 @@ line = "#EAD5E4"
 
 [opening]
 title = "Spectral function of the Hubbard model"          # its name, where the examples are chosen from a list
-short = "Spectral function"
+short = "Hubbard model, square lattice"
+task = "The spectra of a cluster"
 # the Hamiltonian, and beside it the cluster: ten sites on a tilted square, numbered so that the neighbours of i are i + 1 on its right and i + 3 above it
 formula = 'H=-t\sum_{i\,\delta\,\sigma}\bigl(c^\dagger_{i\sigma}c_{i+\delta\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad \cluster'
 code = """
 H = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i + d, 10], s]],
       {i, 0, 9}, {d, {1, 3}}, {s, $Spins}] +
     U/2 Sum[(nTotOp[i] - 1)^2, {i, 0, 9}];
+half = FockSector[FockSpace[Range[0, 9]], "N" -> 10, "Sz" -> 0];
 SpectralFunction[LehmannGreen[H, half, {ck}], ω, 0.15]"""
 result = "bands"
 label = "Spectral function and density of states"
-caption = "The Hubbard model on the square lattice at half filling, *U* = 8*t*, by exact diagonalisation of the tilted cluster of ten sites drawn above, with twisted boundary conditions. `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
+caption = "The half-filled Hubbard model on the square lattice at *U* = 8*t*, by exact diagonalisation of the tilted cluster of ten sites drawn above; each momentum is reached with twisted boundary conditions ([Poilblanc, 1991](https://doi.org/10.1103/PhysRevB.44.9562)). On the two sides of the gap a narrow band, of a hole or of an electron dressed by the spins, separates from the broad part of the Hubbard bands ([Dagotto, 1994](https://doi.org/10.1103/RevModPhys.66.763)). `c` and `cDag` are the ladder operators, `**` their product, `PlusHC` adds the Hermitian conjugate, `nTotOp` is the density"
 whole = """
 Needs["FermiWick`"]
 (* Ten sites on a tilted square: the neighbours of i are i + 1 on its right and i + 3 above it, modulo 10. With the phases
@@ -57,7 +60,8 @@ GraphicsRow[{ArrayPlot[Reverse[Transpose[A]], ColorFunction -> "SunsetColors", A
 
 [[examples]]
 title = "Ring exchange on a plaquette"
-short = "Ring exchange"
+short = "Ring exchange on a plaquette"
+task = "The spins at strong coupling"
 formula = 'H=-t\sum_{\langle ij\rangle\sigma}\bigl(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad\plaquette'
 code = """
 square = U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}] - t Sum[
@@ -66,7 +70,7 @@ square = U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}] - t Sum[
 SchriefferWolff[square, U, 4]"""
 result = """$\\begin{aligned}H_{\\rm eff}&=\\Bigl(\\frac{4t^2}{U}-\\frac{20t^4}{U^3}\\Bigr)\\bigl(\\spin12+\\spin23+\\spin34+\\spin14\\bigr)+\\frac{4t^4}{U^3}\\bigl(\\spin13+\\spin24\\bigr)\\\\[4pt]
 &\\quad+\\frac{80t^4}{U^3}\\bigl[(\\spin12)(\\spin34)+(\\spin14)(\\spin23)-(\\spin13)(\\spin24)\\bigr]-\\frac{4t^2}{U}+\\frac{13t^4}{U^3}\\end{aligned}$"""
-text = "The half-filled Hubbard model on a plaquette, reduced to its spins by a canonical transformation, to fourth order in *t*/*U*: superexchange along the sides and the diagonals, and ring exchange. On the square lattice each bond belongs to two plaquettes, and the coupling of nearest neighbours becomes 4*t*^2^/*U* − 24*t*^4^/*U*^3^ ([MacDonald, Girvin and Yoshioka, 1988](https://doi.org/10.1103/PhysRevB.37.9753)); the couplings along the diagonals and the ring exchange are already those of the lattice, which has in addition 4*t*^4^/*U*^3^ between third neighbours, along a straight line."
+text = "The half-filled Hubbard model on a plaquette, reduced to its spins by a canonical transformation, to fourth order in *t*/*U*. On the square lattice each bond belongs to two plaquettes, and the coupling of nearest neighbours becomes 4*t*^2^/*U* − 24*t*^4^/*U*^3^, while those along the diagonals and the ring exchange stay as they are here ([MacDonald, Girvin and Yoshioka, 1988](https://doi.org/10.1103/PhysRevB.37.9753)). In La~2~CuO~4~ the ring exchange is seen in the dispersion of the spin waves along the zone boundary ([Coldea et al., 2001](https://doi.org/10.1103/PhysRevLett.86.5377))."
 whole = """
 Needs["FermiWick`"]
 square = U/2 Sum[(nTotOp[i] - 1)^2, {i, 4}] - t Sum[
@@ -76,33 +80,103 @@ check = """Expand[result - ((4 t^2/U - 20 t^4/U^3) (SdotS[1, 2] + SdotS[2, 3] + 
    80 t^4/U^3 (SdotS[1, 2] ** SdotS[3, 4] + SdotS[1, 4] ** SdotS[2, 3] - SdotS[1, 3] ** SdotS[2, 4]) - 4 t^2/U + 13 t^4/U^3)] === 0"""
 
 [[examples]]
-title = "Scalar chirality in a flux"
-short = "Scalar chirality"
-formula = 'H=-t\sum_{i\sigma}\bigl(e^{i\Phi/3}c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2\qquad\triangleflux'
+title = "Stripes in the doped Hubbard model"
+short = "Stripes in the Hubbard model"
+task = "A self-consistent mean field"
+formula = 'H=-t\sum_{\langle ij\rangle\sigma}\bigl(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2-\mu\sum_in_i'
+code = '''
+stripes = SelfConsistentState[hubbard, start];
+WickVEV[1 - nTotOp[at[x, 1]], stripes]
+WickVEV[(-1)^(x + 1) SzOp[at[x, 1]], stripes]'''
+result = "stripes"
+label = "Along a row of 16 × 4 sites, for *U* = 4*t*"
+text = "The Hubbard model on the square lattice at a doping of 1/8, in the unrestricted Hartree–Fock approximation: the holes gather on lines, across which the antiferromagnetic order changes sign ([Zaanen and Gunnarsson, 1989](https://doi.org/10.1103/PhysRevB.40.7391)). The period of the spins is twice that of the charge, as neutrons find in the cuprates, where however the lines hold half as many holes ([Tranquada et al., 1995](https://doi.org/10.1038/375561a0)). For *U* = 8*t* methods beyond the mean field also find, at this doping, lines eight sites apart ([Zheng et al., 2017](https://doi.org/10.1126/science.aam7127))."
+whole = '''
+Needs["FermiWick`"]
+(* sixteen by four sites, t = 1, U = 4; with this chemical potential the state has 56 electrons, a doping of 1/8 *)
+Lx = 16; Ly = 4; U = 4; μ = -1.2;
+at[x_, y_] := r[Mod[x, Lx, 1], Mod[y, Ly, 1]];
+hubbard = Sum[-Sum[PlusHC[cDag[at[x, y], s] ** (c[at[x + 1, y], s] + c[at[x, y + 1], s])], {s, $Spins}] +
+     U/2 (nTotOp[at[x, y]] - 1)^2 - μ nTotOp[at[x, y]], {x, Lx}, {y, Ly}];
+(* the iteration starts from a staggered field that changes sign every eight sites *)
+start = Sum[(-1)^(x + y) Cos[Pi (x - 1/2)/8] SzOp[at[x, y]], {x, Lx}, {y, Ly}];
+stripes = SelfConsistentState[hubbard, start];
+holes = Table[WickVEV[1 - nTotOp[at[x, 1]], stripes], {x, Lx}];
+magnetisation = Table[WickVEV[(-1)^(x + 1) SzOp[at[x, 1]], stripes], {x, Lx}];
+ListLinePlot[{holes, magnetisation}, PlotMarkers -> Automatic, PlotLegends -> {"holes", "staggered magnetisation"}]'''
+check = '''Head[result] =!= ListLinePlot && Abs[Total[holes] - 2] < 0.01 && magnetisation[[4]] magnetisation[[12]] < -0.05 && Abs[magnetisation[[4]]] > 0.2'''
+
+[[examples]]
+title = "The t–J model, with its three-site term"
+short = "The t–J model and its third term"
+task = "The low-energy Hamiltonian"
+formula = 'H=-t\sum_{i\sigma}\bigl(c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+U\sum_iD_i\,,\qquad P=\prod_i(1-D_i)'
+code = '''
+hopping = -t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, 2}, {s, $Spins}];
+P = (1 - DOp[1]) ** (1 - DOp[2]) ** (1 - DOp[3]);
+SchriefferWolff[{U Sum[DOp[i], {i, 3}], hopping}, P, 2]'''
+result = '$\begin{aligned}H_{\rm eff}&=-t\sum_{i\sigma}\bigl(c^\dagger_{i\sigma}c_{i+1\,\sigma}+\mathrm{h.c.}\bigr)+J\sum_i\bigl(\mathbf S_i\cdot\mathbf S_{i+1}-\tfrac14\,n_in_{i+1}\bigr)\\&\quad-\frac J4\sum_{\alpha\beta}\Bigl[c^\dagger_{1\alpha}\bigl(\tfrac12\,n_2\,\delta_{\alpha\beta}-\boldsymbol\sigma_{\alpha\beta}\cdot\mathbf S_2\bigr)c_{3\beta}+\mathrm{h.c.}\Bigr]\,,\qquad J=\frac{4t^2}U\end{aligned}$'
+text = "The Hubbard model on three sites away from half filling, on the states without double occupancy, to second order in the hopping ([Chao, Spałek and Oleś, 1977](https://doi.org/10.1088/0022-3719/10/10/002)). The last term carries an electron over its neighbour, if the two form a singlet. It is of the same order as the exchange, and is often left out of the *t*–*J* model ([Ammon, Troyer and Tsunetsugu, 1995](https://doi.org/10.1103/PhysRevB.52.629))."
+whole = '''
+Needs["FermiWick`"]
+hopping = -t Sum[PlusHC[cDag[i, s] ** c[i + 1, s]], {i, 2}, {s, $Spins}];
+P = (1 - DOp[1]) ** (1 - DOp[2]) ** (1 - DOp[3]);
+SchriefferWolff[{U Sum[DOp[i], {i, 3}], hopping}, P, 2]'''
+check = '''Head[result] === Plus && FreeQ[result, DOp]'''
+
+[[examples]]
+title = "Parton mean field"
+short = "Exchange in a spin liquid"
+task = "Averages by Wick’s theorem"
+formula = 'J\,\mathbf S_i\cdot\mathbf S_j\,,\qquad\chi_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma}\rangle\,,\qquad\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle'
 code = """
-triangle = U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}] - t Sum[
-    PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]],
-    {i, 3}, {s, $Spins}];
-SchriefferWolff[triangle, U, {3}]"""
-result = '$\frac{24\,t^3}{U^2}\,\sin\Phi\;\,\mathbf S_1\cdot(\mathbf S_2\times\mathbf S_3)$'
-text = "The third order of the same expansion, on a triangle threaded by a flux. The magnetic field breaks time reversal and couples to the chirality of the three spins ([Sen and Chitra, 1995](https://doi.org/10.1103/PhysRevB.51.1922)), the term that can stabilise a chiral spin liquid."
+state = SpinSingletState["Pairing" -> Δ];
+WickVEV[J SdotS[i, j], state]
+MeanField[J SdotS[i, j], state]"""
+result = """$\\begin{aligned}E&=-\\tfrac{3J}2\\bigl(|\\chi_{ij}|^2+|\\Delta_{ij}|^2\\bigr)\\\\[5pt] H_{\\rm MF}&=-\\tfrac{3J}4\\Bigl[\\chi^*_{ij}\\sum_\\sigma c^\\dagger_{i\\sigma}c_{j\\sigma}-\\Delta_{ij}\\bigl(c^\\dagger_{i\\uparrow}c^\\dagger_{j\\downarrow}-c^\\dagger_{i\\downarrow}c^\\dagger_{j\\uparrow}\\bigr)+\\mathrm{h.c.}\\Bigr]-E\\end{aligned}$"""
+text = "The exchange of a spin liquid in terms of its fermionic partons, in a spin-singlet state with one parton per site on average: the energy of a bond and the mean-field Hamiltonian. Hopping and pairing have the same weight, as the SU(2) gauge symmetry requires ([Affleck, Zou, Hsu and Anderson, 1988](https://doi.org/10.1103/PhysRevB.38.745)). Without pairing the scalar chirality is the flux of χ through the triangle, ⟨**S**~i~ · (**S**~j~ × **S**~k~)⟩ = 3 Im(χ~ij~ χ~jk~ χ~ki~) ([Wen, Wilczek and Zee, 1989](https://doi.org/10.1103/PhysRevB.39.11413))."
 whole = """
 Needs["FermiWick`"]
-triangle = U/2 Sum[(nTotOp[i] - 1)^2, {i, 3}] - t Sum[
-    PlusHC[E^(I Φ/3) cDag[i, s] ** c[Mod[i, 3] + 1, s]], {i, 3}, {s, $Spins}];
-SchriefferWolff[triangle, U, {3}]"""
-check = "Simplify[result - 24 t^3/U^2 Sin[Φ] SdotScrossS[1, 2, 3]] === 0"
+state = SpinSingletState["Pairing" -> Δ];
+energy = WickVEV[J SdotS[i, j], state]
+MeanField[J SdotS[i, j], state]"""
+check = """With[{hop = Sum[cDag[i, s] ** c[j, s], {s, $Spins}], pair = cDag[i, SpinUp] ** cDag[j, SpinDown] - cDag[i, SpinDown] ** cDag[j, SpinUp]},
+  Expand[energy + 3 J/2 (χ[i, j] Conjugate[χ[i, j]] + Δ[i, j] Conjugate[Δ[i, j]])] === 0 &&
+  NormalOrder[Expand[result - (-3 J/4 (PlusHC[Conjugate[χ[i, j]] hop] - PlusHC[Δ[i, j] pair]) - energy)]] === 0]"""
+
+[[examples]]
+title = "Ferromagnetism on a plaquette"
+short = "Nagaoka ferromagnetism"
+task = "Exact levels, with symbols"
+formula = 'H=-t\sum_{\langle ij\rangle\sigma}\bigl(c^\dagger_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+U\sum_iD_i\,,\qquad N=3\qquad\plaquette'
+code = '''
+plaquette = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]],
+     {i, 4}, {s, $Spins}] + U Sum[DOp[i], {i, 4}];
+three = FockSector[FockSpace[Range[4]], "N" -> 3, "Sz" -> 1/2];
+Eigenvalues[Normal[FockMatrix[plaquette, three]]]'''
+result = '$\begin{gathered}E_{S=1/2}=\tfrac12\Bigl[U-\sqrt{U^2+32t^2+4t\sqrt{64t^2+3U^2}}\,\Bigr]\,,\qquad E_{S=3/2}=-2t\\ E_{S=3/2}< E_{S=1/2}\quad\text{for}\quad U> U_c=(8+4\sqrt7)\,t\simeq18.6\,t\end{gathered}$'
+text = "Three electrons on a square of four sites, that is one hole in a half-filled band. Above *U*~c~ the ground state has spin 3/2, a ferromagnet due to the motion of the hole alone, as in the theorem of [Nagaoka (1966)](https://doi.org/10.1103/PhysRev.147.392) for infinite repulsion. It has been observed in an array of four quantum dots ([Dehollain et al., 2020](https://doi.org/10.1038/s41586-020-2051-0))."
+whole = '''
+Needs["FermiWick`"]
+plaquette = -t Sum[PlusHC[cDag[i, s] ** c[Mod[i, 4] + 1, s]], {i, 4}, {s, $Spins}] + U Sum[DOp[i], {i, 4}];
+three = FockSector[FockSpace[Range[4]], "N" -> 3, "Sz" -> 1/2];
+levels = Simplify[Union[Eigenvalues[Normal[FockMatrix[plaquette, three]]]]];
+(* the lowest of them at two values of U: they are the ground states of spin 1/2 and of spin 3/2 *)
+lowest[u_] := First[MinimalBy[levels, N[# /. {t -> 1, U -> u}] &]];
+{lowest[8], lowest[40], Solve[lowest[8] == lowest[40] && t > 0 && U > 0, U]}'''
+check = '''Simplify[result[[2]] + 2 t] === 0 && Simplify[(U /. First[result[[3]]]) - (8 + 4 Sqrt[7]) t] === 0'''
 
 [[examples]]
 title = "Kitaev exchange from spin–orbit coupling"
 short = "Kitaev exchange"
+task = "The exchange of real ions"
 formula = 'H_0=\sum_i\Bigl[\frac U2N_i(N_i-1)+\lambda\,N_{i,\,j=3/2}\Bigr]\,,\quad V=\sum_{ab\sigma}\bigl(T_{ab}\,d^\dagger_{1a\sigma}d_{2b\sigma}+{\rm h.c.}\bigr)+H_{\rm Hund}\,,\quad T=\begin{pmatrix}t_1&t_2&0\\t_2&t_1&0\\0&0&t_3\end{pmatrix}'
 code = '''
 doublets = FockSector[space, "N" -> 2,
    "Counts" -> {{site[1], 1}, {site[2], 1}}];
 SchriefferWolff[{H0, V}, doublets, 3]'''
 result = '''$\begin{aligned}H_{\rm eff}&=J\,\mathbf S_1\cdot\mathbf S_2+K\,S^z_1S^z_2+\Gamma\,(S^x_1S^y_2+S^y_1S^x_2)\\[4pt] J&=\tfrac{4}{9U}(2t_1+t_3)^2+\tfrac{16J_{\rm H}}{9U^2}\,t_1(t_1+2t_3)\\[2pt] K&=\tfrac{8J_{\rm H}}{9U^2}\bigl[(t_1-t_3)^2-3t_2^2\bigr]\,,\qquad\Gamma=\tfrac{16J_{\rm H}}{9U^2}\,t_2(t_1-t_3)\end{aligned}$'''
-text = "Two neighbouring ions of a honeycomb magnet, on a *z* bond, each with a hole in the *t*~2g~ shell, reduced to their *j* = 1/2 doublets: the superexchange, and the third order with Hund’s coupling, for *t*²/*U* ≪ λ ≪ *U* and *J*~H~ ≪ *U* ([Rau, Lee and Kee, 2014](https://doi.org/10.1103/PhysRevLett.112.077204)). With the hopping through the ligands alone, *t*~1~ = *t*~3~ = 0, only the Kitaev term is left ([Jackeli and Khaliullin, 2009](https://doi.org/10.1103/PhysRevLett.102.017205)). The states at low energy are given as a sector of the Fock space, or with a projector: a spin on an impurity gives the Kondo coupling, no double occupancy the *t*–*J* model with its three-site term."
+text = "Two neighbouring ions of a honeycomb iridate or of α-RuCl~3~, on a *z* bond, each with a hole in the *t*~2g~ shell: the exchange between their *j* = 1/2 doublets, to first order in Hund’s coupling, for *t*²/*U* ≪ λ ≪ *U* and *J*~H~ ≪ *U* ([Rau, Lee and Kee, 2014](https://doi.org/10.1103/PhysRevLett.112.077204)). With the hopping through the ligands alone, *t*~1~ = *t*~3~ = 0, the Heisenberg term cancels and the Kitaev term is left, ferromagnetic ([Jackeli and Khaliullin, 2009](https://doi.org/10.1103/PhysRevLett.102.017205))."
 whole = '''
 Needs["FermiWick`"]
 (* a hole in the orbitals yz, xz, xy of the site i: the modes are the doublet j = 1/2, on the site i, and the quartet j = 3/2, on the sites q[i, 1] and q[i, 2] *)
@@ -129,163 +203,24 @@ check = '''With[{Sx = Function[i, (SpOp[i] + SmOp[i])/2], Sy = Function[i, (SpOp
     8 JH/(9 U^2) ((t1 - t3)^2 - 3 t2^2) SzOp[1] ** SzOp[2] + 16 JH/(9 U^2) t2 (t1 - t3) (Sx[1] ** Sy[2] + Sy[1] ** Sx[2]))]]], _SzOp | _SpOp | _SmOp | _SdotS | _nTotOp | _c | _cDag]]'''
 
 [[examples]]
-title = "Sign of a Josephson coupling"
-short = "Josephson coupling"
-formula = 'H_0=g\,(n_1+n_2)+\varepsilon\,n_d+U\,D_d\,,\qquad V=w\sum_{i\sigma}\bigl(e^{\pm i\varphi/4}\,d^\dagger_\sigma s_{i\sigma}+\mathrm{h.c.}\bigr)\,,\qquad s_{i\uparrow}=\frac{\gamma_{i\uparrow}+\gamma^\dagger_{i\downarrow}}{\sqrt2}'
+title = "Current through a double quantum dot"
+short = "A double quantum dot"
+task = "The current of an open system"
+formula = 'H=\frac\delta2(n_1-n_2)+t\,(c^\dagger_1c_2+\mathrm{h.c.})\,,\qquad L_{\rm L}=(1-n_2)\,c^\dagger_1\,,\quad L_{\rm R}=c_2'
 code = '''
-spin = SingleOccupationProjector["d"] ** EmptyProjector[1, 2];
-SchriefferWolff[{H0 /. ε -> -U/2, V}, spin, {4}]'''
-result = '$E_{\rm spin}=\frac{6\,w^4}{g\,(2g+U)^2}\cos\varphi+\dots\,,\qquad E_{\rm empty}=-\frac{(2\varepsilon+4g+U)\,w^4}{2g\,(\varepsilon+g)^2\,(2\varepsilon+U)}\cos\varphi+\dots$'
-text = "Two superconductors coupled through a quantum dot, each reduced to one quasiparticle level γ at the energy *g* of the gap: the part of the energy that depends on the phase difference, at fourth order in the tunnelling. With a spin on the dot, here at ε = −*U*/2, the sign is reversed: a π junction, whose ground state has φ = π ([Spivak and Kivelson, 1991](https://doi.org/10.1103/PhysRevB.43.3740)). The Hamiltonian need not conserve the number of electrons."
-whole = '''
-Needs["FermiWick`"]
-(* c[1, s] and c[2, s] are the quasiparticles of the two superconductors, s[i, σ] the electrons that tunnel to the dot *)
-s[i_, SpinUp] := (c[i, SpinUp] + cDag[i, SpinDown])/Sqrt[2];
-s[i_, SpinDown] := (c[i, SpinDown] - cDag[i, SpinUp])/Sqrt[2];
-H0 = g (nTotOp[1] + nTotOp[2]) + ε nTotOp["d"] + U DOp["d"];
-V = w Sum[PlusHC[E^(I φ/4 If[i == 1, 1, -1]) cDag["d", r] ** s[i, r]], {i, 2}, {r, $Spins}];
-spin = SingleOccupationProjector["d"] ** EmptyProjector[1, 2]; empty = EmptyProjector["d", 1, 2];
-energies = {SchriefferWolff[{H0 /. ε -> -U/2, V}, spin, {4}], SchriefferWolff[{H0, V}, empty, {4}]};
-Collect[Expand[TrigReduce[ExpToTrig[#]]], Cos[φ], Factor] & /@ energies'''
-check = "Simplify[Coefficient[result, Cos[φ]] - {6 w^4/(g (2 g + U)^2), -(2 ε + 4 g + U) w^4/(2 g (ε + g)^2 (2 ε + U))}] === {0, 0}"
-
-[[examples]]
-title = "Parton mean field"
-short = "Parton mean field"
-formula = 'J\,\mathbf S_i\cdot\mathbf S_j\,,\qquad\chi_{ij}=\langle c^\dagger_{i\sigma}c_{j\sigma}\rangle\,,\qquad\Delta_{ij}=\langle c_{i\uparrow}c_{j\downarrow}\rangle'
-code = """
-state = SpinSingletState["Pairing" -> Δ];
-WickVEV[J SdotS[i, j], state]
-MeanField[J SdotS[i, j], state]"""
-result = """$\\begin{aligned}E&=-\\tfrac{3J}2\\bigl(|\\chi_{ij}|^2+|\\Delta_{ij}|^2\\bigr)\\\\[5pt] H_{\\rm MF}&=-\\tfrac{3J}4\\Bigl[\\chi^*_{ij}\\sum_\\sigma c^\\dagger_{i\\sigma}c_{j\\sigma}-\\Delta_{ij}\\bigl(c^\\dagger_{i\\uparrow}c^\\dagger_{j\\downarrow}-c^\\dagger_{i\\downarrow}c^\\dagger_{j\\uparrow}\\bigr)+\\mathrm{h.c.}\\Bigr]-E\\end{aligned}$"""
-text = "If *c* is the fermionic parton of a spin liquid, this is its mean field, in a spin-singlet state with one parton per site on average: the energy of a bond, where hopping and pairing have the same weight, as the SU(2) gauge symmetry requires ([Affleck, Zou, Hsu and Anderson, 1988](https://doi.org/10.1103/PhysRevB.38.745)), and the Hamiltonian, with the constant that corrects for double counting. The scalar chirality, with its six fermions, is treated in the same way: without pairing, ⟨**S**~i~ · (**S**~j~ × **S**~k~)⟩ = 3 Im(χ~ij~ χ~jk~ χ~ki~)."
-whole = """
-Needs["FermiWick`"]
-state = SpinSingletState["Pairing" -> Δ];
-energy = WickVEV[J SdotS[i, j], state]
-MeanField[J SdotS[i, j], state]"""
-check = """With[{hop = Sum[cDag[i, s] ** c[j, s], {s, $Spins}], pair = cDag[i, SpinUp] ** cDag[j, SpinDown] - cDag[i, SpinDown] ** cDag[j, SpinUp]},
-  Expand[energy + 3 J/2 (χ[i, j] Conjugate[χ[i, j]] + Δ[i, j] Conjugate[Δ[i, j]])] === 0 &&
-  NormalOrder[Expand[result - (-3 J/4 (PlusHC[Conjugate[χ[i, j]] hop] - PlusHC[Δ[i, j] pair]) - energy)]] === 0]"""
-
-[[examples]]
-title = "Majorana modes of a wire"
-short = "Majorana modes"
-formula = '\begin{aligned}H&=\sum_i\Bigl[-t\sum_\sigma c^\dagger_{i\sigma}c_{i+1\,\sigma}+\frac\alpha2\bigl(c^\dagger_{i\uparrow}c_{i+1\,\downarrow}-c^\dagger_{i\downarrow}c_{i+1\,\uparrow}\bigr)+\mathrm{h.c.}\Bigr]\\&\quad+\sum_i\bigl[(2t-\mu)\,n_i+2B\,S^z_i+\Delta\,(c^\dagger_{i\uparrow}c^\dagger_{i\downarrow}+\mathrm{h.c.})\bigr]\end{aligned}'
-code = "Eigenvalues[BdGMatrix[wire]]"
-result = "wire"
-label = "The lowest energies against the field, on sixty sites"
-text = "`BdGMatrix` gives the Bogoliubov–de Gennes matrix of a quadratic Hamiltonian typed with its operators, here a superconducting wire with spin–orbit coupling α in a field *B*. Beyond the field at which the gap closes a mode of zero energy is left, with a Majorana operator at each end ([Lutchyn, Sau and Das Sarma, 2010](https://doi.org/10.1103/PhysRevLett.105.077001); [Oreg, Refael and von Oppen, 2010](https://doi.org/10.1103/PhysRevLett.105.177002)). `GaussianState` gives the ground state or the thermal one, for expectation values, and `SelfConsistentState` solves the mean field of an interaction."
-whole = '''
-Needs["FermiWick`"]
-L = 60;
-wire = Sum[PlusHC[-Sum[cDag[i, s] ** c[i + 1, s], {s, $Spins}] +
-      α/2 (cDag[i, SpinUp] ** c[i + 1, SpinDown] - cDag[i, SpinDown] ** c[i + 1, SpinUp])], {i, L - 1}] +
-   Sum[(2 - μ) nTotOp[i] + 2 B SzOp[i] + Δ PlusHC[Bdag[i]], {i, L}];
-M = BdGMatrix[wire] /. {μ -> 0.3, Δ -> 0.4, α -> 1};
-(* the energies are in pairs of opposite sign: one of each, from the lowest *)
-levels = Table[Sort[Abs[Eigenvalues[M /. B -> field]]][[;; 28 ;; 2]], {field, 0., 1.2, 0.02}];
-ListLinePlot[Transpose[levels], DataRange -> {0, 1.2}, PlotStyle -> Prepend[Table[Gray, 13], Red]]'''
-check = "Head[result] === Graphics && levels[[41, 1]] < 10^-5 && Abs[levels[[41, 2]] - 0.305] < 0.001 && Abs[levels[[1, 1]] - 0.4] < 0.001"
-
-[[examples]]
-title = "Gutzwiller factors of the t–J model"
-short = "Gutzwiller factors"
-formula = 'P_i=a\,P^{(0)}_i+b\,P^{(1)}_i\,,\qquad g_t=\frac{\langle P\,c^\dagger_ic_jP\rangle}{\langle c^\dagger_ic_j\rangle}\,,\qquad g_s=\frac{\langle P\,\mathbf S_i\!\cdot\mathbf S_jP\rangle}{\langle\mathbf S_i\!\cdot\mathbf S_j\rangle}'
-code = """
-P[i_] := a EmptyProjector[i] + b SingleOccupationProjector[i]
-GutzwillerVEV[LocalSandwich[P, {i, j}, hop], doped]/
-  WickVEV[hop, doped]"""
-result = '$g_t=\frac{2\delta}{1+\delta}\,,\qquad g_s=\frac4{(1+\delta)^2}$'
-text = "The Gutzwiller approximation at doping δ, with a projector that removes the doubly occupied sites and keeps the density, two conditions that fix *a* and *b*. The hopping vanishes with the doping, the exchange grows up to four times ([Zhang, Gros, Rice and Shiba, 1988](https://doi.org/10.1088/0953-2048/1/1/009)). The projector of a site can be any function of its occupations. The exchange is of second order in the contractions, and its average is taken with `WickVEV`."
-whole = """
-Needs["FermiWick`"]
-(* a paramagnetic state with doping δ, and a projector without double occupancy *)
-doped = GaussianState[{"SpinRotation", "Charge", "TimeReversal"}, "Filling" -> (1 - δ)/2];
-P[i_] := a EmptyProjector[i] + b SingleOccupationProjector[i]
-hop = Sum[PlusHC[cDag[i, s] ** c[j, s]], {s, $Spins}];
-(* the norm and the density of a site *)
-conditions = {GutzwillerVEV[LocalSandwich[P, {i}, 1], doped] == 1,
-   GutzwillerVEV[LocalSandwich[P, {i}, nTotOp[i]], doped] == 1 - δ};
-solution = Last[Solve[conditions, {a, b}]];
-Simplify[{GutzwillerVEV[LocalSandwich[P, {i, j}, hop], doped]/WickVEV[hop, doped],
-   WickVEV[LocalSandwich[P, {i, j}, SdotS[i, j]], doped]/WickVEV[SdotS[i, j], doped]} /. solution]"""
-check = "Simplify[result - {2 δ/(1 + δ), 4/(1 + δ)^2}] === {0, 0}"
-
-[[examples]]
-title = "Resistance of a chain, from the Lindblad equation"
-short = "Lindblad equation"
-formula = '\dot\rho=-i[H,\rho]+\sum_a\Gamma_a\Bigl(L^{}_a\rho L_a^\dagger-\frac12\bigl\{L_a^\dagger L^{}_a,\rho\bigr\}\Bigr)\,,\qquad H=-t\sum_i\bigl(c^\dagger_ic_{i+1}+\mathrm{h.c.}\bigr)'
-code = '''
-jumps = Join[{{Γ, cDag[1]}, {Γ, c[L]}},
-   Table[{γ, n[i]}, {i, L}]];
-LindbladVEV[Γ n[L], chain, jumps]'''
-result = '$\frac1I=\frac{4t^2+\Gamma^2}{2t^2\,\Gamma}+\frac{\gamma}{2t^2}\,(L-1)$'
-text = "The current through a chain of *L* levels between a source that only injects electrons and a drain that only extracts them, the limit of a large bias, with dephasing at the rate γ on every site, as the package gives it for each *L*. Its inverse is a part due to the contacts plus one that grows with the length, as in Ohm’s law ([Žnidarič, 2010](https://doi.org/10.1088/1742-5468/2010/05/L05002)). `LindbladVEV` solves the equations of motion of the averages in the steady state, with symbols; interactions are allowed, and the current through a double quantum dot in the Coulomb blockade is another such line ([Stoof and Nazarov, 1996](https://doi.org/10.1103/PhysRevB.53.1050))."
+dots = δ/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]];
+jumps = {{ΓL, (1 - n[2]) ** cDag[1]}, {ΓR, c[2]}};
+LindbladVEV[ΓR n[2], dots, jumps]'''
+result = '$I=\frac{t^2\,\Gamma_{\rm R}}{t^2\,(2+\Gamma_{\rm R}/\Gamma_{\rm L})+\Gamma_{\rm R}^2/4+\delta^2}$'
+text = "Two dots in series between a source and a drain at large bias, in the Coulomb blockade, so that at most one electron is on them. The current is a Lorentzian in the detuning δ of the two levels, with a width set by the hopping and by the coupling to the drain ([Stoof and Nazarov, 1996](https://doi.org/10.1103/PhysRevB.53.1050)); for electrons with spin Γ~L~ becomes 2Γ~L~. From this line the hopping between two dots is measured ([van der Wiel et al., 2002](https://doi.org/10.1103/RevModPhys.75.1))."
 whole = '''
 Needs["FermiWick`"]
 n[i_] := cDag[i] ** c[i];
-current[L_] := With[{chain = -t Sum[PlusHC[cDag[i] ** c[i + 1]], {i, L - 1}],
-    (* the source and the drain at the ends, the dephasing on every site *)
-    jumps = Join[{{Γ, cDag[1]}, {Γ, c[L]}}, Table[{γ, n[i]}, {i, L}]]},
-   LindbladVEV[Γ n[L], chain, jumps]];
-Table[Expand[1/current[L]], {L, 2, 4}]'''
-check = "Simplify[result - Table[(4 t^2 + Γ^2)/(2 t^2 Γ) + γ (L - 1)/(2 t^2), {L, 2, 4}]] === {0, 0, 0}"
-
-[[examples]]
-title = "Self-energy of the Hubbard dimer"
-short = "Dimer self-energy"
-formula = 'G(z)=\bigl\langle\!\bigl\langle b\,;b^\dagger\bigr\rangle\!\bigr\rangle_z\,,\qquad b=\frac{c_{1\uparrow}+c_{2\uparrow}}{\sqrt2}\,,\qquad\Sigma=z+t-G^{-1}'
-code = """
-G = GreenMatrix[LehmannGreen[dimer, FockSpace[{1, 2}],
-     {(c[1, SpinUp] + c[2, SpinUp])/Sqrt[2]}], z][[1, 1]];
-Simplify[z + t - 1/G]"""
-result = '$\Sigma(z)=\cfrac{U^2/4}{z-3t}$'
-text = "At half filling, in the bonding orbital *b*, the self-energy has a single pole, at *z* = 3*t*: it splits the level −*t* into the two Hubbard bands, and there the Green’s function vanishes. The matrices keep the symbols. For numerical parameters the same function uses the Lanczos recursion, on clusters of up to about ten sites."
-whole = """
-Needs["FermiWick`"]
-dimer = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
-G = GreenMatrix[LehmannGreen[dimer, FockSpace[{1, 2}],
-     {(c[1, SpinUp] + c[2, SpinUp])/Sqrt[2]}], z][[1, 1]];
-Simplify[z + t - 1/G]"""
-check = "Simplify[result - U^2/(4 (z - 3 t))] === 0"
-
-[[examples]]
-title = "Energy of the dimer, from mean field to exact"
-short = "Dimer energy"
-formula = 'H=-t\sum_\sigma\bigl(c^\dagger_{1\sigma}c_{2\sigma}+\mathrm{h.c.}\bigr)+\frac U2\sum_i(n_i-1)^2'
-code = """
-WickVEV[dimer, neel]
-GutzwillerVEV[LocalSandwich[P, {1, 2}, dimer], singlet]
-SchriefferWolff[dimer, U, 4]
-Eigenvalues[Normal[FockMatrix[dimer, sector]]]"""
-result = "dimer"
-label = "Energy of the ground state"
-text = "The same Hamiltonian in all the parts of the package, at half filling: Hartree–Fock with a staggered magnetisation, which sets in at *U* = 2*t* and finds half of the superexchange energy; the Gutzwiller approximation, whose energy vanishes at *U* = 8*t* (the projected state itself is exact on two sites); the strong-coupling expansion to fourth order; the exact diagonalisation."
-whole = """
-Needs["FermiWick`"]
-dimer = -t Sum[PlusHC[cDag[1, s] ** c[2, s]], {s, $Spins}] + U/2 Sum[(nTotOp[i] - 1)^2, {i, 2}];
-
-(* Hartree-Fock: a staggered magnetisation m, and the largest hopping that a pure state then allows *)
-neel = GaussianState[{{cDag[i_, s_], c[j_, r_]} :> If[s === r,
-      If[i === j, 1/2 + (-1)^i If[s === SpinUp, m, -m], Sqrt[1/4 - m^2]], 0]}];
-hartreeFock = Simplify[WickVEV[dimer, neel]];
-
-(* Gutzwiller: the projector weighs the doubly occupied and the empty sites with the angle θ *)
-P = GutzwillerProjector; singlet = SpinSingletState[];
-gutzwiller = Simplify[GutzwillerVEV[LocalSandwich[P, {1, 2}, dimer], singlet] /. {χ[1, 2] -> 1/2, χ[2, 1] -> 1/2}];
-
-(* strong coupling, in the singlet, and the exact levels *)
-strongCoupling = SchriefferWolff[dimer, U, 4] /. SdotS[1, 2] -> -3/4;
-sector = FockSector[FockSpace[{1, 2}], "N" -> 2, "Sz" -> 0];
-exact = Eigenvalues[Normal[FockMatrix[dimer, sector]]];
-
-lowest[energy_, x_, range_] := First[NMinimize[{energy /. {t -> 1, U -> u}, range}, x]];
-curves = Table[{u, Min[exact /. {t -> 1., U -> u}], lowest[hartreeFock, m, 0 <= m <= 1/2],
-    lowest[gutzwiller, θ, 0 <= θ <= Pi/4], strongCoupling /. {t -> 1., U -> u}}, {u, 0.1, 12, 0.1}];
-ListLinePlot[Transpose[{curves[[All, 1]], #}] & /@ Rest[Transpose[curves]], PlotRange -> {-2.1, 0.1}]"""
-check = """Head[result] === Graphics && Max[Abs[{#2 - (#1 - Sqrt[#1^2 + 16])/2, #3 - If[#1 < 2, -2 + #1/2, -2/#1],
-     #4 - If[#1 < 8, -2 (1 - #1/8)^2, 0], #5 - (-4/#1 + 16/#1^3)} & @@@ curves]] < 10^-5"""
+dots = δ/2 (n[1] - n[2]) + t PlusHC[cDag[1] ** c[2]];
+(* an electron enters the first dot only if the second is empty, and leaves from the second *)
+jumps = {{ΓL, (1 - n[2]) ** cDag[1]}, {ΓR, c[2]}};
+current = LindbladVEV[ΓR n[2], dots, jumps]'''
+check = '''Simplify[result - t^2 ΓR/(t^2 (2 + ΓR/ΓL) + ΓR^2/4 + δ^2)] === 0'''
 
 [[sections]]
 kind = "terms"
@@ -294,12 +229,12 @@ lead = "Sites can be symbols, and a formula then holds for any distinct sites. W
 rows = [
   ["Normal order", "Any product in normal order, or written with densities, spins and double occupancies; exchange, chirality and user-defined operators are recognised."],
   ["Wick’s theorem", "Expectation values of products of any length in a Gaussian state, with normal and anomalous contractions. The symmetries of the state, or explicit rules, say which amplitudes there are.", "Parton mean field"],
-  ["[Mean field](https://n4sd4q.github.io/FermiWick/guides/mean-field.html)", "The Hartree–Fock–Bogoliubov Hamiltonian of an operator with any number of fermions, with its constant; the self-consistent state, at zero and at finite temperature.", "Energy of the dimer, from mean field to exact"],
-  ["[Quadratic Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/superconductors.html)", "The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state.", "Majorana modes of a wire"],
-  ["[Gutzwiller projectors](https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html)", "Local projectors of any form, with expectation values in the Gutzwiller approximation.", "Gutzwiller factors of the t–J model"],
-  ["[Strong coupling](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "Effective Hamiltonians at any order by the Schrieffer–Wolff transformation: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, orbitals, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
-  ["[Open systems](https://n4sd4q.github.io/FermiWick/guides/open-systems.html)", "The equations of motion of the averages with the Lindblad equation, and their steady state in closed form.", "Resistance of a chain, from the Lindblad equation"],
-  ["[Exact diagonalisation](https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html)", "Sparse matrices on the Fock space or at fixed *N* and *S*^z^, of up to about a million states, ten to twelve sites at half filling: spectra, static correlations, one-particle Green’s functions, reduced density matrices and entanglement. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature.", "Spectral function of the Hubbard model"],
+  ["[Mean field](https://n4sd4q.github.io/FermiWick/guides/mean-field.html)", "The Hartree–Fock–Bogoliubov Hamiltonian of an operator with any number of fermions, with its constant; the self-consistent state, at zero and at finite temperature.", "Stripes in the doped Hubbard model"],
+  ["[Quadratic Hamiltonians](https://n4sd4q.github.io/FermiWick/guides/superconductors.html)", "The Bogoliubov–de Gennes matrix, with symbols or numbers, the ground state and the thermal state."],
+  ["[Gutzwiller projectors](https://n4sd4q.github.io/FermiWick/guides/gutzwiller-projectors.html)", "Local projectors of any form, with expectation values in the Gutzwiller approximation."],
+  ["[Strong coupling](https://n4sd4q.github.io/FermiWick/guides/effective-hamiltonians.html)", "Effective Hamiltonians by the Schrieffer–Wolff transformation, to a given order: exchange, ring exchange and chirality, Kondo coupling, *t*–*J* model, orbitals, SU(*N*) flavours, superconducting contacts.", "Ring exchange on a plaquette"],
+  ["[Open systems](https://n4sd4q.github.io/FermiWick/guides/open-systems.html)", "The equations of motion of the averages under the Lindblad equation, and the steady state, with symbols for the rates.", "Current through a double quantum dot"],
+  ["[Exact diagonalisation](https://n4sd4q.github.io/FermiWick/guides/exact-diagonalisation.html)", "Sparse matrices on the Fock space, or on its states with given *N*, *S*^z^, momentum or parity: spectra, correlations, Green’s functions, dynamical structure factors, entanglement. Without the matrix of *H*, ground states up to the Hubbard model on 4 × 4 sites at half filling. On smaller clusters, diagonalised in full, thermodynamics and Green’s functions at any temperature.", "Spectral function of the Hubbard model"],
   ["Qubits", "The Jordan–Wigner transformation of an operator into Pauli strings, with symbolic coefficients, and back."],
   ["[LaTeX](https://n4sd4q.github.io/FermiWick/guides/latex-output.html)", "Any result, and Wick’s theorem written out with its contractions drawn."],
 ]
@@ -313,21 +248,21 @@ rows = [
   ["PlusHC[x]", "*x* + h.c."],
   ["nTotOp[i], SdotS[i, j]", "the density *n*~i~, the exchange **S**~i~ · **S**~j~; also `SzOp`, `SpOp`, `DOp`, and operators defined by the user"],
   ["χ[i, j], Δ[i, j]", "the contractions of a Gaussian state, ⟨*c*^†^~iσ~*c*~jσ~⟩ and ⟨*c*~i↑~*c*~j↓~⟩"],
-  ["c[1, s], c[d[i, m], s]", "a site is a number, a symbol or an expression, such as the orbital *m* of the atom *i*; two different symbols are two different sites"],
+  ["c[1, s], c[d[i, m], s]", "a site is a number, a symbol or an expression, such as the orbital *m* of the atom *i*; two different symbols are two different sites. In `DOp` and in the projectors a list is several sites: for coordinates write `r[x, y]`"],
 ]
 
 [[sections]]
 kind = "prose"
 title = "Checks"
 paragraphs = [
-  "The symbolic results are compared with exact matrices on small clusters: `WickVEV` and `MeanField` in random Gibbs states of quadratic Hamiltonians with pairing, `SchriefferWolff`, order by order, with the canonical transformation computed from the exact eigenstates. The matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters. The formulas of this page are those that the package gives, arranged for printing.",
+  "The symbolic results are compared with exact matrices on small clusters: `WickVEV` and `MeanField` in random Gibbs states of quadratic Hamiltonians with pairing, `SchriefferWolff`, order by order, with the canonical transformation computed from the exact eigenstates. The matrices agree with the Jordan–Wigner construction and with exact solutions of Hubbard clusters. The formulas of this page are the results of the inputs shown, rearranged.",
 ]
 
 [[sections]]
 kind = "prose"
 title = "Scope and related software"
 paragraphs = [
-  "FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons, hence no slave bosons or phonons, and no symmetries of a lattice: for larger clusters or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). In `SchriefferWolff` the large part must be diagonal in the occupations, so that Hund’s coupling enters as a perturbation. The Green’s functions are those of one particle, for a Hamiltonian that conserves the number of electrons: dynamical spin and density correlations are not included. For the dynamics of larger open systems there is [QuTiP](https://qutip.org/), for molecules on a quantum computer [OpenFermion](https://github.com/quantumlib/OpenFermion) (Python).",
+  "FermiWick treats spin-½ fermions, and modes with any labels. There are no bosons. The clusters are small, up to sixteen sites for the Hubbard model at half filling: for larger ones or time evolution there are [QuSpin](https://quspin.github.io/QuSpin/) (Python) and [XDiag](https://awietek.github.io/xdiag/) (C++ and Julia). In `SchriefferWolff` the large part must be diagonal in the occupations, so that Hund’s coupling enters as a perturbation. The Green’s functions are those of one particle, for a Hamiltonian that conserves the number of electrons; the dynamical correlations of spin and density are those of the ground state. For the dynamics of larger open systems there is [QuTiP](https://qutip.org/), for molecules on a quantum computer [OpenFermion](https://github.com/quantumlib/OpenFermion) (Python).",
   "In Mathematica, [SNEG](https://github.com/rokzitko/sneg) has bosons, Majorana fermions, arbitrary spin and exact diagonalisation, with Wick contractions in the vacuum or in the Fermi sea, and [DiracQ](https://arxiv.org/abs/1301.4494) commutators of many-body operators. [Q3](https://github.com/quantum-mob/Q3) treats qubits, spins, bosons and fermions, with Gaussian states of fermions given by their covariance matrix. FermiWick adds symbolic expectation values and mean-field Hamiltonians in a Gaussian state declared by its symmetries, and strong-coupling expansions written with spin operators. In Python, [Pymablock](https://pymablock.readthedocs.io/) does the Schrieffer–Wolff transformation of matrices, numerical or symbolic, and of second-quantised operators; FermiWick writes the result with spin operators, such as **S**~i~ · **S**~j~ and the chirality. [QuantumAlgebra.jl](https://github.com/jfeist/QuantumAlgebra.jl) (Julia) handles equations of motion and cumulant expansions; [wick&d](https://github.com/fevangelista/wickd), [SeQuant](https://github.com/ValeevGroup/SeQuant), [pdaggerq](https://github.com/edeprince3/pdaggerq) and SymPy’s [secondquant](https://docs.sympy.org/latest/modules/physics/secondquant.html) are built for the equations of quantum chemistry.",
 ]
 
@@ -341,7 +276,7 @@ paragraphs = [
   title   = {{FermiWick}: {Wick}'s theorem, mean field,
         {Gutzwiller} projectors and exact diagonalisation
         for fermions in the {Wolfram} {Language}},
-  version = {0.7.1},
+  version = {0.8.0},
   year    = {2026},
   url     = {https://github.com/n4sd4q/FermiWick}
 }"""],
@@ -386,10 +321,10 @@ manual = "Documentation/FermiWick_Manual.tex"
 [install]
 loading = 'Needs["FermiWick`"]; Needs["FermiWick`Fock`"]; Needs["FermiWick`Gutzwiller`"]'
 # the version that is released together with this page
-facts = "Version 0.7.1."
+facts = "Version 0.8.0."
 note = "Mathematica 13.0 or later; no dependencies. Free software (GPL-3)."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.7.1/FermiWick-0.7.1.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FermiWick/releases/download/v0.8.0/FermiWick-0.8.0.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["FermiWick`"]' },
 ]
 
@@ -409,5 +344,4 @@ logo = "functionaldiagrams/logo.svg"
 
 [alt]
 bands = "Spectral function along Gamma, X, M, Gamma, with two Hubbard bands and a gap; beside it the density of states on the same energy axis"
-dimer = "Energy of the ground state against U/t from 0 to 12: the exact curve, that of Hartree-Fock above it with a kink at 2, that of Gutzwiller that reaches zero at 8, and the strong-coupling expansion that joins the exact one from about 6"
-wire = "The lowest energies of a superconducting wire of sixty sites against the magnetic field: the gap closes near B = 0.5, and one level stays at zero beyond it"
+stripes = "The density of holes and the staggered magnetisation along sixteen sites: the holes are gathered around two of them, eight sites apart, where the magnetisation changes sign"
