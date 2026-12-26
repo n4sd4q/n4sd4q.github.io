@@ -446,7 +446,7 @@ paragraphs = [
   author  = {Africani, Nazzareno},
   title   = {{FunctionalDiagrams}: functional derivatives
         and {Feynman} diagrams in {Mathematica}},
-  version = {2.7.1},
+  version = {2.8.0},
   year    = {2026},
   url     = {https://github.com/n4sd4q/FunctionalDiagrams}
 }"""],
@@ -509,10 +509,10 @@ lead = """Many-body theory derived step by step with the package, from Wick’s 
 then quantum field theory. It is one document of {pages} pages, a [PDF]({pdf}), to read in order; each title below opens it at that page."""
 
 [install]
-facts = "Version 2.7.1."
+facts = "Version 2.8.0."
 note = "Mathematica 12.1 or later. Free software (GPL-3)."
 steps = [
-  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FunctionalDiagrams/releases/download/v2.7.1/FunctionalDiagrams-2.7.1.paclet"]' },
+  { what = "Install the paclet once:", code = 'PacletInstall["https://github.com/n4sd4q/FunctionalDiagrams/releases/download/v2.8.0/FunctionalDiagrams-2.8.0.paclet"]' },
   { what = "Load the package in every session:", code = 'Needs["FunctionalDiagrams`"]' },
 ]
 
